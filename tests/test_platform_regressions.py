@@ -21,7 +21,7 @@ class PlatformPaths(unittest.TestCase):
                 self.skipTest(f"directory symlinks unavailable: {exc}")
             (real / "data").write_bytes(b"old")
             self.assertEqual(read_bytes(alias, alias / "data"), b"old")
-            self.assertEqual(read_bytes(alias, real / "data"), b"old")
+            self.assertEqual(read_bytes(alias, real.resolve() / "data"), b"old")
             replace_bytes(alias, alias / "data", b"new", expected=b"old")
             self.assertEqual((real / "data").read_bytes(), b"new")
             (real / "link").symlink_to(real / "data")
