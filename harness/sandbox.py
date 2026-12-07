@@ -270,6 +270,39 @@ class WindowsSandboxProvider(Provider):
         return run_vm(self, spec, cancel)
 
 
+class HyperVContainerProvider(Provider):
+    """Explicit Windows-container Hyper-V isolation; unverified transport."""
+    name = "hyperv"
+
+    def __init__(self, data_dir, settings):
+        super().__init__(data_dir, settings)
+        self.executable = shutil.which("docker.exe") if IS_WINDOWS else None
+        self.iso = Isolation(self.name, "limited", notes=[
+            "requests a separate Hyper-V utility VM and offline networking; real isolation not yet self-tested",
+            "read-only staged inputs; process count and disk quotas not enforced",
+        ])
+
+    def available(self):
+        from .hyperv_container import local_cli, local_env
+        if not IS_WINDOWS or not self.settings.get("hyperv_enabled") or not self.executable:
+            return False, "requires explicit opt-in and a local Windows Docker engine"
+        image = self.settings.get("hyperv_image")
+        if not isinstance(image, str) or not image or image.startswith("-"):
+            return False, "operator must configure a trusted preinstalled Windows image with Python"
+        try:
+            p = subprocess.run(local_cli(self.executable)+["info", "--format", "{{.OSType}}"],
+                               env=local_env(),capture_output=True,text=True,timeout=10,check=False)
+            if p.returncode or p.stdout.strip() != "windows":
+                return False, "local Docker engine is not running Windows containers"
+        except (OSError, subprocess.TimeoutExpired):
+            return False, "local Windows Docker engine unavailable"
+        return True, "Windows engine discovered; Hyper-V execution and isolation unverified"
+
+    def run(self, spec, cancel=None):
+        from .hyperv_container import run_container
+        return run_container(self, spec, cancel)
+
+
 class NativeProvider(Provider):
     name = "native"
 
@@ -1323,7 +1356,7 @@ class SandboxManager:
     ORDER = ["docker", "landlock", "appcontainer", "wsl", "restricted", "native"]
     CLASSES = {"native": NativeProvider, "restricted": RestrictedProvider, "landlock": LandlockProvider,
                "docker": DockerProvider, "appcontainer": WindowsAppContainerProvider, "wsl": WslProvider,
-               "windows_sandbox": WindowsSandboxProvider}
+               "windows_sandbox": WindowsSandboxProvider, "hyperv": HyperVContainerProvider}
 
     def __init__(self, data_dir: Path, settings: dict):
         self.data_dir = Path(data_dir)

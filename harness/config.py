@@ -161,8 +161,8 @@ class Config:
             raise ValueError("native_tools must be auto|on|off")
         if self.profile not in ("auto", "speed", "balanced", "high", "max"):
             raise ValueError("profile must be auto|speed|balanced|high|max")
-        if self.sandbox.get("provider") not in ("auto", "docker", "landlock", "appcontainer", "wsl", "restricted", "native", "windows_sandbox"):
-            raise ValueError("sandbox.provider must be auto|docker|landlock|appcontainer|wsl|restricted|native|windows_sandbox")
+        if self.sandbox.get("provider") not in ("auto", "docker", "landlock", "appcontainer", "wsl", "restricted", "native", "windows_sandbox", "hyperv"):
+            raise ValueError("sandbox.provider must be auto|docker|landlock|appcontainer|wsl|restricted|native|windows_sandbox|hyperv")
         a = self.agents
         for k in ("max_depth", "max_children", "max_total", "max_running"):
             if int(a.get(k, 1)) < 0:
