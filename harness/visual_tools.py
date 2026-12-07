@@ -16,13 +16,14 @@ def worker_assets() -> dict:
     """Host-trusted scripts handed to the container worker (overriding anything a model might pass)."""
     return {"probe_js": (HERE / "webgl_probe.js").read_text(encoding="utf-8"),
             "diag_js": (HERE / "page_diag.js").read_text(encoding="utf-8"),
-            "imgcore_src": (HERE / "imgcore.py").read_text(encoding="utf-8")}
+            "imgcore_src": (HERE / "imgcore.py").read_text(encoding="utf-8"),
+            "checks_js": (HERE / "browser_checks.js").read_text(encoding="utf-8")}
 
 
 def with_visual_evidence(impl):
     """Wrap browser_render: inject trusted probe scripts, then attach provenance['visual'] for the verifier."""
     def run(ctx: ToolContext, a: dict) -> ToolResult:
-        a2 = {k: v for k, v in a.items() if k not in ("probe_js", "diag_js", "imgcore_src")}
+        a2 = {k: v for k, v in a.items() if k not in ("probe_js", "diag_js", "imgcore_src", "checks_js")}
         a2.update(worker_assets())
         res = impl(ctx, a2)
         try:

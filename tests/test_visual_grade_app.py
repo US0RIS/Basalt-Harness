@@ -114,6 +114,19 @@ class TestHostChromium(unittest.TestCase):
         self.assertFalse(r["passed"])
         self.assertFalse(self.ids(r)["canvas_not_blank"])
 
+    def test_computed_color_and_uniform_spacing_checks(self):
+        html = """<!doctype html><style>.row{display:flex;gap:12px}.tile{width:40px;height:40px;background:#008000}</style>
+                  <div class=row><div class=tile>A</div><div class=tile>B</div><div class=tile>C</div></div>"""
+        spec = {"steps": [{"expect_color": {"selector": ".tile", "property": "background-color", "expected": "#008000"}},
+                          {"expect_spacing": {"selector": ".tile", "axis": "x", "expected": 12, "tolerance": .1}}]}
+        ok = VE.grade_app({"index.html": html}, spec, config=host_cfg())
+        self.assertTrue(ok["passed"], ok["checks"])
+        wrong = html.replace("#008000", "#ff0000").replace("gap:12px", "gap:16px")
+        bad = VE.grade_app({"index.html": wrong}, spec, config=host_cfg())
+        self.assertFalse(bad["passed"])
+        self.assertFalse(self.ids(bad)["step0_expect_color:.tile"])
+        self.assertFalse(self.ids(bad)["step1_expect_spacing:.tile"])
+
     def test_type_replaces_value_and_select_task_spec(self):
         r = self.grade(TIP, "autonomous_app_development.d3")
         self.assertTrue(r["passed"], r["checks"])

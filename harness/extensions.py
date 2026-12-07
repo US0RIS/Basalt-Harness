@@ -153,6 +153,22 @@ def _t_browser_render_impl(ctx: ToolContext, a: dict) -> ToolResult:
                           viewport:{w:innerWidth,h:innerHeight}, document:{w:document.documentElement.scrollWidth,h:document.documentElement.scrollHeight},
                           renderer:renderer?.info?{render:renderer.info.render,memory:renderer.info.memory}:null};
                     }""")
+                if a.get("checks"):
+                    profile["checks"] = []
+                    for check in a["checks"][:40]:
+                        kind = check["kind"]
+                        if kind in ("color", "spacing"):
+                            profile["checks"].append(page.evaluate(a["checks_js"], check))
+                            continue
+                        loc = page.locator(check["selector"])
+                        if kind == "visible": actual = loc.first.is_visible()
+                        elif kind == "count": actual = loc.count()
+                        elif kind == "text": actual = loc.first.inner_text()
+                        elif kind == "value": actual = loc.first.input_value()
+                        elif kind == "attribute": actual = loc.first.get_attribute(check["attribute"])
+                        else: raise ValueError(f"unknown browser check {kind}")
+                        profile["checks"].append({"kind": kind, "selector": check["selector"], "actual": actual,
+                                                  "expected": check["expected"], "pass": actual == check["expected"]})
                 if a.get("accessibility"):
                     profile['accessibility_snapshot'] = page.locator('body').aria_snapshot(timeout=3000)[:16000]
                 if a.get("screenshot"):
@@ -342,8 +358,8 @@ def extension_tools() -> list[Tool]:
                         t_visual_tile, lambda c, a: "read"))
     # Docker preview does not require Playwright on the host.
     out.append(Tool("browser_render", "Render a JavaScript page in a headless browser and return its visible text "
-                        "(pinned HTTP transport). Or specify project and entry for offline workspace preview (no external requests). Use screenshot=true for visual model input; profile=true for frame timing. Start a persistent container context with session=name, session_action=start; continue with the same name and actions only; close explicitly. Local checks assert DOM text/value/visibility/count/attribute. diagnose=true adds console/exception/failed-request/layout/accessibility/canvas-blank/WebGL findings; perf_ms samples FPS and long tasks. Actions also support type, wait_for, evaluate, click_at, drag_xy, key_down, key_up.",
-                        _obj({"url": S, "project":S, "entry":S, "session":S, "session_action":{"type":"string","enum":["start","continue","close"]}, "reload":{"type":"boolean"}, "checks":{"type":"array","items":{"type":"object","properties":{"selector":S,"kind":{"type":"string","enum":["visible","count","text","value","attribute"]},"attribute":S,"expected":{}},"required":["selector","kind","expected"]}}, "profile":{"type":"boolean"}, "diagnose":{"type":"boolean"}, "perf_ms":{"type":"integer","minimum":200,"maximum":8000}, "accessibility":{"type":"boolean"}, "dom":{"type":"boolean"}, "server_argv":{"type":"array","items":S}, "server_port":{"type":"integer","minimum":1024,"maximum":65535}, "screenshot": {"type": "boolean"}, "wait_ms": {"type": "integer", "minimum": 0},
+                        "(pinned HTTP transport). Or specify project and entry for offline workspace preview (no external requests). Use screenshot=true for visual model input; profile=true for frame timing. Start a persistent container context with session=name, session_action=start; continue with the same name and actions only; close explicitly. Local checks assert DOM text/value/visibility/count/attribute, computed CSS color (property), and uniform pixel spacing (axis, tolerance). diagnose=true adds console/exception/failed-request/layout/accessibility/canvas-blank/WebGL findings; perf_ms samples FPS and long tasks. Actions also support type, wait_for, evaluate, click_at, drag_xy, key_down, key_up.",
+                        _obj({"url": S, "project":S, "entry":S, "session":S, "session_action":{"type":"string","enum":["start","continue","close"]}, "reload":{"type":"boolean"}, "checks":{"type":"array","items":{"type":"object","properties":{"selector":S,"kind":{"type":"string","enum":["visible","count","text","value","attribute","color","spacing"]},"attribute":S,"property":S,"axis":{"type":"string","enum":["x","y"]},"tolerance":{"type":"number","minimum":0},"expected":{}},"required":["selector","kind","expected"]}}, "profile":{"type":"boolean"}, "diagnose":{"type":"boolean"}, "perf_ms":{"type":"integer","minimum":200,"maximum":8000}, "accessibility":{"type":"boolean"}, "dom":{"type":"boolean"}, "server_argv":{"type":"array","items":S}, "server_port":{"type":"integer","minimum":1024,"maximum":65535}, "screenshot": {"type": "boolean"}, "wait_ms": {"type": "integer", "minimum": 0},
                               "timeout_s": {"type": "number", "minimum": 1, "maximum": 120},
                               "max_chars": {"type": "integer", "minimum": 500, "maximum": 200000},
                               "width": {"type":"integer"}, "height":{"type":"integer"},

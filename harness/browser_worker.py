@@ -161,6 +161,9 @@ def main(a, persistent=False):
                         metrics['checks']=[]
                         for check in a['checks'][:40]:
                             loc=page.locator(check['selector']);kind=check['kind'];expected=check.get('expected')
+                            if kind in ('color','spacing'):
+                                metrics['checks'].append(page.evaluate(a['checks_js'],check))
+                                continue
                             if kind=='visible':actual=loc.first.is_visible()
                             elif kind=='count':actual=loc.count()
                             elif kind=='text':actual=loc.first.inner_text(timeout=ms())
