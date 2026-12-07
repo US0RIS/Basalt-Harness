@@ -5,7 +5,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-24.04, windows-latest, macos-latest]
         python: ['3.11', '3.12', '3.13']
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -21,9 +21,19 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.lock
           python -m pip install -e .
-      - name: Install browser (best effort)
-        continue-on-error: true
+      - name: Install Chromium on Linux
+        if: runner.os == 'Linux'
+        run: python -m playwright install --with-deps chromium
+      - name: Install Chromium on Windows and macOS
+        if: runner.os != 'Linux'
         run: python -m playwright install chromium
+      - name: Prepare the Linux isolation providers
+        if: runner.os == 'Linux'
+        run: |
+          docker pull python:3.12-slim
+          docker build -t basalt-harness-browser:local -f Dockerfile.browser .
+      - name: Fast continuation regression tests
+        run: python -m unittest tests.test_completion_followup tests.test_platform_regressions -v
       - name: Environment diagnostics
         shell: bash
         run: python -m harness doctor --offline --json | tee doctor-${{ matrix.os }}-${{ matrix.python }}.json

@@ -21,6 +21,8 @@ def png_info(data):
 def artifact_path(store, path):
     """Accept trusted root aliases, not links or paths below/outside that root."""
     supplied_root = (store.dir / 'artifacts').absolute()
+    if supplied_root.is_symlink() or getattr(supplied_root, "is_junction", lambda: False)():
+        raise ValueError("artifact directory must not be a link")
     root = supplied_root.resolve(strict=True)
     p = Path(path).absolute()
     if p.parent not in (supplied_root, root):
