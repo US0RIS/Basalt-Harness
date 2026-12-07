@@ -466,6 +466,9 @@ class OllamaAdapter(Adapter):
                     res.finish_reason = obj.get("done_reason") or "stop"
                     res.prompt_tokens = obj.get("prompt_eval_count")
                     res.completion_tokens = obj.get("eval_count")
+                    load = obj.get("load_duration")
+                    if isinstance(load, (int, float)) and not isinstance(load, bool) and load >= 0:
+                        res.native_metrics["load_duration_s"] = load / 1e9
                     pd, ed = obj.get("prompt_eval_duration"), obj.get("eval_duration")
                     if pd and res.prompt_tokens:
                         res.prefill_tps = res.prompt_tokens / (pd / 1e9)

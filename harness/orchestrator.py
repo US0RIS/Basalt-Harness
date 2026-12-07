@@ -126,8 +126,10 @@ class Harness:
             raise ValueError("workspace and protected harness data must not overlap")
         self.redactor = Redactor(config.secrets())
         self.adapter = adapter or make_adapter(config)
-        from .scheduler import InferenceGate
+        from .scheduler import InferenceGate, ToolGate
         self.inference_gate=InferenceGate(config.scheduling,config.backend)
+        self.tool_gate=ToolGate(config.scheduling)
+        self.inference_gate.tool_gate = self.tool_gate
         self.store = store or Store(config.data_path, self.redactor)
         self.roles = build_roles(config, self.adapter)
         self.tools = build_registry()
@@ -723,7 +725,8 @@ class Harness:
         session_token = request_session.set(f"{task_id}:{role}" if task_id else None)
         try:
             with self.inference_gate.acquire(cancel, role=role, est_tokens=report.used + requested, owner=agent_id or task_id,
-                                             engine="primary" if r.adapter is self.adapter else r.adapter.name) as queue_s:
+                                             engine="primary" if r.adapter is self.adapter else r.adapter.name,
+                                             model=model_override or r.model or r.adapter.config.model) as queue_s:
                 tel = self.telemetry.begin()
                 try:
                     res = r.adapter.chat(wire_messages, tools=native, sampling=sampling or r.sampling,
@@ -732,6 +735,8 @@ class Harness:
                 except BaseException:
                     self.telemetry.end(tel)
                     raise
+                self.inference_gate.observe_model("primary" if r.adapter is self.adapter else r.adapter.name,
+                                                  model_override or r.model or r.adapter.config.model, res)
                 res.native_metrics['harness_queue_s']=queue_s
                 res.native_metrics['harness_resources']=self.telemetry.end(tel)   # per-call RAM/CPU/GPU, each labelled measured|estimated
         finally:
@@ -1897,14 +1902,22 @@ class Harness:
         call_id = self.store.tool_start(task_id, tc.name, args, idem, action, decision)
         if tool.side_effect:
             self.durable.snapshot_before(state, call_id, tc.name, args)    # workspace snapshot so rollback(task, checkpoint) works
+        from .scheduler import tool_resource_class
+        resource = tool_resource_class(tc.name, args)
+        queue_s = None
         t0 = time.perf_counter()
         try:
-            tr = tool.fn(tctx, args)
+            with self.tool_gate.acquire(resource, cancel) as queue_s:
+                tr = tool.fn(tctx, args)
+        except BackendError as e:
+            tr = ToolResult("cancelled" if e.kind == "cancelled" else "timeout", e.message)
         except ArgError as e:
             tr = ToolResult("error", f"invalid arguments: {e}")
         except Exception as e:  # tool bugs surface as errors, never as success
             tr = ToolResult("error", f"tool crashed: {type(e).__name__}: {e}")
         tr.duration_s = tr.duration_s or (time.perf_counter() - t0)
+        tr.provenance["resource_class"] = resource
+        tr.provenance["resource_queue_s"] = queue_s
         self.store.tool_end(call_id, task_id, tr.status, tr.exit_code,
                             tr.output + ("\n[stderr]\n" + tr.stderr if tr.stderr else ""), tr.artifacts, tr.provenance,
                             tr.provenance.get("isolation"))
