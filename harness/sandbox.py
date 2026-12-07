@@ -228,6 +228,21 @@ class Provider:
         return p
 
 
+class UnavailableProvider(Provider):
+    """An explicitly selected unavailable provider is not permission to execute on the host."""
+    def __init__(self, data_dir, settings, name, reason):
+        self.name = name
+        super().__init__(data_dir, settings)
+        self.reason = reason
+        self.iso.notes.append(reason)
+
+    def available(self):
+        return False, self.reason
+
+    def run(self, spec, cancel=None):
+        return ExecResult("sandbox_error", None, "", self.reason, 0, self.iso.to_dict())
+
+
 class NativeProvider(Provider):
     name = "native"
 
@@ -1327,6 +1342,9 @@ class SandboxManager:
                     chosen = p
                     if want == "auto" and p.iso.level == "strong":
                         break         # stop once a strong provider is confirmed
+            if chosen is None and want != "auto":
+                chosen = UnavailableProvider(self.data_dir, self.settings, want,
+                                             "selected provider unavailable: " + str(self.report.get(want, {}).get("detail")))
             self.selected = chosen or NativeProvider(self.data_dir, self.settings)
             return self.selected
 
