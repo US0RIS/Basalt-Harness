@@ -157,6 +157,7 @@ def run_items(adapter, items, *, repeats=1, sampling=None, think=False, log=None
 
 def summarize(rows: list[dict]) -> dict:
     """Per-kind and overall speed/quality. Exclude unsupported tasks from the accuracy denominator; count execution errors as failures."""
+    from .measurement import workload_throughput
     def agg(rs):
         ok = [r for r in rs if r.get("correct") is not None]
         eligible = [r for r in rs if r.get("grading_status") != "unavailable"]
@@ -164,6 +165,7 @@ def summarize(rows: list[dict]) -> dict:
         return {"n": len(rs), "accuracy": (sum(1 for r in eligible if r.get("correct")) / len(eligible)) if eligible else None,
                 "graded": len(ok), "unavailable": len(rs) - len(eligible),
                 "median_seconds": med("seconds"), "median_ttft_s": med("ttft_s"), "median_decode_tps": med("decode_tps"),
-                "median_prefill_tps": med("prefill_tps"), "errors": sum(1 for r in eligible if r.get("correct") is None)}
+                "median_prefill_tps": med("prefill_tps"), "errors": sum(1 for r in eligible if r.get("correct") is None),
+                "throughput": workload_throughput(rs)}
     kinds = sorted({r["kind"] for r in rows})
     return {"overall": agg(rows), "by_kind": {k: agg([r for r in rows if r["kind"] == k]) for k in kinds}}

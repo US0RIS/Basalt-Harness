@@ -66,7 +66,9 @@ def _telemetry_of(run: dict) -> dict:
            "ttft_s": run["ttft"], "total_s": run["total_s"], "prefill_tps": run["prefill_tps"], "decode_tps": run["decode_tps"],
            "source": {"ttft_s": src, "prefill_tps": src, "decode_tps": src, "prompt_tokens": "measured",
                       "completion_tokens": "measured", "est_prompt_tokens": "estimated"},
-           "context": st.get("context")}
+           "context": st.get("context"),"estimated_duration_s":nm.get("harness_estimated_duration_s"),
+           "background":nm.get("harness_background"),"queue_s":nm.get("harness_queue_s"),
+           "stream_intervals":nm.get("stream_intervals"),"resources":nm.get("harness_resources")}
     if native:
         try:
             from .basalt_backend import timings_summary
@@ -143,11 +145,16 @@ def task_detail(srv, tid: str):
     for r in st.task_tool_calls(tid):
         r = dict(r)
         args = _loads(r["args"], {}) or {}
+        provenance = _loads(r.get("provenance"), {}) or {}
         calls.append({"id": r["id"], "tool": r["tool"], "args": args, "action_class": r["action_class"], "decision": r["decision"],
                       "status": r["status"], "exit_code": r["exit_code"], "output": (r["output"] or "")[:4000],
                       "started": r["started"], "ended": r["ended"],
                       "duration_s": (r["ended"] - r["started"]) if r["ended"] and r["started"] else None,
+                      "execution_duration_s": provenance.get("execution_duration_s"), "queue_s": provenance.get("resource_queue_s"),
+                      "resource_class": provenance.get("resource_class"), "execution_started": provenance.get("execution_started"),
                       "isolation": _loads(r.get("isolation"), None), "diff": _fs_diff(r["tool"], args, r["output"] or "")})
+    from .measurement import tool_timings
+    timing = tool_timings(calls)
     with st.lock:
         verifs = [dict(v) for v in st.db.execute("SELECT * FROM verifications WHERE task_id=? ORDER BY id", (tid,)).fetchall()]
     constraints = report.get("constraints") or metrics.get("constraints") or state.get("constraints") or []
@@ -192,7 +199,7 @@ def task_detail(srv, tid: str):
             "dependencies": dependencies, "execution_plan": state.get("execution_plan"),
             "verification": {"report": report or None, "outcome": report.get("outcome") or metrics.get("outcome"),
                              "history": verifs},
-            "constraints": constraints, "progress": progress, "tool_calls": calls, "artifacts": arts,
+            "constraints": constraints, "progress": progress, "tool_calls": calls, "tool_timing": timing, "artifacts": arts,
             "repairs": [e for e in phase_events if e["kind"] == "repair"], "phase_events": phase_events[-40:],
             "notes": result.get("notes"), "completion_decision": result.get("completion_decision"),
             "metrics": {k: v for k, v in metrics.items() if k not in ("progress", "allocation")},

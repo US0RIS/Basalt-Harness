@@ -2080,6 +2080,8 @@ class Harness:
         resource = tool_resource_class(tc.name, args)
         queue_s = None
         call_id = None
+        execution_started = None
+        execution_s = None
         t0 = time.perf_counter()
         try:
             with self.tool_gate.acquire(resource, cancel) as queue_s:
@@ -2092,7 +2094,11 @@ class Harness:
                                         {"execution_started": False, "resource_class": resource, "resource_queue_s": queue_s})
                     emit("tool_end", {"name": tc.name, "status": tr.status, "execution_started": False})
                     return tr
-                tr = tool.fn(tctx, args)
+                execution_started = time.perf_counter()
+                try:
+                    tr = tool.fn(tctx, args)
+                finally:
+                    execution_s = time.perf_counter() - execution_started
         except BackendError as e:
             tr = ToolResult("cancelled" if e.kind == "cancelled" else "timeout", e.message)
             if call_id is None:
@@ -2109,6 +2115,9 @@ class Harness:
         tr.duration_s = tr.duration_s or (time.perf_counter() - t0)
         tr.provenance["resource_class"] = resource
         tr.provenance["resource_queue_s"] = queue_s
+        tr.provenance["execution_started"] = execution_started is not None
+        tr.provenance["execution_duration_s"] = execution_s
+        tr.provenance["total_duration_s"] = time.perf_counter() - t0
         if call_id is not None:
             self.store.tool_end(call_id, task_id, tr.status, tr.exit_code,
                                 tr.output + ("\n[stderr]\n" + tr.stderr if tr.stderr else ""), tr.artifacts, tr.provenance,
@@ -2119,7 +2128,8 @@ class Harness:
         if note:
             tr.output += "\n\n" + note
         emit("tool_end", {"name": tc.name, "status": tr.status, "exit_code": tr.exit_code,
-                          "duration_s": round(tr.duration_s, 3), "isolation": (tr.provenance.get("isolation") or {}).get("level")})
+                          "duration_s": round(tr.duration_s, 3), "execution_duration_s": execution_s, "resource_queue_s": queue_s,
+                          "isolation": (tr.provenance.get("isolation") or {}).get("level")})
         return tr
 
 
