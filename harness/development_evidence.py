@@ -16,7 +16,7 @@ def test_summary(stdout, stderr, status, exit_code):
         m=match[-1]
         verdict=re.search(r"(?m)^(OK|FAILED)(?: \(([^)\n]+)\))?\s*$",text[m.end():])
         if verdict:
-            counts={k.replace(" ","_"):int(v) for k,v in re.findall(r"([a-z_ ]+)=(\d+)",verdict[2] or "")}
+            counts={k.strip().replace(" ","_"):int(v) for k,v in re.findall(r"([a-z_ ]+)=(\d+)",verdict[2] or "")}
             total=int(m[1]); fail=counts.get("failures",0); errors=counts.get("errors",0)
             skip=counts.get("skipped",0); expected=counts.get("expected_failures",0); unexpected=counts.get("unexpected_successes",0)
             passed=total-fail-errors-skip-expected-unexpected
@@ -66,7 +66,7 @@ def browser_observation(provider, console=None, errors=None, profile=None, *, vi
                 "sample_duration_ms":perf.get("duration_ms"),"frames":perf.get("frames")}
     metrics={k:v for k,v in candidates.items() if finite(v)}
     return {"provider":provider,"console":_strings(console),"errors":_strings(errors),"metrics":metrics,
-            "viewport":list(viewport) if isinstance(viewport,(list,tuple)) and len(viewport)==2 else None,
+            "viewport":list(viewport) if isinstance(viewport,(list,tuple)) and len(viewport)==2 and all(finite(v,positive=True) for v in viewport) else None,
             "session":session,"duration_ms":duration_ms,"scenario":scenario,
             "source":"untrusted page observations; not independent acceptance evidence"}
 

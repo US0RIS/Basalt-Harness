@@ -2119,6 +2119,8 @@ class Harness:
         tr.provenance["execution_duration_s"] = execution_s
         tr.provenance["total_duration_s"] = time.perf_counter() - t0
         if call_id is not None:
+            if tr.provenance.get("browser_observation"):
+                tr.output += f"\n[Recorded browser observation call ID: {call_id}]"
             self.store.tool_end(call_id, task_id, tr.status, tr.exit_code,
                                 tr.output + ("\n[stderr]\n" + tr.stderr if tr.stderr else ""), tr.artifacts, tr.provenance,
                                 tr.provenance.get("isolation"))
