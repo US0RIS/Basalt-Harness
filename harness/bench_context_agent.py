@@ -7,7 +7,7 @@ import random
 import time
 from pathlib import Path
 
-from .evals import make_probe
+from .evals import CONTEXT_KINDS, make_probe, make_tool_probe, tool_probe_matches
 
 
 def run_agent_context_bench(h, lengths, depths, out_dir, *, kinds=None, log=print, mode="verify_first"):
@@ -16,8 +16,8 @@ def run_agent_context_bench(h, lengths, depths, out_dir, *, kinds=None, log=prin
     journal = out_dir / "agent_context_trials.jsonl"
     if journal.exists():
         raise ValueError("choose a fresh benchmark output directory")
-    kinds = kinds or ["needle", "multi_needle", "superseded", "distributed", "aggregate"]
-    if any(l < 512 for l in lengths) or any(not 0 <= d <= 1 for d in depths):
+    kinds = kinds or CONTEXT_KINDS
+    if any(l < 512 for l in lengths) or any(not 0 <= d <= 1 for d in depths) or any(k not in CONTEXT_KINDS for k in kinds):
         raise ValueError("length must be >=512; depths must be within [0,1]")
     caps = h.probe()
     if not caps.reachable or not caps.model_present:
@@ -37,7 +37,13 @@ def run_agent_context_bench(h, lengths, depths, out_dir, *, kinds=None, log=prin
                     record({**base, "correct": None, "status": "unsupported_capacity"})
                     continue
                 rng = random.Random(int(hashlib.sha256(f"{length}|{kind}|{depth}".encode()).hexdigest()[:12], 16))
-                prompt, check, truth = make_probe(kind, rng, int((length - 300) * h.counter.cpt), depth)
+                tool_args = None
+                chars = int((length - 300) * h.counter.cpt)
+                if kind == "tool_reliability":
+                    prompt, tool_args, truth = make_tool_probe(rng, chars, depth)
+                    check = lambda a: a.strip() == truth
+                else:
+                    prompt, check, truth = make_probe(kind, rng, chars, depth)
                 input_tokens, exact = h.counter.count([{"role": "user", "content": prompt}])
                 start = time.perf_counter()
                 sid = h.store.new_session(f"context benchmark {length} {kind}")
@@ -48,8 +54,15 @@ def run_agent_context_bench(h, lengths, depths, out_dir, *, kinds=None, log=prin
                     generated = [r["completion_tokens"] for r in calls if r.get("completion_tokens") is not None]
                     tools = h.store.task_tool_calls(result.task_id)
                     correct = bool(check(result.answer)) if result.answer else False
+                    tool_correct = None
+                    if tool_args is not None:
+                        calculator_calls = [r for r in tools if r["tool"] == "calculator"]
+                        tool_correct = (len(calculator_calls) == 1 and calculator_calls[0]["status"] == "ok"
+                                        and tool_probe_matches("calculator", json.loads(calculator_calls[0]["args"]), tool_args))
+                        correct = correct and tool_correct
                     record({**base, "task_id": result.task_id, "session_id": sid, "status": result.status,
                             "mode": result.mode, "truth": truth, "correct": correct,
+                            "tool_call_correct": tool_correct, "expected_tool_args": tool_args,
                             "answer_preview": result.answer[:250], "input_tokens": input_tokens, "input_tokens_exact": exact,
                             "max_observed_prompt_tokens": max(actual, default=None),
                             "observed_prompt_tokens": sum(actual) if actual else None,

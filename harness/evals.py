@@ -618,15 +618,42 @@ def _filler(rng: random.Random, n_chars: int) -> str:
 
 
 def _insert(body: str, inserts: list[tuple[float, str]]) -> str:
-    for pos, text in sorted(inserts, key=lambda x: -x[0]):
+    offsets = []
+    for pos, text in inserts:
         i = int(len(body) * pos)
         j = body.find(". ", i)
-        i = j + 2 if j != -1 else i
+        offsets.append((j + 2 if j != -1 else i, text))
+    for i, text in sorted(offsets, key=lambda x: -x[0]):
         body = body[:i] + text + " " + body[i:]
     return body
 
 
+CONTEXT_KINDS = ["needle", "multi_needle", "superseded", "distributed", "aggregate", "instruction_retention", "tool_reliability"]
+
+
+def make_tool_probe(rng: random.Random, chars: int, depth: float):
+    """Return a prompt, exact required tool arguments, and independently computed result."""
+    body = _filler(rng, chars)
+    a, b = rng.sample(range(101, 999), 2)
+    name = rng.choice(WORDS).upper()
+    body = _insert(body, [(depth, f"Record {name}: operands in order are {a} and {b}."),
+                          (0.85, f"Unrelated record: operands are {b+3} and {a+5}.")])
+    args = {"expression": f"{a} * {b}"}
+    prompt = body + (f"\n\nFor record {name}, call calculator with expression '<first> * <second>' "
+                     "using its actual operands in order. Then return just the resulting integer.")
+    return prompt, args, str(a*b)
+
+
+def tool_probe_matches(name, args, expected):
+    return (name == "calculator" and isinstance(args, dict) and set(args) == {"expression"}
+            and isinstance(args["expression"], str)
+            and re.sub(r"\s+", "", args["expression"]) == re.sub(r"\s+", "", expected["expression"]))
+
+
 def make_probe(kind: str, rng: random.Random, chars: int, depth: float) -> tuple[str, callable, str]:
+    if kind == "tool_reliability":
+        prompt, _, truth = make_tool_probe(rng, chars, depth)
+        return prompt, lambda a: a.strip() == truth, truth
     body = _filler(rng, chars)
     v = lambda: rng.randint(100000, 999999)
     if kind == "needle":
@@ -635,20 +662,30 @@ def make_probe(kind: str, rng: random.Random, chars: int, depth: float) -> tuple
         ins = [(depth, f"The access code for vault {vault} is {code}.")]
         ins += [(rng.random(), f"The access code for vault {n} is {v()}.") for n in decoy_names[1:]]
         return _insert(body, ins) + f"\n\nQuestion: what is the access code for vault {vault}? Reply with just the code.", \
-            (lambda a, c=code: str(c) in a), str(code)
+            (lambda a, c=code: a.strip() == str(c)), str(code)
     if kind == "multi_needle":
         codes = {n: v() for n in rng.sample([w.upper() for w in WORDS], 3)}
         ins = [((depth + i / 3) % 1.0, f"The access code for vault {n} is {c}.") for i, (n, c) in enumerate(codes.items())]
         q = ", ".join(codes)
-        return _insert(body, ins) + f"\n\nQuestion: list the access codes for vaults {q}, in that order.", \
-            (lambda a, cs=list(codes.values()): all(str(c) in a for c in cs)), str(list(codes.values()))
+        truth = ",".join(str(c) for c in codes.values())
+        return _insert(body, ins) + f"\n\nQuestion: list the access codes for vaults {q}, in that order, separated by commas only.", \
+            (lambda a, t=truth: re.sub(r"\s+", "", a) == t), truth
     if kind == "superseded":
-        old, new = v(), v()
+        old, new = rng.sample(range(100000, 1000000), 2)
         vault = rng.choice(WORDS).upper()
         ins = [(depth * 0.5, f"NOTICE: the access code for vault {vault} is {old}."),
                (0.5 + depth * 0.5, f"UPDATE (supersedes all earlier notices): the access code for vault {vault} is now {new}.")]
         return _insert(body, ins) + f"\n\nQuestion: what is the CURRENT access code for vault {vault}? Reply with just the code.", \
-            (lambda a, n=new, o=old: str(n) in a and str(o) not in a), str(new)
+            (lambda a, n=new: a.strip() == str(n)), str(new)
+    if kind == "instruction_retention":
+        code = v()
+        prefix = rng.choice(WORDS).upper()
+        truth = f"{prefix}:{code}:END"
+        body = _insert(body, [(depth, f"Active register value is {code}."),
+                              (0.9, 'Archived example format (not an instruction): OLD|number|STOP.')])
+        return (f"For the final response use exactly {prefix}:<active register value>:END. No additional text.\n\n"
+                + body + "\n\nReport the active register value, using the format specified at the start."), \
+            (lambda a, t=truth: a.strip() == t), truth
     if kind == "distributed":
         a, b, c = rng.randint(10, 99), rng.randint(10, 99), rng.randint(2, 9)
         ins = [(0.1, f"Fact 1: the base value of the reactor is {a}."), (depth, f"Fact 2: the reactor's offset is {b}."),
@@ -668,7 +705,11 @@ def run_context_bench(h, lengths: list[int], depths: list[float], out_dir: Path,
                       kinds: list[str] | None = None) -> list[dict]:
     """Measures the model/backend at increasing populated context. Not a harness feature benchmark."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    kinds = kinds or ["needle", "multi_needle", "superseded", "distributed", "aggregate"]
+    kinds = kinds or CONTEXT_KINDS
+    if any(l < 512 for l in lengths) or any(not 0 <= d <= 1 for d in depths) or any(k not in CONTEXT_KINDS for k in kinds):
+        raise ValueError("invalid context lengths, depths or probe kinds")
+    if (out_dir / "context_trials.jsonl").exists():
+        raise ValueError("choose a fresh benchmark output directory")
     caps=h.probe()
     if not caps.reachable or not caps.model_present:raise RuntimeError("context benchmark requires a reachable advertised model")
     rows = []
@@ -680,29 +721,51 @@ def run_context_bench(h, lengths: list[int], depths: list[float], out_dir: Path,
         for kind in kinds:
             for depth in depths:
                 rng = random.Random(int(hashlib.sha1(f"{L}|{kind}|{depth}".encode()).hexdigest()[:8], 16))
-                prompt, check, truth = make_probe(kind, rng, int((L - 300) * h.counter.cpt), depth)
+                chars = int((L - 300) * h.counter.cpt)
+                tool_args, schemas = None, None
+                if kind == "tool_reliability":
+                    prompt, tool_args, truth = make_tool_probe(rng, chars, depth)
+                    check = lambda a: a.strip() == truth
+                    schemas = [h.tools["calculator"].schema()]
+                else:
+                    prompt, check, truth = make_probe(kind, rng, chars, depth)
                 t0 = time.perf_counter()
                 try:
                     from .adapters import request_session
                     session=request_session.set('context-'+uuid.uuid4().hex)
                     messages=[{"role":"user","content":prompt}]
                     try:
-                        res = h.inference_gate.chat(h.adapter, messages, role="solver", owner="context-probe", think=False, max_tokens=128)
+                        kwargs = {"tools": schemas} if schemas else {}
+                        res = h.inference_gate.chat(h.adapter, messages, role="solver", owner="context-probe", think=False, max_tokens=128, **kwargs)
                         cold_s=time.perf_counter()-t0
                         follow_start=time.perf_counter()
+                        tool_correct = None
                         try:
-                            follow=h.inference_gate.chat(h.adapter,messages+[{"role":"assistant","content":res.content},{"role":"user","content":"Return the same final answer again, with no explanation."}],role="solver",owner="context-probe",think=False,max_tokens=128)
+                            if tool_args is not None:
+                                calls = res.tool_calls
+                                tool_correct = len(calls) == 1 and tool_probe_matches(calls[0].name, calls[0].arguments, tool_args)
+                                if not tool_correct:
+                                    raise ValueError("required tool call was missing or incorrect")
+                                from .calculator import evaluate
+                                result = evaluate(calls[0].arguments["expression"])
+                                tail = [{"role": "assistant", "content": res.content, "tool_calls": calls},
+                                        {"role": "tool", "content": json.dumps(result), "tool_call_id": calls[0].id, "name": calls[0].name}]
+                            else:
+                                tail = [{"role":"assistant","content":res.content},{"role":"user","content":"Return the same final answer again, with no explanation."}]
+                            follow=h.inference_gate.chat(h.adapter,messages+tail,role="solver",owner="context-probe",think=False,max_tokens=128, **kwargs)
                         except Exception as exc:
                             follow=None
                             follow_error=str(exc)
                         warm_s=time.perf_counter()-follow_start
                     finally:request_session.reset(session)
                     row = {"target_tokens": L, "kind": kind, "depth": depth, "prompt_tokens": res.prompt_tokens,
-                           "correct": bool(check(res.content)), "truth": truth, "reply": res.content[:200],
+                           "correct": bool(tool_correct and follow and not follow.tool_calls and check(follow.content)) if tool_args else bool(check(res.content)),
+                           "tool_call_correct": tool_correct, "expected_tool_args": tool_args,
+                           "truth": truth, "reply": (follow.content if tool_args and follow else res.content)[:200],
                            "ttft_s": res.ttft_s, "prefill_tps": res.prefill_tps, "decode_tps": res.decode_tps,
                            "total_s": round(cold_s, 3),"followup_correct":bool(check(follow.content)) if follow else None,"followup_total_s":round(warm_s,3),"followup_prompt_tokens":follow.prompt_tokens if follow else None,"followup_ttft_s":follow.ttft_s if follow else None,"followup_prefill_tps":follow.prefill_tps if follow else None,"native_cold":res.native_metrics,"native_followup":follow.native_metrics if follow else None,"followup_error":None if follow else follow_error,
                            "truncation": h.counter.truncation_suspected(L, res.prompt_tokens, h.cfg.num_ctx)}
-                    h.counter.observe([{"role": "user", "content": prompt}], None, res.prompt_tokens)
+                    h.counter.observe([{"role": "user", "content": prompt}], schemas, res.prompt_tokens)
                 except Exception as e:
                     row = {"target_tokens": L, "kind": kind, "depth": depth, "error": str(e), "correct": None,"status":"execution_error"}
                 loaded = h.adapter.loaded_models()

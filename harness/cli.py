@@ -841,7 +841,7 @@ def main(argv=None):
     b.add_argument("--agent", action="store_true", help="run the same probes through the full verification-first harness")
     b.add_argument("--lengths", default="8192,16384,32768,65536,131072,262144,524288")
     b.add_argument("--depths", default="0.1,0.5,0.9")
-    b.add_argument("--kinds", default="needle,multi_needle,superseded,distributed,aggregate")
+    b.add_argument("--kinds", default="needle,multi_needle,superseded,distributed,aggregate,instruction_retention,tool_reliability")
     b.add_argument("--out", default=None)
     tu=sub.add_parser('tune',help='compare operator-supplied inference configurations')
     tu.add_argument('configs',nargs='+'); tu.add_argument('--out',required=True); tu.add_argument('--seed',type=int,default=2026); tu.add_argument('--allow-behavior-changes',action='store_true');tu.add_argument('--allow-unverified-identity',action='store_true');tu.add_argument('--profile',choices=['responsiveness','generation','coding','context','memory','reasoning','balanced'],default='balanced')
