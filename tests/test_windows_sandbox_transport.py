@@ -44,3 +44,29 @@ class WindowsSandboxTransportTests(unittest.TestCase):
             r=p.run(ExecSpec("python","pass",Path("."),Path("."),workspace_writable=True))
             self.assertEqual(r.status,"sandbox_error")
             run.assert_not_called()
+
+    def test_mocked_lifecycle_collects_bounded_output_only_after_stop(self):
+        import json
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); ws=root/"workspace"; ws.mkdir()
+            runtime=root/"python"; runtime.mkdir()
+            (runtime/"python.exe").write_bytes(b"fixture")
+            (ws/"hello.txt").write_text("hello")
+            p=WindowsSandboxProvider(root/"private",{"windows_sandbox_python_dir":str(runtime)})
+            p.executable="wsb.exe"
+            calls=[]
+            def cli(argv,**kwargs):
+                calls.append(argv)
+                if argv[1]=="exec":
+                    out=Path(kwargs["cwd"])/"output"
+                    (out/"stdout").write_bytes(b"fixture output")
+                    (out/"stderr").write_bytes(b"")
+                    (out/"result.json").write_text(json.dumps({"exit_code":0,"truncated":False}))
+                return 0,"","","ok",0,False
+            with patch.object(p,"available",return_value=(True,"")),patch("harness.sandbox.run_capped",side_effect=cli):
+                result=p.run(ExecSpec("python","print('hello')",root/"run",ws))
+            self.assertEqual(result.status,"ok")
+            self.assertEqual(result.stdout,"fixture output")
+            self.assertEqual([a[1] for a in calls],["start","exec","stop"])
+            self.assertEqual(len({a[3] for a in calls}),1)
+            self.assertFalse(list((root/"private"/"windows-sandbox").iterdir()))
