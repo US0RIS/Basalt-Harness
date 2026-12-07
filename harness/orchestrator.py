@@ -1638,6 +1638,9 @@ class Harness:
         state.loop = [{"id": it.id, "kind": it.kind, "message": serialize_message(it.message), "required": it.required,
                        "priority": it.priority} for it in loop]
         state.budget = budget.to_dict()
+        # State mutations made by tools must survive interruption immediately,
+        # without waiting for the next model request to rebuild the ledger.
+        self._ledger_for(state)
         from .durable import build_snapshot
         from .telemetry import ensure_manifest
         d = state.to_dict()
