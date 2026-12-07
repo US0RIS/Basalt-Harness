@@ -356,14 +356,38 @@ class VerificationEngine:
         prints = [self.verify(ctx, version, plan, None, adversarial).reproducibility["verdict_sha"] for _ in range(max(2, runs))]
         return len(set(prints)) == 1, prints
 
-    def amend_plan(self, task_id: str, amendment_kwargs: dict) -> dict:
-        """Explicit, audited plan evolution (never reachable by the solver): see plan.amend for the rules."""
+    def amend_plan(self, task_id: str, amendment_kwargs: dict, *, expected_plan_id=None, contract=None,
+                   strict=False, before_save=None) -> dict:
+        """Explicit, audited plan evolution (never reachable by the solver)."""
         current = planlib.load_effective(self.store, task_id)
         if current is None:
             raise planlib.PlanAmendmentError("no frozen plan exists for this task")
+        if expected_plan_id is not None and current["_id"] != expected_plan_id:
+            raise planlib.PlanAmendmentError("stale verification plan revision")
         amended = planlib.amend(current, **amendment_kwargs)
-        self.validate_plan(amended, {}, task_id)
-        vid = planlib.save_amendment(self.store, task_id, amended)
+        validation = self.validate_plan(amended, contract or {}, task_id)
+        # Check coverage AFTER validation, which may invalidate a replacement.
+        reqs = current["_requirements"]
+        before = planlib.trace(current, reqs)
+        after = planlib.trace(amended, reqs)
+        if any(before[r] and not after[r] for r in reqs):
+            raise planlib.PlanAmendmentError("validated amendment would lose existing requirement coverage")
+        if strict:
+            new_checks = validation["checks"][len(current.get("checks", [])):]
+            if any(not c["valid"] for c in new_checks) or validation["negatives_uncaught"]:
+                raise planlib.PlanAmendmentError("amended verification plan failed example validation")
+            if not validation["positives"] or not validation["negatives"]:
+                raise planlib.PlanAmendmentError("operator amendment requires frozen positive and negative examples")
+            if any(not amended["checks"][i].get("valid", False) and c.get("valid", True)
+                   for i, c in enumerate(current.get("checks", []))):
+                raise planlib.PlanAmendmentError("amendment invalidated an existing check")
+        with self.store.lock:
+            latest = planlib.load_effective(self.store, task_id)
+            if latest is None or latest["_id"] != current["_id"]:
+                raise planlib.PlanAmendmentError("verification plan changed during validation")
+            if before_save is not None:
+                before_save()
+            vid = planlib.save_amendment(self.store, task_id, amended)
         return {**amended, "_id": vid}
 
     # ------------------------------------------------------------ anti-gaming (SS7.1)

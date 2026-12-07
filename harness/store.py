@@ -416,9 +416,13 @@ class Store:
             return bool(r and r["tainted"])
 
     def finish_task(self, task_id: str, status: str, result: dict, verification_status: str = "") -> None:
+        from .completion import decision_record
+        decision = decision_record(status, verification_status, result)
+        result = {**result, "completion_decision": decision}
         with self.lock:
             self.db.execute("UPDATE tasks SET status=?, finished=?, result=?, verification_status=? WHERE id=?",
                             (status, time.time(), json.dumps(result, default=str), verification_status, task_id))
+        self.event(None, task_id, "completion_decision", decision)
         self.event(None, task_id, "task_finished", {"status": status, "verification": verification_status})
 
     def recent_tasks(self, n: int = 20) -> list[sqlite3.Row]:

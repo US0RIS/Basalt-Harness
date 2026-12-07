@@ -176,20 +176,23 @@ def task_detail(srv, tid: str):
         if node:
             dependencies = [{"id": k, "task_id": by_id[k]["task_id"], "title": by_id[k]["title"], "status": by_id[k]["status"]}
                             for k in _loads(node["deps"], []) if k in by_id]
-    phase_events = [e for e in events if e["kind"] in ("repair", "strategy", "allocation", "error", "context", "route")]
+    from .verification.plan import load_effective
+    effective = load_effective(st, tid)
+    phase_events = [e for e in events if e["kind"] in ("repair", "strategy", "allocation", "error", "context", "route", "plan_amendment")]
     return {"task": {"id": t["id"], "request": t["request"], "route": t["route"], "mode": t.get("mode"), "profile": t.get("profile"),
                      "status": t["status"], "verification_status": t.get("verification_status"), "created": t["created"],
                      "finished": t["finished"], "tainted": bool(t.get("tainted")), "job_id": t.get("job_id"),
                      "session_id": t["session_id"]},
             "running": tid in h.running,
             "contract": _loads(t.get("contract"), None), "budget": _loads(t.get("budget"), None),
-            "plan": {"plan": state.get("plan"), "validation": state.get("plan_validation")},
+            "plan": {"plan": effective or state.get("plan"), "original": state.get("plan"), "validation": state.get("plan_validation")},
             "dependencies": dependencies, "execution_plan": state.get("execution_plan"),
             "verification": {"report": report or None, "outcome": report.get("outcome") or metrics.get("outcome"),
                              "history": verifs},
             "constraints": constraints, "progress": progress, "tool_calls": calls, "artifacts": arts,
             "repairs": [e for e in phase_events if e["kind"] == "repair"], "phase_events": phase_events[-40:],
-            "notes": result.get("notes"), "metrics": {k: v for k, v in metrics.items() if k not in ("progress", "allocation")},
+            "notes": result.get("notes"), "completion_decision": result.get("completion_decision"),
+            "metrics": {k: v for k, v in metrics.items() if k not in ("progress", "allocation")},
             "checkpoint": {"seq": cp["seq"], "ts": cp["ts"], "phase": state.get("phase")} if cp else None,
             "agent": next((a for a in ([h.agents.summary(r) for r in h.agents.a.list(limit=500) if r.task_id == tid])), None)
             if getattr(h, "agents", None) else None}
