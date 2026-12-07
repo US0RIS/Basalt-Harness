@@ -22,7 +22,7 @@ from typing import Callable
 
 from . import PROMPT_VERSION, __version__, prompts
 from .adapters import Adapter, BackendError, GenResult, ToolCall, make_adapter
-from .budget import (CACHEABLE_TOOLS, IMMEDIATE_SIGNALS, PROFILES, AdaptiveBudget, ProgressTracker, StagnationDetector,
+from .budget import (CACHEABLE_TOOLS, IMMEDIATE_SIGNALS, PROFILES, AdaptiveBudget, ProgressTracker, Signal, StagnationDetector,
                      Strategy, strategy_for)
 from .config import Config, Sampling
 from .context import ContextManager, ContextOverflow, Item, TokenCounter
@@ -32,7 +32,8 @@ from .permissions import ApprovalRequest, Policy, cli_approver
 from .retrieval import Retriever, make_embedder, rank_texts
 from .roles import build_roles
 from .routing import (CLASSIFIER_PROMPT, CLASSIFIER_SCHEMA, Decision, HybridRouter, allocate, default_profile,
-                      estimate_uncertainty, parse_override, repair_or_abandon, reviewer_needed, second_candidate_worthwhile)
+                      deterministic_tool_for, estimate_uncertainty, more_evidence_needed, more_reasoning_likely_helps,
+                      parse_override, repair_or_abandon, reviewer_needed, second_candidate_worthwhile)
 from .sandbox import ExecSpec, SandboxManager
 from .security import Redactor
 from .state import TaskState, deserialize_message, serialize_message
@@ -304,12 +305,17 @@ class Harness:
         # ablation switches (eval conditions full_no_verification / full_no_retrieval / full_no_compaction); default on
         flags["verify"], flags["retrieval"], flags["compaction"] = (
             flags.get("verify", True), flags.get("retrieval", True), flags.get("compaction", True))
-        if self.caps is None:
-            self.probe()
         o_mode, o_profile, text = parse_override(user_text)
         mode = mode or o_mode or LEGACY_ROUTE.get(force_route or "")
         profile = profile or o_profile
         hist = history if history is not None else self._session_history(session_id)
+        # The calculator-only fast path must not require a running model engine.
+        deterministic = deterministic_tool_for(text)
+        arithmetic_only = (flags["adaptive"] and mode in (None, "tools") and not hist and not app_instructions
+                           and not flags.get("agent_id") and not self.cfg.acceptance_manifest
+                           and deterministic and deterministic["tool"] == "calculator")
+        if self.caps is None and not arithmetic_only:
+            self.probe()
         prev_mode = self._prev_mode(session_id)
         dec = self.router.decide(text, hist, prev_mode, forced_mode=mode, forced_profile=profile)
         prof = default_profile(dec, self.cfg.profile) if flags["adaptive"] else (profile or "balanced")
@@ -370,6 +376,11 @@ class Harness:
         return out
 
     def _dispatch(self, state, dec: Decision, budget, flags, emit, cancel) -> Outcome:
+        if (dec.mode == "tools" and flags["adaptive"] and not state.history and not state.app_instructions
+                and not state.operator_acceptance and not flags.get("agent_id")):
+            tool = deterministic_tool_for(state.request)
+            if tool and tool["tool"] == "calculator":
+                return self._calculator_request(state, dec, budget, flags, tool, emit, cancel)
         if dec.mode == "chat":
             return self._chat(state, emit, cancel)
         if dec.mode == "standard":
@@ -381,6 +392,46 @@ class Harness:
         if dec.mode == "workflow":
             return self._workflow(state, emit, cancel)
         return self._agentic(state, budget, dec, flags, emit, cancel)
+
+    def _calculator_request(self, state, dec, budget, flags, tool, emit, cancel):
+        """Exact standalone arithmetic through normal tool policy, without model inference."""
+        alloc = allocate(dec, budget.p, flags)
+        emit("allocation", {**alloc.to_dict(), "actual_path": "deterministic_calculator"})
+        if cancel.is_set():
+            return Outcome("Cancelled before calculation.", "cancelled", state.task_id, "agentic", mode=state.mode)
+        state.contract = self._trivial_contract(state, dec.task_kind)
+        state.contract_version = self.store.set_contract(state.task_id, state.contract)
+        state.active_tools = ["calculator"]
+        emit("contract", state.contract)
+        budget.tool_calls += 1
+        tr = self.execute_tool(state, ToolCall("deterministic-calculator", "calculator", tool["arguments"]), emit, cancel)
+        if tr.status != "ok":
+            return Outcome(tr.output, "cancelled" if tr.status == "cancelled" else "error", state.task_id, "agentic",
+                           contract=state.contract, metrics={"budget": budget.to_dict(), "allocation": alloc.to_dict()}, mode=state.mode)
+        result = json.loads(tr.output)
+        answer = str(result["result"])
+        if "decimal" in result:
+            answer += f" (decimal approximation: {result['decimal']})"
+        if not result.get("exact"):
+            answer = "Approximately " + answer
+        if flags.get("verify", True) and result.get("exact"):
+            state.cand_version += 1
+            budget.verifications += 1
+            self.store.add_candidate(state.task_id, state.cand_version, state.contract_version, answer)
+            check = vb.Check("calculator:exact", vb.DET, "pass", "Computed by the exact rational arithmetic engine.",
+                             actual=str(result["result"]), provider="calculator", covers_objective=True)
+            report = vb.Report(state.cand_version, checks=[check])
+            report.aggregate()
+            self.store.add_verification(state.task_id, state.cand_version, check)
+            state.candidates.append({"version": state.cand_version, "answer": answer, "status": report.status, "failures": []})
+            emit("verify", report.to_dict())
+        else:
+            report = self._skip_verification(state, budget, answer, emit) if not flags.get("verify", True) else vb.Report(1, notes=["calculator result is approximate"])
+        out = self._finish(state, answer, report, budget)
+        out.metrics.update(budget=budget.to_dict(), allocation=alloc.to_dict(), prompt_tokens=0, completion_tokens=0, tool_calls=1)
+        state.phase = "done"
+        self._checkpoint(state, [], budget)
+        return out
 
     def _budget_overrides(self) -> dict:
         b = self.cfg.budgets
@@ -792,12 +843,18 @@ class Harness:
 
     def _standard(self, state, budget, dec, flags, emit, cancel) -> Outcome:
         kind = dec.task_kind
+        alloc = allocate(dec, budget.p, flags)
+        if flags["adaptive"] and alloc.execution_mode == "structured_planning":
+            emit("allocation", alloc.to_dict())
+            self._make_execution_plan(state, budget, emit, cancel)
+            self._checkpoint(state, [], budget)
         items = [Item("sys", "system", {"role": "system", "content": self._system_text(kind, [], state.app_instructions,
                                                                                        "standard")}, required=True)]
         items += self._history_items(state)
+        items += self._execution_plan_items(state)
         items.append(Item("req", "request", {"role": "user", "content": state.request}, required=True))
         res = self._generate(state.task_id, "direct", items, None, emit, cancel, stream_content=True,
-                             think=budget.p["think"],role=self._solver_role(state.mode,kind))
+                             think=budget.p["think"],role=self._solver_role(state.mode,kind,state.task_id))
         out = self._simple_outcome(state, res, "standard", emit)
         if (flags["reviewer"] and flags.get("verify", True) and budget.profile in ("high", "max") and res.finish_reason not in ("cancelled",)
                 and out.status != "error"):
@@ -813,6 +870,32 @@ class Harness:
                 out.notes.append("an independent model review reported defects (see above); it was not auto-repaired on "
                                  "the streamed path")
         return out
+
+    def _make_execution_plan(self, state, budget, emit, cancel):
+        from . import execution_plan as ep
+        if state.execution_plan is not None or budget.exhausted() or cancel.is_set():
+            return
+        items = [Item("execsys", "system", {"role": "system", "content": ep.SYSTEM}, required=True),
+                 Item("execreq", "request", {"role": "user", "content": state.request +
+                      "\nTASK CONTRACT (if available):\n" + json.dumps(state.contract, ensure_ascii=False)}, required=True)]
+        try:
+            budget.iterations += 1
+            res = self._generate(state.task_id, "execution_plan", items, None, emit, cancel, role="planner",
+                                 json_schema=ep.PLAN_SCHEMA, max_tokens=2048)
+            state.execution_plan = ep.validate(_parse_json(res.content))
+            state.execution_plan["objective_sha256"] = sha256(state.request)
+            emit("plan", {"kind": "execution", **state.execution_plan})
+        except (BackendError, ContextOverflow, ValueError) as e:
+            state.execution_plan = {"status": "unavailable", "reason": str(e)[:300]}
+            emit("warning", {"text": "execution plan unavailable; original objective remains authoritative"})
+
+    @staticmethod
+    def _execution_plan_items(state):
+        if not state.execution_plan or state.execution_plan.get("status") != "planned":
+            return []
+        return [Item("execution-plan", "state", {"role": "user", "content":
+                     "ADVISORY EXECUTION PLAN (not observed evidence; original request and policy take precedence):\n" +
+                     json.dumps(state.execution_plan, ensure_ascii=False)}, required=True)]
 
     def _simple_outcome(self, state, res: GenResult, mode: str, emit) -> Outcome:
         notes = []
@@ -991,6 +1074,8 @@ class Harness:
                 state.plan, state.plan_validation = plan, val
                 emit("plan", {"checks": [c.get("provider") for c in (plan or {}).get("checks", []) if c.get("valid", True)],
                               "validation": val, "frozen_id": (plan or {}).get("_id")})
+            if flags["adaptive"] and alloc.execution_mode == "structured_planning":
+                self._make_execution_plan(state, budget, emit, cancel)
             state.phase = "solving"
         task_kind = state.contract.get("task_kind", dec.task_kind)
         progress = ProgressTracker(dict(state.contract.get("requirements") or planlib.requirements(state.contract)))
@@ -1050,6 +1135,23 @@ class Harness:
                 best = (len(report.failures), content)
             pending = [s for s in stag.signals[sig_mark:] if s.kind not in IMMEDIATE_SIGNALS]
             sig_mark = len(stag.signals)
+            if flags["adaptive"] and flags["repairs"] and more_evidence_needed(report):
+                available = set(state.active_tools) & {"web_search", "web_fetch", "doc_search", "fs_read", "artifact_read"}
+                worthwhile = bool(available and "gather_missing_evidence" not in state.strategies_used and
+                                  budget.can_repair() and not budget.exhausted())
+                emit("allocation", {"decision": "gather_evidence", "worthwhile": worthwhile, "tools": sorted(available)})
+                if worthwhile:
+                    state.strategies_used.append("gather_missing_evidence")
+                    budget.repairs += 1
+                    missing = [f"{c.check_id}: {c.detail}" for c in report.checks if c.status == "unverifiable" and
+                               (c.check_id.startswith("grounded:") or c.check_id.startswith("citations"))]
+                    loop.append(Item(f"evidence-a{budget.repairs}", "loop", {"role": "assistant", "content": content}))
+                    loop.append(Item(f"evidence-r{budget.repairs}", "loop", {"role": "user", "content":
+                                     "Gather the missing evidence with an allowed retrieval tool. Do not fabricate sources or numbers. "
+                                     "If evidence cannot be obtained, explicitly leave the claim unresolved.\n" + "\n".join(missing)}))
+                    effects = {"require_tool": True}
+                    self._checkpoint(state, loop, budget)
+                    continue
             if report.passed and flags["repairs"] and state.plan:
                 # SS8.2: a second candidate is bought only when verification is inconclusive/uncertain, never when proved.
                 unc = estimate_uncertainty(report.status, (report.verifier_coverage or {}).get("fraction"), dec.risk)
@@ -1076,6 +1178,12 @@ class Harness:
                 break
             action, why3 = repair_or_abandon(fail_counts, budget.max_repairs - budget.repairs,
                                              signals=[s.kind for s in sigs + pending])
+            if flags["adaptive"]:
+                helpful = more_reasoning_likely_helps(fail_counts, [s.kind for s in sigs + pending])
+                emit("allocation", {"decision": "additional_reasoning", "worthwhile": helpful,
+                                    "failure_counts": list(fail_counts)})
+                if not helpful and not sigs and not pending:
+                    pending.append(Signal("no_progress", "additional reasoning did not reduce verification failures"))
             budget.repairs += 1
             fails = "\n".join(f"- [{c.check_id}] {c.detail}" + (f" (expected {c.expected}, got {c.actual})" if c.expected else "")
                               + ("".join(f"\n    · {x}" for x in c.failures[1:6]) if c.failures else "")
@@ -1193,6 +1301,7 @@ class Harness:
                               "\nThe harness verifies the submitted solution independently; you will not see the checks, "
                               "only concrete failures."}, required=True))
         items += self._history_items(state)
+        items += self._execution_plan_items(state)
         items.append(Item("req", "request", {"role": "user", "content": state.request}, required=True))
         return items
 

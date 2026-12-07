@@ -21,6 +21,7 @@ class TaskState:
     operator_acceptance: list = field(default_factory=list)
     plan: dict | None = None
     plan_validation: dict | None = None
+    execution_plan: dict | None = None                 # advisory dependency-ordered steps; never a substitute for the original objective
     variables: dict = field(default_factory=dict)
     assumptions: list = field(default_factory=list)
     notes: list = field(default_factory=list)
