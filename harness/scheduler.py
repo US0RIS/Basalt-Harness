@@ -9,7 +9,7 @@ Without sensors the configured conservative concurrency applies (1 for basalt). 
 (throttle / compact / refuse) are derived from the same measurements.
 """
 from __future__ import annotations
-import threading,time
+import math,threading,time
 from collections import deque
 from contextlib import contextmanager
 from .adapters import BackendError
@@ -44,6 +44,11 @@ class InferenceGate:
         self.configured_model_costs = {str(k): float(v) for k,v in settings.get("model_load_cost_s", {}).items() if float(v) >= 0}
         self.last_model = {}
         self.affinity_wait_s = max(0.0, float(settings.get("max_model_affinity_wait_s", 2.0)))
+        self.duration_stats = {}
+        self.duration_alpha = .25
+        self.background_penalty = max(0, int(settings.get("background_priority_penalty", 2)))
+        self.priority_age_s = max(.1, float(settings.get("priority_age_s", 15)))
+        self.short_job_wait_s = max(0., float(settings.get("short_job_wait_s", 1.0)))
     # ------------------------------------------------------------------ wiring / advice
     def bind(self, adapter, num_ctx=None):
         """Attach the primary engine adapter (its resource_snapshot feeds admission) and the configured window."""
@@ -115,33 +120,77 @@ class InferenceGate:
                 # the observed high-water cost rather than confusing it with TTFT.
                 self.model_costs[key] = max(float(raw), old or 0.0)
 
-    def _next_ticket(self):
-        first = min(self.waiters)
-        m = self.meta[first]
-        if not self.affinity_wait_s or time.monotonic() - m["since"] >= self.affinity_wait_s:
-            return first
-        engine, model = m.get("engine"), m.get("model")
-        recent = self.last_model.get(engine)
-        cost = self.model_costs.get((engine, model), self.configured_model_costs.get(model, 0))
-        if not model or not recent or model == recent or cost < .1:
-            return first
-        compatible = [t for t in self.waiters if t[0] == first[0]
-                      and self.meta[t].get("engine") == engine and self.meta[t].get("model") == recent]
-        return min(compatible) if compatible else first
+    def observe_duration(self, engine, model, result):
+        """EWMA of reported prompt/decode rates and wall time; not an invented GPU measurement."""
+        if not model or getattr(result, "incomplete", False):
+            return
+        metrics = {}
+        for k in ("prefill_tps", "decode_tps", "total_s"):
+            v = getattr(result, k, None)
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v > 0:
+                metrics[k] = float(v)
+        if not metrics:
+            return
+        with self.cv:
+            entry = self.duration_stats.setdefault((engine, model), {"samples": 0})
+            entry["samples"] += 1
+            for k, v in metrics.items():
+                entry[k] = self.duration_alpha * v + (1 - self.duration_alpha) * entry.get(k, v)
 
-    def chat(self, adapter, messages, *, cancel=None, role='solver', owner=None, est_tokens=None, **kw):
+    def estimate_duration(self, engine, model, prompt_tokens, output_tokens):
+        with self.cv:
+            stats = self.duration_stats.get((engine, model), {})
+            if (not stats.get("prefill_tps") or not stats.get("decode_tps")
+                    or prompt_tokens is None or output_tokens is None):
+                return None
+            return max(0, prompt_tokens) / stats["prefill_tps"] + max(0, output_tokens) / stats["decode_tps"]
+
+    def _effective_priority(self, ticket, now):
+        m = self.meta[ticket]
+        return -ticket[0] + int(max(0, now - m["since"]) / self.priority_age_s)
+
+    def _next_ticket(self):
+        now = time.monotonic()
+        ordered = sorted(self.waiters, key=lambda t: (-self._effective_priority(t, now), t[1]))
+        first = ordered[0]
+        m = self.meta[first]
+        peers = [t for t in ordered if self._effective_priority(t, now) == self._effective_priority(first, now)]
+        age = now - m["since"]
+        if age < self.affinity_wait_s:
+            engine, model = m.get("engine"), m.get("model")
+            recent = self.last_model.get(engine)
+            cost = self.model_costs.get((engine, model), self.configured_model_costs.get(model, 0))
+            if model and recent and model != recent and cost >= .1:
+                compatible = [t for t in peers if self.meta[t].get("engine") == engine and self.meta[t].get("model") == recent]
+                if compatible:
+                    return compatible[0]
+        # Only reorder equal effective-priority requests briefly, and only
+        # where both estimates come from real measurements.
+        duration = m.get("estimated_duration_s")
+        if age < self.short_job_wait_s and duration is not None:
+            comparable = [t for t in peers if self.meta[t].get("estimated_duration_s") is not None
+                          and self.meta[t].get("engine") == m.get("engine")
+                          and self.meta[t].get("model") == m.get("model")]
+            if comparable:
+                return min(comparable, key=lambda t: (self.meta[t]["estimated_duration_s"], t[1]))
+        return first
+
+    def chat(self, adapter, messages, *, cancel=None, role='solver', owner=None, est_tokens=None, background=False, priority=None, **kw):
         """The one sanctioned way for code outside Harness._generate to run inference: admission (est_tokens + owner, KV-aware)
         then adapter.chat. Never call adapter.chat directly from harness code that has a gate."""
         cancel = cancel or threading.Event()
         est = est_tokens or estimate_tokens(messages, kw.get('max_tokens'))
         engine = 'primary' if (self.primary is None or adapter is self.primary) else getattr(adapter, 'name', 'secondary')
         model = kw.get("model") or getattr(getattr(adapter, "config", None), "model", None)
-        with self.acquire(cancel, role=role, est_tokens=est, owner=owner, engine=engine, model=model):
+        output = int(kw.get("max_tokens") or 1024)
+        with self.acquire(cancel, role=role, est_tokens=est, owner=owner, engine=engine, model=model,
+                          background=background, priority=priority, prompt_tokens=max(0, est-output), output_tokens=output):
             result = adapter.chat(messages, cancel=cancel, **kw)
             self.observe_model(engine, model, result)
+            self.observe_duration(engine, model, result)
             return result
     @contextmanager
-    def acquire(self,cancel, *, role='solver', est_tokens=None, owner=None, priority=None, engine='primary', model=None):
+    def acquire(self,cancel, *, role='solver', est_tokens=None, owner=None, priority=None, engine='primary', model=None, background=False, prompt_tokens=None, output_tokens=None):
         """est_tokens: predicted prompt+output tokens; owner: agent/task id; priority overrides the role priority.
         engine: 'primary' = the KV-measured engine; anything else is only concurrency-limited."""
         start=time.monotonic(); acquired=False; kv=engine=='primary'; est=int(est_tokens) if est_tokens else None
@@ -156,8 +205,11 @@ class InferenceGate:
             self._note('overflow',owner,role,est,f'exceeds effective context {window}')
             raise BackendError('context_overflow',f'estimated {est} tokens exceeds the effective context window {window}; compact the context')
         with self.cv:
-            self.serial+=1; ticket=(-int(priority if priority is not None else self.priorities.get(role,0)),self.serial); self.waiters.append(ticket)
-            self.meta[ticket]={'owner':owner,'role':role,'est':est,'since':time.monotonic(),'priority':-ticket[0],'engine':engine,'model':model}
+            p = int(priority if priority is not None else self.priorities.get(role,0)) - (self.background_penalty if background else 0)
+            duration = self.estimate_duration(engine, model, prompt_tokens, output_tokens)
+            self.serial+=1; ticket=(-p,self.serial); self.waiters.append(ticket)
+            self.meta[ticket]={'owner':owner,'role':role,'est':est,'since':time.monotonic(),'priority':p,'engine':engine,'model':model,
+                               'background':bool(background),'estimated_duration_s':duration}
             queued_noted=False
         try:
             while True:
@@ -172,7 +224,7 @@ class InferenceGate:
                         if fits:
                             self.reservations[ticket]=self._check(role)
                             self.active+=1; acquired=True
-                            self.inflight[ticket]={'owner':owner,'role':role,'est':est,'since':time.monotonic(),'kv':kv,'model':model,'engine':engine}
+                            self.inflight[ticket]={'owner':owner,'role':role,'est':est,'since':time.monotonic(),'kv':kv,'model':model,'engine':engine,'background':bool(background),'estimated_duration_s':duration}
                             self._note('admitted',owner,role,est,f'queued {time.monotonic()-start:.2f}s' if queued_noted else '');break
                         if not queued_noted: queued_noted=True;self._note('queued',owner,role,est,reason)
                     elif not queued_noted: queued_noted=True;self._note('queued',owner,role,est,f'active {self.active} limit {self._limit(snap,sig)}')
@@ -190,8 +242,10 @@ class InferenceGate:
     def to_dict(self):
         with self.cv:
             now=time.monotonic()
-            queue=[{'owner':self.meta[t]['owner'],'role':self.meta[t]['role'],'est_tokens':self.meta[t]['est'],'priority':self.meta[t]['priority'],'waited_s':round(now-self.meta[t]['since'],2)} for t in sorted(self.waiters) if t in self.meta and t not in self.inflight]
-            flight=[{'owner':m['owner'],'role':m['role'],'est_tokens':m['est'],'running_s':round(now-m['since'],2)} for m in self.inflight.values()]
+            queue=[{'owner':self.meta[t]['owner'],'role':self.meta[t]['role'],'est_tokens':self.meta[t]['est'],'priority':self.meta[t]['priority'],'effective_priority':self._effective_priority(t,now),
+                    'background':self.meta[t].get('background',False),'estimated_duration_s':self.meta[t].get('estimated_duration_s'),
+                    'waited_s':round(now-self.meta[t]['since'],2)} for t in sorted(self.waiters) if t in self.meta and t not in self.inflight]
+            flight=[{'owner':m['owner'],'role':m['role'],'est_tokens':m['est'],'running_s':round(now-m['since'],2),'background':m.get('background',False),'estimated_duration_s':m.get('estimated_duration_s')} for m in self.inflight.values()]
             snap=self.monitor._snap
             return {'active':self.active,'max_inflight':self.maximum,'max_inflight_measured':self.measured_max,
                     'effective_limit':self._limit(snap,self.signal),'queue':queue,'in_flight':flight,
@@ -202,6 +256,7 @@ class InferenceGate:
                     'serialized_until_s':max(0.0,round(self.hold_until-now,2)),'decisions':list(self.decisions)[-30:],
                     'model_load_costs': [{'engine':e,'model':m,'seconds':v,'source':'observed backend load-duration high-water'} for (e,m),v in self.model_costs.items()],
                     'configured_model_load_cost_s': dict(self.configured_model_costs), 'recently_served_models': dict(self.last_model),
+                    'duration_estimates': [{'engine':e,'model':m,**v,'source':'EWMA of observed backend request metrics'} for (e,m),v in self.duration_stats.items()],
                     'tool_resources': self.tool_gate.to_dict() if hasattr(self, 'tool_gate') else None}
 
 

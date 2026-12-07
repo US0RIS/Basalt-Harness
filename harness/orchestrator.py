@@ -774,10 +774,15 @@ class Harness:
                 requested = max_tokens = room
         if fixed: max_tokens = fixed.limit(requested)
         session_token = request_session.set(f"{task_id}:{role}" if task_id else None)
+        task_row = self.store.task(task_id) if task_id else None
+        background = bool(task_row and task_row["job_id"])
+        engine_key = "primary" if r.adapter is self.adapter else r.adapter.name
+        model_key = model_override or r.model or r.adapter.config.model
+        estimate = self.inference_gate.estimate_duration(engine_key, model_key, report.used, max_tokens or requested)
         try:
             with self.inference_gate.acquire(cancel, role=role, est_tokens=report.used + requested, owner=agent_id or task_id,
-                                             engine="primary" if r.adapter is self.adapter else r.adapter.name,
-                                             model=model_override or r.model or r.adapter.config.model) as queue_s:
+                                             engine=engine_key, model=model_key, background=background,
+                                             prompt_tokens=report.used, output_tokens=max_tokens or requested) as queue_s:
                 tel = self.telemetry.begin()
                 try:
                     res = r.adapter.chat(wire_messages, tools=native, sampling=sampling or r.sampling,
@@ -786,8 +791,10 @@ class Harness:
                 except BaseException:
                     self.telemetry.end(tel)
                     raise
-                self.inference_gate.observe_model("primary" if r.adapter is self.adapter else r.adapter.name,
-                                                  model_override or r.model or r.adapter.config.model, res)
+                self.inference_gate.observe_model(engine_key, model_key, res)
+                self.inference_gate.observe_duration(engine_key, model_key, res)
+                res.native_metrics['harness_estimated_duration_s']=estimate
+                res.native_metrics['harness_background']=background
                 res.native_metrics['harness_queue_s']=queue_s
                 res.native_metrics['harness_resources']=self.telemetry.end(tel)   # per-call RAM/CPU/GPU, each labelled measured|estimated
         finally:
