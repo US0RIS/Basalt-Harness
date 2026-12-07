@@ -215,7 +215,7 @@ def run_ab(config_path,out_path,*,profile='generation',allow_behavior_changes=Fa
     candidates=[('default',dict(base),{'max-context':'required by workloads'}),('tuned:'+profile,{**base,**opts},labels)]
     results={};started=time.time();free_before=ram_bytes()[1] or 0
     for name,options,lab in candidates:
-        c=copy.deepcopy(cfg);c.vision=False;c.num_ctx=context;c.reserve_output=min(c.reserve_output,context//4)
+        c=copy.deepcopy(cfg);c.num_ctx=context;c.reserve_output=min(c.reserve_output,context//4)
         c.basalt['engine_options']=options;c.basalt['launch_argv']=[];c.basalt['auto_start']=True
         ad=BasaltAdapter(c);argv=ad.native_launch_argv(inspection=info)
         log(f'[{name}] launching: '+' '.join(argv[1:]))

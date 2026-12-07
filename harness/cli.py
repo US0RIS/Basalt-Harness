@@ -658,8 +658,13 @@ def cmd_bench_context(args):
         lengths = [int(x) for x in args.lengths.split(",")]
         depths = [float(x) for x in args.depths.split(",")]
         out = Path(args.out or f"evals/ctx-{time.strftime('%Y%m%d-%H%M%S')}")
-        run_context_bench(h, lengths, depths, out, kinds=args.kinds.split(","))
-        print((out / "context_bench.md").read_text(encoding="utf-8"))
+        if args.agent:
+            from .bench_context_agent import run_agent_context_bench
+            run_agent_context_bench(h, lengths, depths, out, kinds=args.kinds.split(","))
+            print((out / "agent_context_bench.md").read_text(encoding="utf-8"))
+        else:
+            run_context_bench(h, lengths, depths, out, kinds=args.kinds.split(","))
+            print((out / "context_bench.md").read_text(encoding="utf-8"))
     finally:
         h.close()
 
@@ -833,6 +838,7 @@ def main(argv=None):
     ag.add_argument("--seed", type=int, default=2026)
     ag.add_argument("--out", required=True)
     b = sub.add_parser("bench-context", help="long-context accuracy/latency curve")
+    b.add_argument("--agent", action="store_true", help="run the same probes through the full verification-first harness")
     b.add_argument("--lengths", default="8192,16384,32768,65536,131072,262144,524288")
     b.add_argument("--depths", default="0.1,0.5,0.9")
     b.add_argument("--kinds", default="needle,multi_needle,superseded,distributed,aggregate")
