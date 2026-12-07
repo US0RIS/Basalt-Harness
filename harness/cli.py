@@ -610,6 +610,47 @@ def cmd_evals(args):
     return 0
 
 
+def cmd_bench_workloads(args):
+    from .bench import WORKLOADS, build_items, run_items, summarize
+    from .hardware import ResourceMonitor
+    h = _harness(args)
+    try:
+        caps = h.probe()
+        if not caps.reachable or not caps.model_present:
+            raise RuntimeError("workload benchmark requires a reachable advertised model")
+        kinds = args.kinds.split(",") if args.kinds else WORKLOADS
+        if any(k not in WORKLOADS for k in kinds) or args.repeats < 1:
+            raise ValueError("invalid workload kinds or repeat count")
+        rows = []
+        with ResourceMonitor(1.0) as monitor:
+            for i in range(args.repeats):
+                rows.extend(run_items(h.adapter, build_items(args.seed+i, args.long_chars, which=kinds),
+                                      rep_offset=i, think=args.think, log=print))
+        report = {"model": caps.model, "backend": caps.backend, "seed": args.seed,
+                  "repeats": args.repeats, "rows": rows, "summary": summarize(rows),
+                  "resources": monitor.summary()}
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")
+        print(json.dumps(report["summary"], indent=2))
+        return 0
+    finally:
+        h.close()
+
+
+def cmd_bench_agent(args):
+    from .eval_suite.runner import RunConfig, run_suite
+    h = _harness(args)
+    try:
+        rc = RunConfig(conditions=["full"], categories=["autonomous_app_development", "repository_swe"],
+                       trials=args.repeats, seed=args.seed, baseline="full")
+        run_suite(h, Path(args.out), rc)
+        print(f"Autonomous development benchmark: {args.out}")
+        return 0
+    finally:
+        h.close()
+
+
 def cmd_bench_context(args):
     from .evals import run_context_bench
     h = _harness(args)
@@ -780,6 +821,17 @@ def main(argv=None):
     ev.add_argument("--baseline", default="raw")
     ev.add_argument("--heldout", action="store_true", help="list: include held-out counts")
     ev.add_argument("--out", default=None)
+    w = sub.add_parser("bench-workloads", help="independent workload speed and correctness benchmarks")
+    w.add_argument("--kinds", default=None, help="comma-separated workload types; default all")
+    w.add_argument("--repeats", type=int, default=3)
+    w.add_argument("--seed", type=int, default=2026)
+    w.add_argument("--long-chars", type=int, default=90000)
+    w.add_argument("--think", action="store_true")
+    w.add_argument("--out", required=True)
+    ag = sub.add_parser("bench-agent", help="repeated end-to-end autonomous development and repository tasks")
+    ag.add_argument("--repeats", type=int, default=3)
+    ag.add_argument("--seed", type=int, default=2026)
+    ag.add_argument("--out", required=True)
     b = sub.add_parser("bench-context", help="long-context accuracy/latency curve")
     b.add_argument("--lengths", default="8192,16384,32768,65536,131072,262144,524288")
     b.add_argument("--depths", default="0.1,0.5,0.9")
@@ -817,5 +869,5 @@ def main(argv=None):
     return {"probe": cmd_probe, "chat": cmd_chat, "run": cmd_run, "resume": cmd_resume, "serve": cmd_serve,
             "keys": cmd_keys, "memory": cmd_memory, "tasks": cmd_tasks, "jobs": cmd_jobs, "agents": cmd_agents, "sandbox": cmd_sandbox,
             "hw": cmd_hw, "extensions": cmd_extensions, "session": cmd_session, "ingest": cmd_ingest, "search": cmd_search, "eval": cmd_eval, "evals": cmd_evals,
-            "bench-context": cmd_bench_context, "tune":cmd_tune,"basalt-inspect":cmd_basalt_inspect,"basalt-candidates":cmd_basalt_candidates,"basalt-control":cmd_basalt_control,"trace":cmd_trace,
+            "bench-workloads": cmd_bench_workloads, "bench-agent": cmd_bench_agent, "bench-context": cmd_bench_context, "tune":cmd_tune,"basalt-inspect":cmd_basalt_inspect,"basalt-candidates":cmd_basalt_candidates,"basalt-control":cmd_basalt_control,"trace":cmd_trace,
             "rollback": cmd_rollback, "retention": cmd_retention}[args.cmd](args) or 0
