@@ -48,3 +48,21 @@ python -m acceptance.run_suite --config harness.json --out evals/acceptance --tu
 ```
 
 Select `--stages D,E` for local recovery and security regressions. Each stage records actual execution or a blocker, not automatic semantic success. Local assets are copied into a disposable workspace; no network dependency install is implicit. For trace metadata export use `python -m harness --config harness.json trace export TASK_ID --out trace.jsonl`; validate/replay with `python -m harness trace replay trace.jsonl`. `--include-content` is an explicit privacy-sensitive opt-in.
+
+
+## Category-complete evaluation and context/workload benchmarks (0.3.0)
+
+Use the same advertised model and quantization for each arm, and a fresh output directory. Save the model/engine identity with the result. The held-out split is opt-in; do not tune against it.
+
+```sh
+python -m harness --config harness.json evals list
+python -m harness --config harness.json evals run --conditions raw,prompt,tools,tools_verify,full,multi_agent --arms unrestricted,fixed --compute-tokens 8192 --trials 3 --seed 2026 --splits dev --parallel 1 --out evals/category-comparison
+python -m harness --config harness.json evals report --out evals/category-comparison
+python -m harness --config harness.json evals verify --out evals/category-comparison
+python -m harness --config harness.json bench-workloads --repeats 3 --seed 2026 --out evals/workloads
+python -m harness --config harness.json bench-agent --repeats 3 --seed 2026 --out evals/agent-workloads
+python -m harness --config harness.json bench-context --lengths 8192,16384,32768,65536,131072,262144,524288 --depths 0.1,0.5,0.9 --out evals/context-raw
+python -m harness --config harness.json bench-context --agent --lengths 8192,16384,32768,65536,131072,262144,524288 --depths 0.1,0.5,0.9 --out evals/context-agent
+```
+
+The context target is requested, not actual measured tokens; use observed token counts and unsupported-capacity rows. The tool probe requires a correct calculator invocation and result, not merely a lucky answer. The instruction-retention probe enforces the requested output format. Unsupported graders and unavailable native telemetry must remain unavailable rather than become fabricated zeroes or passes. Run the documented acceptance demos in addition to these commands.

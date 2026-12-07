@@ -1,33 +1,22 @@
-# Capability matrix: actual validation status
+# Capability matrix — evidence as of continuation pass 4
 
-I = implemented on a real execution path, T = local unit/fixture integration test, L = live real-model or actual isolated execution. All Windows/macOS validation outstanding; Linux test results in TEST_RESULTS.md. A fixture is not a real inference engine or security boundary.
+Status vocabulary: **implemented** (real execution path), **unit-tested** (focused tests), **integration-tested** (components/processes together), **live-model-tested** (real backend/model), **validated on Windows**, **validated on macOS**, **validated on Linux** (only the stated feature/revision and environment), **incomplete**, **unsupported**. A historical pass or a scripted fixture does not validate the complete current release.
 
-| Capability | State | Evidence / gap |
-|---|---|---|
-| Evaluation sandbox bypass | I/T | Fail-closed fixture, no live Docker |
-| Verification plan/protected checks | I/T, partial | Task-scoped plan freeze, operator hidden acceptance, CNF and integer-linear providers and requirement coverage; natural-language fidelity not proven |
-| Linux / Docker isolation | I/T conditional | Actual strong execution skipped here |
-| Native Windows security | Partial | Job Objects only containment; Docker path unvalidated |
-| Network pinned browser HTTP | I, partial | DNS/address tests; live browser blocked; networkless container/broker implemented, target unvalidated |
-| Offline container visual preview | I/T partial | Denial and resource-confinement tests; render not demonstrated |
-| Native image input and artifacts | I/T | Actual image payload/tamper tests; no live model |
-| Specialist vision | I, unvalidated | Configured routing; live multimodal path untested |
-| Crop, resize, pixel diffs and masking | I/T | Pixel-level fixture passed; no perceptual baseline corpus |
-| Browser interactions, persistent sessions and profiling | I/T partial | Task ownership/capacity fixture, actual render unavailable; page-reported metrics not independent |
-| Basalt health/metrics/slots/session header | I/T | Actual HTTP fixture; installed build not accessible |
-| Basalt launch/ownership/inventory | I/T partial | Inventory and advertised flag validation tests; no native process integration |
-| Native tokenizer/template, operator native controls | I/T | Documented HTTP fixture; live engine unavailable |
-| Engine-specific cache, speculative/expert tuning | Partial | Help-gated launch, operator configs, conservative profiles and package hashes; no real tuning |
-| Context stable prefix, retrieve omitted items | I/T partial | Context tests; no long-context live accuracy or cache evidence |
-| Fixed compute + five conditions and ablations | I/T partial | Accounting tests; no real model |
-| Adaptive orchestration / stagnation | I/T existing | Scripted regression; no live improvement |
-| Durable state | I/T | Actual abrupt process exit checkpoint recovery; full live job recovery not demonstrated |
-| Bounded scheduling | I/T partial | Cancellation, VRAM admission and concurrent declared reservation tests; GPU placement unsupported |
-| Multi-model roles | I partial | Code/research/utility/verification and vision specialists; utility fixture, no live cooperation results |
-| Autotuning | I/T partial | Profile scoring and local package fingerprint tested; no real trials, operator supplies configs |
-| Dashboard | I/T partial | Authenticated HTTP endpoints tested; workspace, evaluation jobs and task-scoped visual comparison APIs implemented; browser UI and advanced IDE unvalidated/incomplete |
-| Backend interoperability | Partial | Ollama/OpenAI adapters, Basalt adapter, no exhaustive backend/version tests |
-| Cross-platform packaging/CI | I partial | CI definition present; no actual Windows/macOS CI results |
-| Recorded trace export/replay | I/T | Transactional read-only export, checksum chain, private metadata default; no tool re-execution |
-| Sampled resource monitoring | I/T | Bounded sampler tested with fixture; no target GPU metrics |
-| Acceptance A–H | Partial | Runnable staged suite plus selected regression evidence; live demonstrations incomplete |
+| Feature | Implementation / testing | Windows | macOS | Linux | Remaining |
+|---|---|---|---|---|---|
+| Basalt inference/telemetry | implemented; live-model-tested historically | historical operator live | incomplete | unit-tested / integration-tested fixtures | current live engine and GPU acceptance |
+| Ollama and generic APIs | implemented; integration-tested; historical Ollama vision | historical live vision | incomplete | fixtures | specific vendor versions |
+| Native isolation | implemented in part; self-test required | AppContainer code, historical provider evidence | incomplete | container/Landlock conditional tests | Restricted Token, Sandbox, Hyper-V; no strong claim without self-test |
+| Browser/visual loop | implemented; integration-tested historically | historical headless render and vision sample | incomplete | fixture/pixel tests | live autonomous visual and profiling |
+| Context management | implemented; unit-tested; live-model-tested historical retrieval | 123K and 229K retrieval only | incomplete | focused compaction/probe tests | full sweep and cache proof |
+| Verification, amendments, search | implemented; unit-tested/integration-tested | historical verifier suite | incomplete | local focused fixtures | real-model effectiveness and independent audit |
+| Agents/DAGs/roles | implemented; unit-tested/integration-tested | historical suite | incomplete | focused fixture tests | sustained/live comparisons |
+| Durability and recovery | implemented; integration-tested process fixtures | historical checkpoints | prior failing resume cases | focused resume tests | real-model multi-hour and crash recovery |
+| Scheduling/telemetry | implemented in part; unit-tested | historical A/B and GPU telemetry | incomplete | focused admission tests | mixed workloads, exact token timing, NUMA |
+| Autotuning | implemented in part; historical live-model-tested A/B | historical 30 items per arm | incomplete | helper tests | search and stability across knobs |
+| Dashboard/SSE/artifacts | implemented in part; integration-tested | historical browser/API evidence | incomplete | focused API and stream tests | richer controls, browser validation and sustained responsiveness |
+| Eval suite / benchmarks | implemented; unit-tested; historical workload A/B | historical speed benchmark | incomplete | focused fixture tests | category comparison and acceptance A–H |
+| Packaging/CI | implemented; integration-tested package smoke | full current matrix incomplete | prior full matrix failed | prior Ubuntu quick/package passed | full final release matrix |
+| Windows Sandbox/Hyper-V | unsupported by current implementation | incomplete | not applicable | not applicable | implement and independently validate |
+
+For individual statuses and exact evidence paths see reports/v030-completion/coverage.json. Current complete-release status is incomplete. No row represents an unmeasured current platform pass.

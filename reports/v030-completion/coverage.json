@@ -4250,16 +4250,20 @@
     "implementation": [
       "harness/evals.py:run_context_bench",
       "harness/bench.py:run_items",
-      "harness/cli.py:cmd_bench_context"
+      "harness/cli.py:cmd_bench_context",
+      "harness/evals.py:make_probe"
     ],
     "tests": [
-      "tests.test_capabilities.TestEvals.test_context_bench_runs"
+      "tests.test_capabilities.TestEvals.test_context_bench_runs",
+      "tests.test_context_probes"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "No probe kind explicitly measures instruction retention (closest: superseded-fact probe); nothing live.",
+    "notes": "Instruction-retention probe implemented for raw and agent sweeps; strict output-format regression passes. Live measurements at target sizes remain open.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -4286,12 +4290,18 @@
     "id": "S4.2-17",
     "status": "partial",
     "implementation": [
-      "harness/bench.py:run_items"
+      "harness/bench.py:run_items",
+      "harness/evals.py:make_tool_probe",
+      "harness/bench_context_agent.py:run_agent_context_bench"
     ],
-    "tests": [],
-    "evidence": [],
+    "tests": [
+      "tests.test_context_probes"
+    ],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [],
-    "notes": "bench.py has a short tool_calling workload, but no per-context-size tool-call reliability measurement and no live result.",
+    "notes": "Raw sweep measures actual tool name and arguments, executes independently and checks final output; agent sweep requires a successful matching journaled call. Focused raw integration passes; real-model context sweep and agent probe validation pending.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -7252,18 +7262,22 @@
   },
   {
     "id": "S6.4-03",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
-      "harness/cli.py:main"
+      "harness/cli.py:main",
+      "docs/ACCEPTANCE.md"
     ],
     "tests": [
       "tests.test_eval_suite.TestRunner.test_cli_list_verify_and_report"
     ],
-    "evidence": [],
-    "validation_level": [
-      "unit"
+    "evidence": [
+      "reports/v030-completion/continuation.md"
     ],
-    "notes": "docs/ACCEPTANCE.md lists commands for the older `eval`/`bench-context`; the category suite command (`python -m harness evals run ...`) is not documented in docs/README/NEXT_STEPS.",
+    "validation_level": [
+      "unit",
+      "documented"
+    ],
+    "notes": "Exact category suite, fixed/unrestricted arms and workload/context command lines documented; live execution separate.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -7792,22 +7806,27 @@
   },
   {
     "id": "S7.1-08",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "harness/verification/plan.py:amend",
       "harness/verification/plan.py:save_amendment",
       "harness/verification/plan.py:load_effective",
-      "harness/verification/engine.py:VerificationEngine.amend_plan"
+      "harness/verification/engine.py:VerificationEngine.amend_plan",
+      "harness/operator_plan.py:amend_task_plan",
+      "harness/server.py"
     ],
     "tests": [
       "tests.test_verification_v030.TestPlanEvolution.test_amendment_rules",
-      "tests.test_verification_v030.TestPlanEvolution.test_persisted_amendment_chain_is_audited_and_tamper_evident"
+      "tests.test_verification_v030.TestPlanEvolution.test_persisted_amendment_chain_is_audited_and_tamper_evident",
+      "tests.test_operator_plan_completion"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "Auditable amendment chain exists and load_effective is used at verification, but nothing in the CLI/server/orchestrator calls amend_plan, so plans cannot actually evolve through a production path.",
+    "notes": "Admin-only additive amendment path checks expected revision, quiescent task, preserved original requirements and validation of new checks. Focused tests pass; full matrix pending.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -8108,19 +8127,25 @@
   },
   {
     "id": "S8.1-06",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "harness/routing.py:EXECUTION_MODES",
-      "harness/budget.py:strategy_effect"
+      "harness/budget.py:strategy_effect",
+      "harness/search_reasoning.py:explore",
+      "harness/orchestrator.py:Harness._search_candidates",
+      "harness/routing.py:allocate"
     ],
     "tests": [
-      "tests.test_verification_v030.TestLoopSignalsChangeStrategy.test_each_signal_selects_a_distinct_mechanism_not_a_reminder"
+      "tests.test_verification_v030.TestLoopSignalsChangeStrategy.test_each_signal_selects_a_distinct_mechanism_not_a_reminder",
+      "tests.test_search_reasoning"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "search_based mode is a name only; no tree/beam search reasoning exists. The nearest behavior is the 'enumerate' repair strategy (brute-force via python_exec).",
+    "notes": "Difficulty/risk/budget-gated verifier-ranked tree expansion, duplicate detection and deterministic stopping. Scripted integration and tree tests passed; effectiveness needs live comparison.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -10347,13 +10372,14 @@
       "tests.test_release.ScriptsTests.test_install_scripts_exist_and_are_wired"
     ],
     "evidence": [
-      "reports/v030-completion/environment.md"
+      "reports/v030-completion/environment.md",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
       "unit",
       "windows"
     ],
-    "notes": "Windows is exercised; CI matrix (ubuntu/windows/macos) and install.sh/install.bat exist but no Linux or macOS run results exist (not run on those OSes). Per-OS items remain unvalidated.",
+    "notes": "Cross-platform GitHub Actions runs now exist; macOS 3.11 run 47745298595 recorded 629 tests, 2 failures, 4 errors and 29 skips. Ubuntu quick and package jobs passed. Full final matrix not yet confirmed.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -13051,18 +13077,23 @@
   },
   {
     "id": "S14.0-18",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
-      "harness/orchestrator.py:Harness"
+      "harness/orchestrator.py:Harness",
+      "harness/completion.py:decision_record",
+      "harness/store.py:Store.finish_task"
     ],
     "tests": [
-      "tests.test_durability.TestObservability.test_trace_export_includes_manifest_and_hash_chain_detects_tampering"
+      "tests.test_durability.TestObservability.test_trace_export_includes_manifest_and_hash_chain_detects_tampering",
+      "tests.test_operator_plan_completion"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "Final status/verification_status/outcome are stored on tasks and 'final' events, but there is no dedicated completion-decision record (why completion was accepted/denied) and no test asserting one.",
+    "notes": "Durable completion record and event retain status, verification evidence, constraints and reason. Focused tests passed.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -13997,36 +14028,41 @@
   },
   {
     "id": "S16.0-14",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "docs/API.md"
     ],
     "tests": [],
     "evidence": [
-      "docs/API.md"
+      "docs/API.md",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "docs/API.md is titled 0.2.0 and omits the v0.3.0 agents, dashboard, jobs/evaluations, durable, streaming endpoints (3 mentions only).",
+    "notes": "Updated API documentation for v0.3.0 agents, dashboard, evaluation, durable and operator-control endpoints.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S16.0-15",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "README.md",
-      "examples/plugins/word_count.py"
+      "examples/plugins/word_count.py",
+      "docs/PLUGINS.md"
     ],
     "tests": [],
     "evidence": [
-      "examples/plugins/word_count.py"
+      "examples/plugins/word_count.py",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "Only an example plugin and one README line; no plugin development guide (Tool schema, trust model, enabling).",
+    "notes": "Plugin development guide documents tool contract, trust, permissions, configuration and tests.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -15398,89 +15434,99 @@
   },
   {
     "id": "S19.1-01",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "CHANGELOG.md"
     ],
     "tests": [],
     "evidence": [
-      "CHANGELOG.md"
+      "CHANGELOG.md",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "CHANGELOG.md (2026-12-05) says 'partial implementation... not production-ready' and omits subagents, durability, dashboard rewrite, verification engine, AppContainer.",
+    "notes": "Updated document describes actual current implementation and historical measured evidence, distinguishing unresolved validation.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S19.2-01",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "ARCHITECTURE.md",
       "docs/ARCHITECTURE.md"
     ],
     "tests": [],
     "evidence": [
-      "ARCHITECTURE.md"
+      "ARCHITECTURE.md",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "18-line ARCHITECTURE.md omits agents runtime, durability, verification engine, eval_suite, release; docs/ARCHITECTURE.md is 0.2.0.",
+    "notes": "Updated document describes actual current implementation and historical measured evidence, distinguishing unresolved validation.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S19.3-01",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "TEST_RESULTS.md"
     ],
     "tests": [],
     "evidence": [
       "TEST_RESULTS.md",
-      "reports/v030-completion/release/regression-suite.log"
+      "reports/v030-completion/release/regression-suite.log",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "TEST_RESULTS.md reports a Linux host with 128 tests; actual current evidence is Windows, 565 tests OK (skipped=15).",
+    "notes": "Updated document describes actual current implementation and historical measured evidence, distinguishing unresolved validation.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S19.4-01",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "BENCHMARK_RESULTS.md"
     ],
     "tests": [],
     "evidence": [
       "BENCHMARK_RESULTS.md",
-      "reports/v030-completion/autotune-ab.json"
+      "reports/v030-completion/autotune-ab.json",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "BENCHMARK_RESULTS.md states no live model results exist, contradicting autotune-ab.json/context-fit.",
+    "notes": "Updated document describes actual current implementation and historical measured evidence, distinguishing unresolved validation.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S19.4-02",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "BENCHMARK_RESULTS.md"
     ],
     "tests": [],
     "evidence": [
-      "BENCHMARK_RESULTS.md"
+      "BENCHMARK_RESULTS.md",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "Lists unavailable benchmarks only per the old environment; not updated for what could/could not be run now.",
+    "notes": "Updated document describes actual current implementation and historical measured evidence, distinguishing unresolved validation.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -15506,194 +15552,216 @@
   },
   {
     "id": "S19.6-01",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "CAPABILITY_MATRIX.md"
     ],
     "tests": [],
     "evidence": [
-      "CAPABILITY_MATRIX.md"
+      "CAPABILITY_MATRIX.md",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "Matrix exists but is stale (e.g. says no Docker, no live validation, no subagents row) and uses an I/T/L legend.",
+    "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S19.6-02",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "CAPABILITY_MATRIX.md"
     ],
     "tests": [],
     "evidence": [
-      "CAPABILITY_MATRIX.md"
+      "CAPABILITY_MATRIX.md",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "Status vocabulary 'implemented' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+    "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S19.6-03",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "CAPABILITY_MATRIX.md"
     ],
     "tests": [],
     "evidence": [
-      "CAPABILITY_MATRIX.md"
+      "CAPABILITY_MATRIX.md",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "Status vocabulary 'unit-tested' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+    "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S19.6-04",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "CAPABILITY_MATRIX.md"
     ],
     "tests": [],
     "evidence": [
-      "CAPABILITY_MATRIX.md"
+      "CAPABILITY_MATRIX.md",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "Status vocabulary 'integration-tested' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+    "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S19.6-05",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "CAPABILITY_MATRIX.md"
     ],
     "tests": [],
     "evidence": [
-      "CAPABILITY_MATRIX.md"
+      "CAPABILITY_MATRIX.md",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "Status vocabulary 'live-model-tested' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+    "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S19.6-06",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "CAPABILITY_MATRIX.md"
     ],
     "tests": [],
     "evidence": [
-      "CAPABILITY_MATRIX.md"
+      "CAPABILITY_MATRIX.md",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "Status vocabulary 'validated on Windows' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+    "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S19.6-07",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "CAPABILITY_MATRIX.md"
     ],
     "tests": [],
     "evidence": [
-      "CAPABILITY_MATRIX.md"
+      "CAPABILITY_MATRIX.md",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "Status vocabulary 'validated on macOS' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+    "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S19.6-08",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "CAPABILITY_MATRIX.md"
     ],
     "tests": [],
     "evidence": [
-      "CAPABILITY_MATRIX.md"
+      "CAPABILITY_MATRIX.md",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "Status vocabulary 'validated on Linux' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+    "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S19.6-09",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "CAPABILITY_MATRIX.md"
     ],
     "tests": [],
     "evidence": [
-      "CAPABILITY_MATRIX.md"
+      "CAPABILITY_MATRIX.md",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "Status vocabulary 'incomplete' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+    "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S19.6-10",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "CAPABILITY_MATRIX.md"
     ],
     "tests": [],
     "evidence": [
-      "CAPABILITY_MATRIX.md"
+      "CAPABILITY_MATRIX.md",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "Status vocabulary 'unsupported' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+    "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S19.7-01",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "KNOWN_LIMITATIONS.md"
     ],
     "tests": [],
     "evidence": [
-      "KNOWN_LIMITATIONS.md"
+      "KNOWN_LIMITATIONS.md",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "Exists and honest in tone but pre-dates completion work (claims no Docker daemon, no AppContainer, no subagents section).",
+    "notes": "Updated document describes actual current implementation and historical measured evidence, distinguishing unresolved validation.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S19.8-01",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "NEXT_STEPS.md"
     ],
@@ -15701,12 +15769,14 @@
       "tests.test_release.NextStepsGateTests.test_implemented_ids_and_optional_ideas_pass"
     ],
     "evidence": [
-      "NEXT_STEPS.md"
+      "NEXT_STEPS.md",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit"
+      "unit",
+      "documented"
     ],
-    "notes": "Exists; items such as Docker isolation/managed lifecycle are now done; list not refreshed from current findings.",
+    "notes": "Remaining work ranked by known CI, target hardware, live acceptance and engineering gaps.",
     "blocker": "",
     "validation_procedure": ""
   },

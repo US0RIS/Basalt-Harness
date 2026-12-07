@@ -1,5 +1,17 @@
 # 0.3.0 — development release
 
+## Completion and continuation passes (December 6, 2026)
+
+- Added persistent subagent runtime, shared board, role-specific models and dependency-aware job DAGs; targeted failed-node retry preserves successful branches.
+- Extended durable checkpoints, recovery, idempotent side effects, explicit completion decisions and operator-only verification-plan amendments.
+- Added adaptive planning, model-free bounded arithmetic, verifier-guided tree search, evidence-directed repair and loss-aware context compaction.
+- Expanded dashboard APIs and views, image evidence tooling, visual assertions, independent workload grading, agent/context benchmarks, PCIe and NUMA discovery.
+- Native AppContainer and Linux/Docker providers require observed self-test evidence; unsupported Windows Sandbox/Hyper-V configurations remain open.
+- Cross-platform path fixes and CI packaging/quick regression jobs. Full final platform matrix and live-model acceptance are not certified.
+
+See reports/v030-completion/continuation.md for revision-specific evidence. Earlier development history follows.
+
+
 This is a partial implementation of the v0.3.0 specification, not a production-ready release. Existing v0.2.0 modules are retained. The following changes are substantive:
 
 - Evaluation: remove unrestricted inline Python grading; isolate individual function cases in a self-tested Docker/Podman container with empty workspace and single-process limit; compare expected values on the host. Export CSV and JSON in addition to JSONL and Markdown. Separate unavailable scores from wrong answers.
