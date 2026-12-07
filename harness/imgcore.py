@@ -31,6 +31,8 @@ def decode_png_pure(data: bytes):
     w = h = depth = ctype = interlace = None
     while pos + 8 <= len(data):
         n, kind = struct.unpack(">I4s", data[pos:pos + 8])
+        if n > len(data) - pos - 12:
+            raise ValueError("truncated PNG chunk")
         body = data[pos + 8:pos + 8 + n]
         pos += 12 + n
         if kind == b"IHDR":
@@ -43,13 +45,16 @@ def decode_png_pure(data: bytes):
             break
     if w is None or depth != 8 or interlace != 0 or ctype not in (0, 2, 3, 4, 6):
         raise ValueError("unsupported PNG variant (need non-interlaced 8-bit; install Pillow for others)")
-    if w * h > MAX_PIXELS:
+    if not w or not h or w * h > MAX_PIXELS:
         raise ValueError("image too large")
     bpp = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ctype]
     stride = w * bpp
-    raw = zlib.decompress(b"".join(idat))
-    if len(raw) < (stride + 1) * h:
-        raise ValueError("truncated PNG data")
+    # Never inflate an attacker-controlled IDAT stream beyond the declared image.
+    expected = (stride + 1) * h
+    inflater = zlib.decompressobj()
+    raw = inflater.decompress(b"".join(idat), expected + 1)
+    if len(raw) != expected or not inflater.eof or inflater.unused_data or inflater.unconsumed_tail:
+        raise ValueError("invalid or oversized PNG data")
     out = bytearray(stride * h)
     prev = bytearray(stride)
     p = 0
@@ -89,6 +94,8 @@ def decode_png_pure(data: bytes):
     else:
         pal = plte or b""
         for i, idx in enumerate(out):
+            if idx * 3 + 3 > len(pal):
+                raise ValueError("invalid PNG palette index")
             rgb[i * 3:i * 3 + 3] = pal[idx * 3:idx * 3 + 3]
     return w, h, bytes(rgb)
 

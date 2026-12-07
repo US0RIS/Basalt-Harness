@@ -16,7 +16,7 @@ import collections
 import threading
 import time
 
-DEFAULTS = {"flush_ms": 50, "max_queue": 2000, "heartbeat_s": 15.0, "write_timeout_s": 10.0, "replay_page": 500}
+DEFAULTS = {"flush_ms": 50, "max_queue": 2000, "max_delta_chars": 16384, "heartbeat_s": 15.0, "write_timeout_s": 10.0, "replay_page": 500}
 
 
 def settings(cfg) -> dict:
@@ -26,9 +26,10 @@ def settings(cfg) -> dict:
 
 
 class Subscriber:
-    def __init__(self, task: str | None, max_queue: int):
+    def __init__(self, task: str | None, max_queue: int, max_delta_chars: int = 16384):
         self.task = task
         self.max = max(2, int(max_queue))
+        self.max_delta_chars = max(1, int(max_delta_chars))
         self.q: collections.deque = collections.deque()
         self.cond = threading.Condition()
         self.closed = False
@@ -40,7 +41,7 @@ class Subscriber:
     # -- producers
     def push_state(self, rec: dict) -> None:
         with self.cond:
-            if self.closed:
+            if self.closed or self.slow:
                 return
             if len(self.q) >= self.max:
                 # Make room by discarding droppable deltas first; a state event is never discarded.
@@ -61,12 +62,20 @@ class Subscriber:
         with self.cond:
             if self.closed or self.slow:
                 return
+            # A bounded item count alone is insufficient: an indefinitely coalesced
+            # token stream otherwise grows one queued string without limit.
+            rec = dict(rec)
+            if len(rec["text"]) > self.max_delta_chars:
+                rec["text"] = rec["text"][:self.max_delta_chars]
+                self.dropped_deltas += 1
             if self.q and self.q[-1][0] == "delta" and self.q[-1][1]["task"] == rec["task"] and self.q[-1][1]["kind"] == rec["kind"]:
                 last = self.q[-1][1]
-                last["text"] += rec["text"]
-                last["chunks"] += rec["chunks"]
-                self.coalesced += 1
-                return
+                if len(last["text"]) + len(rec["text"]) <= self.max_delta_chars:
+                    last["text"] += rec["text"]
+                    last["chunks"] += rec["chunks"]
+                    last["dropped"] = last.get("dropped", 0) + rec.get("dropped", 0)
+                    self.coalesced += 1
+                    return
             if len(self.q) >= self.max:
                 self.dropped_deltas += 1       # deltas never displace queued state; the newest delta is the one lost
                 return
@@ -83,7 +92,7 @@ class Subscriber:
             if self.q:
                 item = self.q.popleft()
                 if item[0] == "delta" and self.dropped_deltas:
-                    item[1]["dropped"] = self.dropped_deltas
+                    item[1]["dropped"] = item[1].get("dropped", 0) + self.dropped_deltas
                     self.dropped_deltas = 0
                 return item
             return ("closed", None) if self.closed else None
@@ -117,7 +126,7 @@ class EventHub:
             s.close()
 
     def subscribe(self, task: str | None = None, max_queue: int | None = None) -> Subscriber:
-        sub = Subscriber(task, max_queue or self.s["max_queue"])
+        sub = Subscriber(task, max_queue or self.s["max_queue"], self.s["max_delta_chars"])
         with self.lock:
             self.subs.append(sub)
         return sub
@@ -144,7 +153,11 @@ class EventHub:
         self.stats["deltas_in"] += 1
         with self.lock:
             p = self.pending.setdefault((task, kind), {"task": task, "kind": kind, "text": "", "chunks": 0})
-            p["text"] += text
+            limit = max(1, int(self.s["max_delta_chars"]))
+            room = max(0, limit - len(p["text"]))
+            p["text"] += text[:room]
+            if len(text) > room:
+                p["dropped"] = p.get("dropped", 0) + 1
             p["chunks"] += 1
             if self._thread is None or not self._thread.is_alive():
                 self._thread = threading.Thread(target=self._flusher, daemon=True, name="stream-flush")
