@@ -649,7 +649,32 @@ class OpenAICompatAdapter(Adapter):
         self._extend_payload(payload, think=use_think)
         res = GenResult(model=payload["model"])
         t0 = time.perf_counter()
-        resp = _request(self._url("/chat/completions"), payload, self._headers(), self.config.request_timeout_s)
+        try:
+            resp = _request(self._url("/chat/completions"), payload, self._headers(), self.config.request_timeout_s)
+        except BackendError as exc:
+            # Negotiate only an explicit schema-feature rejection before any bytes
+            # have been streamed. Other errors (including invalid schemas, auth,
+            # capacity, and interrupted streams) must not be silently retried.
+            msg = exc.message.lower()
+            unsupported = (exc.kind == "http" and msg.startswith(("http 400:", "http 422:"))
+                           and any(k in msg for k in ("response_format", "json_schema"))
+                           and any(k in msg for k in ("unsupported", "not supported", "unrecognized", "unknown parameter", "extra inputs are not permitted")))
+            if json_schema is None or not unsupported or (cancel is not None and cancel.is_set()):
+                raise
+            retry = dict(payload)
+            retry.pop("response_format", None)
+            instruction = "Return only JSON conforming to this schema (prompt guidance, not constrained decoding): " + json.dumps(json_schema, ensure_ascii=False, sort_keys=True)
+            ms = [dict(m) for m in payload["messages"]]
+            if ms and ms[0]["role"] == "system" and isinstance(ms[0].get("content"), str):
+                ms[0]["content"] += "\n\n" + instruction
+            else:
+                ms.insert(0, {"role": "system", "content": instruction})
+            retry["messages"] = ms
+            resp = _request(self._url("/chat/completions"), retry, self._headers(), self.config.request_timeout_s)
+            res.native_metrics["structured_output"] = {"mode": "prompt_only", "schema_enforced": False, "reason": "native_schema_unsupported"}
+        else:
+            if json_schema is not None:
+                res.native_metrics["structured_output"] = {"mode": "native_schema_requested", "schema_enforced": None}
         res.request_id = self._note_response(resp)
         watcher = _CancelWatcher(resp, cancel)
         content_parts, think_parts = [], []
