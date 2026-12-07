@@ -7274,8 +7274,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Exact category suite, fixed/unrestricted arms and workload/context command lines documented; live execution separate.",
     "blocker": "",
@@ -14038,8 +14037,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Updated API documentation for v0.3.0 agents, dashboard, evaluation, durable and operator-control endpoints.",
     "blocker": "",
@@ -14059,8 +14057,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Plugin development guide documents tool contract, trust, permissions, configuration and tests.",
     "blocker": "",
@@ -15444,8 +15441,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Updated document describes actual current implementation and historical measured evidence, distinguishing unresolved validation.",
     "blocker": "",
@@ -15464,8 +15460,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Updated document describes actual current implementation and historical measured evidence, distinguishing unresolved validation.",
     "blocker": "",
@@ -15484,8 +15479,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Updated document describes actual current implementation and historical measured evidence, distinguishing unresolved validation.",
     "blocker": "",
@@ -15504,8 +15498,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Updated document describes actual current implementation and historical measured evidence, distinguishing unresolved validation.",
     "blocker": "",
@@ -15523,8 +15516,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Updated document describes actual current implementation and historical measured evidence, distinguishing unresolved validation.",
     "blocker": "",
@@ -15562,8 +15554,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
@@ -15581,8 +15572,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
@@ -15600,8 +15590,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
@@ -15619,8 +15608,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
@@ -15638,8 +15626,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
@@ -15657,8 +15644,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
@@ -15676,8 +15662,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
@@ -15695,8 +15680,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
@@ -15714,8 +15698,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
@@ -15733,8 +15716,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Updated major-feature capability matrix with explicit status vocabulary, platform columns, historical evidence and current gaps; does not claim unmeasured validation.",
     "blocker": "",
@@ -15752,8 +15734,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Updated document describes actual current implementation and historical measured evidence, distinguishing unresolved validation.",
     "blocker": "",
@@ -15773,8 +15754,7 @@
       "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
-      "unit",
-      "documented"
+      "unit"
     ],
     "notes": "Remaining work ranked by known CI, target hardware, live acceptance and engineering gaps.",
     "blocker": "",
