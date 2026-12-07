@@ -381,7 +381,8 @@ class ManagedServer:
             if self.ready():
                 return
             time.sleep(0.5)
-        raise TimeoutError(f"Basalt not ready after {self.startup_timeout_s:.0f}s; see {self.log_path}")
+        raise TimeoutError(f"Basalt not ready after {self.startup_timeout_s:.0f}s (pid={self.pid}, alive={self.alive()}, "
+                           f"port={self.port}); see {self.log_path}")
 
     def start(self):
         """Launch a new managed server. Refuses when anything already holds the port."""

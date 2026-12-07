@@ -56,7 +56,7 @@ class DevServer:
                 raise ValueError("argv must be a non-empty list of strings (no shell)")
         self.argv, self.host, self.port = list(argv) if argv else None, host, port or free_port(host)
         self.ready_path, self.ready_timeout, self.env = ready_path, ready_timeout, env or {}
-        self.proc = self.httpd = self.thread = None
+        self.proc = self.httpd = self.thread = self._pump_thread = None
         self._log = bytearray()
         self.http_log: list = []
         self.started_at = None
@@ -99,7 +99,8 @@ class DevServer:
             for chunk in iter(lambda: self.proc.stdout.read1(4096), b""):
                 if len(self._log) < LOG_CAP:
                     self._log += chunk[:LOG_CAP - len(self._log)]
-        threading.Thread(target=pump, daemon=True).start()
+        self._pump_thread = threading.Thread(target=pump, daemon=True)
+        self._pump_thread.start()
 
     def wait_ready(self):
         deadline = time.monotonic() + self.ready_timeout
@@ -150,6 +151,11 @@ class DevServer:
                 self.proc.kill()
             with contextlib.suppress(Exception):
                 self.proc.wait(5)
+        if self.proc is not None and self.proc.poll() is not None:
+            if self._pump_thread is not None:
+                self._pump_thread.join(timeout=2)
+            if self.proc.stdout is not None and (self._pump_thread is None or not self._pump_thread.is_alive()):
+                self.proc.stdout.close()
 
     def __enter__(self):
         return self.start()

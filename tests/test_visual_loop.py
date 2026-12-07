@@ -217,7 +217,7 @@ class DevServerLifecycle(unittest.TestCase):
         import sys
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "index.html").write_text("cmd")
-            code = "import os,http.server,functools;http.server.ThreadingHTTPServer(('127.0.0.1',int(os.environ['PORT'])),http.server.SimpleHTTPRequestHandler).serve_forever()"
+            code = "import os,http.server,socket;socket.getfqdn=lambda name: name;http.server.ThreadingHTTPServer(('127.0.0.1',int(os.environ['PORT'])),http.server.SimpleHTTPRequestHandler).serve_forever()"
             with DevServer(d, argv=[sys.executable, "-c", code], allow_command=True) as srv:
                 import urllib.request
                 self.assertEqual(urllib.request.urlopen(srv.url).read(), b"cmd")

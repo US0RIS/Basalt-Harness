@@ -118,6 +118,11 @@ class ModelsAndOwnership(unittest.TestCase):
 FAKE_SERVER = r'''
 import sys, json
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from socketserver import TCPServer
+class LoopbackServer(HTTPServer):
+    def server_bind(self):
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 class H(BaseHTTPRequestHandler):
     def log_message(self,*a): pass
     def do_GET(self):
@@ -125,7 +130,10 @@ class H(BaseHTTPRequestHandler):
         self.send_response(200);self.send_header("Content-Length",str(len(b)));self.end_headers();self.wfile.write(b)
     def do_POST(self):
         self.rfile.read(int(self.headers.get("Content-Length",0)));self.send_response(200);self.send_header("Content-Length","2");self.end_headers();self.wfile.write(b"{}")
-HTTPServer(("127.0.0.1",int(sys.argv[1])),H).serve_forever()
+print("binding loopback", flush=True)
+server=LoopbackServer(("127.0.0.1",int(sys.argv[1])),H)
+print("listening", server.server_address, flush=True)
+server.serve_forever()
 '''
 
 
