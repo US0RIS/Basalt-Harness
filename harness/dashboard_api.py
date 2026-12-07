@@ -152,6 +152,9 @@ def task_detail(srv, tid: str):
                       "duration_s": (r["ended"] - r["started"]) if r["ended"] and r["started"] else None,
                       "execution_duration_s": provenance.get("execution_duration_s"), "queue_s": provenance.get("resource_queue_s"),
                       "resource_class": provenance.get("resource_class"), "execution_started": provenance.get("execution_started"),
+                      "test_summary": provenance.get("test_summary"), "test_command": provenance.get("test_command"),
+                      "browser_observation": provenance.get("browser_observation"),
+                      "performance_comparison": provenance.get("performance_comparison"),
                       "isolation": _loads(r.get("isolation"), None), "diff": _fs_diff(r["tool"], args, r["output"] or "")})
     from .measurement import tool_timings
     timing = tool_timings(calls)

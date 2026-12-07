@@ -510,6 +510,7 @@ class Store:
     def tool_end(self, call_id: str, task_id: str, status: str, exit_code: int | None, output: str,
                  artifacts: list, provenance: dict, isolation: dict | None = None) -> None:
         output = self.redact(output)
+        provenance = self.redact.deep(provenance) if hasattr(self.redact,"deep") else provenance
         with self.lock:
             self.db.execute("UPDATE tool_calls SET status=?, exit_code=?, output=?, artifacts=?, ended=?, provenance=?, isolation=? "
                             "WHERE id=?", (status, exit_code, output, json.dumps(artifacts), time.time(),

@@ -186,4 +186,9 @@ def render_container(ctx,a,project,cfg):
     measurements={k:v for k,v in data.items() if k not in ('text','title','screenshot')}
     if broker is not None:measurements['host_broker_requests']=broker.history[-200:]
     if mode:measurements['browser_session']={'name':key,'action':mode,'persistent':True}
-    return ToolResult('ok',f'[evidence {eid}] {data.get("title", "")}\n'+text+'\nBrowser measurements (untrusted page evidence): '+json.dumps(measurements)+'\nInjection flags: '+str(injection_flags(text)),artifacts=arts,untrusted=True,provenance={'isolation':provider.iso.to_dict(),'profile':data.get('profile'),'requests':broker.history if broker else data.get('requests')})
+    from .development_evidence import browser_observation
+    profile = data.get('profile') or {}
+    observed = browser_observation("container-render",data.get("console"),data.get("errors"),profile,
+                                   viewport=(profile.get("visual") or {}).get("viewport"),session=key,
+                                   duration_ms=a.get("perf_ms"),scenario=a.get("scenario"))
+    return ToolResult('ok',f'[evidence {eid}] {data.get("title", "")}\n'+text+'\nBrowser measurements (untrusted page evidence): '+json.dumps(measurements)+'\nInjection flags: '+str(injection_flags(text)),artifacts=arts,untrusted=True,provenance={'isolation':provider.iso.to_dict(),'profile':data.get('profile'),'browser_observation':observed,'requests':broker.history if broker else data.get('requests')})

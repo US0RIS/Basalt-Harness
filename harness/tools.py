@@ -702,7 +702,9 @@ def t_run_tests(ctx: ToolContext, a: dict) -> ToolResult:
         cmd = cmds[0]
     r = t_shell(ctx, {"command": cmd, "timeout_s": a.get("timeout_s", 600), "cwd": a.get("cwd", "."),
                       "write_workspace": True})
+    from .development_evidence import test_summary
     r.provenance["test_command"] = cmd
+    r.provenance["test_summary"] = test_summary(r.output,r.stderr,r.status,r.exit_code)
     return r
 
 

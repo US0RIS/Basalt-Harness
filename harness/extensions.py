@@ -191,9 +191,13 @@ def _t_browser_render_impl(ctx: ToolContext, a: dict) -> ToolResult:
     if console: head += f"\nConsole: {console[:20]}"
     if profile: head += "\nBrowser measurements (page-reported, not trusted verification): " + json.dumps(profile)
     if flags: head += f"\nWARNING: possible prompt-injection text: {flags}"
+    from .development_evidence import browser_observation
+    observed = browser_observation("host-render",console,errors,profile,
+                                   viewport=(profile.get("viewport",{}).get("w"),profile.get("viewport",{}).get("h")),
+                                   duration_ms=None,scenario=a.get("scenario"))
     return ToolResult("ok", head + "\n\n" + text[:int(a.get("max_chars",12000))], untrusted=True,
                       artifacts=[{"path":shot,"mime":"image/png","kind":"browser_screenshot"}] if shot else [],
-                      provenance={"url":url,"evidence":eid,"requests":requests,"profile":profile,"browser_isolation":"pinned transport; not OS isolated"})
+                      provenance={"url":url,"evidence":eid,"requests":requests,"profile":profile,"browser_observation":observed,"browser_isolation":"pinned transport; not OS isolated"})
 
 
 # ------------------------------------------------------------------------------ documents
@@ -359,7 +363,7 @@ def extension_tools() -> list[Tool]:
     # Docker preview does not require Playwright on the host.
     out.append(Tool("browser_render", "Render a JavaScript page in a headless browser and return its visible text "
                         "(pinned HTTP transport). Or specify project and entry for offline workspace preview (no external requests). Use screenshot=true for visual model input; profile=true for frame timing. Start a persistent container context with session=name, session_action=start; continue with the same name and actions only; close explicitly. Local checks assert DOM text/value/visibility/count/attribute, computed CSS color (property), and uniform pixel spacing (axis, tolerance). diagnose=true adds console/exception/failed-request/layout/accessibility/canvas-blank/WebGL findings; perf_ms samples FPS and long tasks. Actions also support type, wait_for, evaluate, click_at, drag_xy, key_down, key_up.",
-                        _obj({"url": S, "project":S, "entry":S, "session":S, "session_action":{"type":"string","enum":["start","continue","close"]}, "reload":{"type":"boolean"}, "checks":{"type":"array","items":{"type":"object","properties":{"selector":S,"kind":{"type":"string","enum":["visible","count","text","value","attribute","color","spacing"]},"attribute":S,"property":S,"axis":{"type":"string","enum":["x","y"]},"tolerance":{"type":"number","minimum":0},"expected":{}},"required":["selector","kind","expected"]}}, "profile":{"type":"boolean"}, "diagnose":{"type":"boolean"}, "perf_ms":{"type":"integer","minimum":200,"maximum":8000}, "accessibility":{"type":"boolean"}, "dom":{"type":"boolean"}, "server_argv":{"type":"array","items":S}, "server_port":{"type":"integer","minimum":1024,"maximum":65535}, "screenshot": {"type": "boolean"}, "wait_ms": {"type": "integer", "minimum": 0},
+                        _obj({"scenario": {"type": "string", "maxLength": 200}, "url": S, "project":S, "entry":S, "session":S, "session_action":{"type":"string","enum":["start","continue","close"]}, "reload":{"type":"boolean"}, "checks":{"type":"array","items":{"type":"object","properties":{"selector":S,"kind":{"type":"string","enum":["visible","count","text","value","attribute","color","spacing"]},"attribute":S,"property":S,"axis":{"type":"string","enum":["x","y"]},"tolerance":{"type":"number","minimum":0},"expected":{}},"required":["selector","kind","expected"]}}, "profile":{"type":"boolean"}, "diagnose":{"type":"boolean"}, "perf_ms":{"type":"integer","minimum":200,"maximum":8000}, "accessibility":{"type":"boolean"}, "dom":{"type":"boolean"}, "server_argv":{"type":"array","items":S}, "server_port":{"type":"integer","minimum":1024,"maximum":65535}, "screenshot": {"type": "boolean"}, "wait_ms": {"type": "integer", "minimum": 0},
                               "timeout_s": {"type": "number", "minimum": 1, "maximum": 120},
                               "max_chars": {"type": "integer", "minimum": 500, "maximum": 200000},
                               "width": {"type":"integer"}, "height":{"type":"integer"},
