@@ -52,3 +52,17 @@ These local runs used a reconstructed archive with relevant patches, not a full 
 Coverage before: {"partial":209,"not_applicable":18,"implemented":624,"not_implemented":2}.
 Coverage after: {"partial":186,"not_applicable":18,"implemented":647,"not_implemented":2}.
 Documentation deliverables closed where updated; runtime closures based on focused tests, not real-model acceptance. Windows Sandbox/Hyper-V, full live context sweep and acceptance, final cross-platform validation and other incomplete requirements remain.
+
+## Continuation pass 5 (2026-12-06/07)
+
+- c2c72f41: inference-duration estimation and background admission/aging.
+- e24a3377: bounded managed tuning search, reproducible screening and paired confirmation.
+- 2aa8b69a: persistent revision-checked operator budget edits and restart limits.
+- 18998d2b: execution/queue telemetry and separate workload throughput measures.
+- 67eb8ae0, 7a58bd85: structured development evidence, test summary normalization and observation IDs.
+- b670843a: unavailable pinned provider fails closed.
+- ed0d1e3f, 3c579087, 5d0e76ec: experimental explicit Windows Sandbox/Hyper-V transport implementation and scoped lifecycle fixture tests.
+
+Observed CI: 47747988893 (69b329a3) all three macOS jobs passed 638 tests each (609 pass, 29 skip); quick and package passed. 47749760745 (18998d2b) quick 70 tests and package passed. 47750204196 quick found one unittest count bug, fixed in 7a58bd85 and 47750515426 quick/package passed. 47750903177 and 47751117562 quick/package passed on initial VM provider revisions. Full final matrix and new lifecycle/browser tests still require the latest run; superseded jobs are not counted as passed. No live GPU, real VM or independent strong-isolation test was executed in this environment.
+
+Coverage before: 647 implemented, 186 partial, 2 not implemented, 18 N/A. Coverage now: {"partial":180,"not_applicable":18,"implemented":655}. Both formerly unimplemented providers have experimental code; retained as partial. The remaining specification is not waived or certified.

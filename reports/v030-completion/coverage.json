@@ -1471,15 +1471,23 @@
   },
   {
     "id": "S2.4-09",
-    "status": "not_implemented",
-    "implementation": [],
-    "tests": [],
-    "evidence": [
-      "reports/v030-completion/environment.md"
+    "status": "partial",
+    "implementation": [
+      "harness/sandbox.py:WindowsSandboxProvider",
+      "harness/windows_sandbox.py:run_vm"
     ],
-    "validation_level": [],
-    "notes": "No Windows Sandbox provider exists in code; environment.md only records WindowsSandbox.exe absent. Not environment_blocked since no code exists.",
-    "blocker": "",
+    "tests": [
+      "tests.test_windows_sandbox_transport"
+    ],
+    "evidence": [
+      "reports/v030-completion/environment.md",
+      "reports/v030-completion/continuation.md"
+    ],
+    "validation_level": [
+      "unit"
+    ],
+    "notes": "Opt-in Windows Sandbox transport with staged read-only inputs, dedicated result mapping, bounded reads and scoped session cleanup. Fixture CI passes. No strong isolation or writable workspace claim.",
+    "blocker": "Live Windows VM/provider isolation self-test and resource-limit validation required",
     "validation_procedure": ""
   },
   {
@@ -1529,15 +1537,23 @@
   },
   {
     "id": "S2.4-12",
-    "status": "not_implemented",
-    "implementation": [],
-    "tests": [],
-    "evidence": [
-      "reports/v030-completion/environment.md"
+    "status": "partial",
+    "implementation": [
+      "harness/sandbox.py:HyperVContainerProvider",
+      "harness/hyperv_container.py:run_container"
     ],
-    "validation_level": [],
-    "notes": "No Hyper-V isolation provider in code; environment.md says Hyper-V feature state could not be queried (not elevated). Docker/WSL2 use the VM stack only indirectly.",
-    "blocker": "",
+    "tests": [
+      "tests.test_hyperv_transport"
+    ],
+    "evidence": [
+      "reports/v030-completion/environment.md",
+      "reports/v030-completion/continuation.md"
+    ],
+    "validation_level": [
+      "unit"
+    ],
+    "notes": "Opt-in local Windows Docker Hyper-V transport explicitly requests isolated VM, offline networking, no pull and read-only mount; confirms effective configuration before starting. Fixture CI passes. No strong isolation or writable workspace claim.",
+    "blocker": "Live Windows VM/provider isolation self-test and resource-limit validation required",
     "validation_procedure": ""
   },
   {
@@ -1586,18 +1602,22 @@
     "status": "implemented",
     "implementation": [
       "harness/sandbox.py:SandboxManager",
-      "harness/permissions.py:Policy"
+      "harness/permissions.py:Policy",
+      "harness/sandbox.py:UnavailableProvider"
     ],
     "tests": [
       "tests.test_release_completion.ReleaseCompletion.test_weak_shell_requires_explicit_execution_permission",
       "tests.test_sandbox_security.TestExecPolicy.test_unsandboxed_exec_requires_approval",
-      "tests.test_security_paths.TestFailClosed.test_manager_refuses_without_strong_and_without_authorization"
+      "tests.test_security_paths.TestFailClosed.test_manager_refuses_without_strong_and_without_authorization",
+      "tests.test_provider_selection"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "Weak execution requires explicit approval/authorization; no silent downgrade.",
+    "notes": "Weak execution requires explicit authorization; unavailable pinned providers now fail closed without host fallback.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -1637,7 +1657,7 @@
   },
   {
     "id": "S2.5-03",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "harness/doctor.py:run_checks"
     ],
@@ -1645,13 +1665,15 @@
       "tests.test_release.DoctorTests.test_offline_checks_have_status_and_remedy"
     ],
     "evidence": [
-      "reports/v030-completion/release/regression-suite.log"
+      "reports/v030-completion/release/regression-suite.log",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
       "unit",
-      "windows"
+      "windows",
+      "macos"
     ],
-    "notes": "Windows run has 15 skips (Landlock/POSIX); no per-platform failure analysis from Linux/macOS exists.",
+    "notes": "macOS 3.11 subprocess readiness and cancellation failures identified in run 47745298595, fixed and validated on all three macOS Python versions in 47747988893.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -3250,16 +3272,22 @@
   },
   {
     "id": "S3.3-17",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
-      "harness/orchestrator.py:Harness"
+      "harness/orchestrator.py:Harness",
+      "harness/measurement.py:tool_timings",
+      "harness/dashboard_api.py"
     ],
-    "tests": [],
-    "evidence": [],
+    "tests": [
+      "tests.test_measurement"
+    ],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "Tool duration_s is recorded per call in the orchestrator (duration_s), but no test asserts it and it is not aggregated or exposed as a dedicated tool-time metric.",
+    "notes": "Monotonic execution duration and queue duration separately persisted and aggregated; unavailable timings not zero.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -4961,7 +4989,7 @@
   },
   {
     "id": "S5.2-06",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "harness/visual.py:tile_png",
       "harness/visual_tools.py"
@@ -4972,9 +5000,11 @@
     "evidence": [
       "reports/v030-completion/continuation.md"
     ],
-    "validation_level": [],
-    "notes": "Implemented image tiling with complete coverage of odd dimensions, overlap and bounded inputs. Final branch integration CI pending.",
-    "blocker": "Final-branch CI and applicable live validation outstanding",
+    "validation_level": [
+      "unit"
+    ],
+    "notes": "Bounded image tiling with exact coverage including odd dimensions. Focused tests passed on exact branch in CI run 47749760745.",
+    "blocker": "",
     "validation_procedure": ""
   },
   {
@@ -5049,7 +5079,7 @@
   },
   {
     "id": "S5.2-11",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "harness/vision.py:hydrate"
     ],
@@ -5059,9 +5089,11 @@
     "evidence": [
       "reports/v030-completion/continuation.md"
     ],
-    "validation_level": [],
-    "notes": "Repeated image payloads deduplicate after artifact validation; final integration CI pending.",
-    "blocker": "Final-branch CI and applicable live validation outstanding",
+    "validation_level": [
+      "unit"
+    ],
+    "notes": "Validated repeated payloads deduplicated. Focused tests passed on exact branch in CI run 47749760745.",
+    "blocker": "",
     "validation_procedure": ""
   },
   {
@@ -5745,17 +5777,22 @@
     "status": "partial",
     "implementation": [
       "harness/visual_session.py:Baselines.check",
-      "harness/visual_eval.py:VisualRender"
+      "harness/visual_eval.py:VisualRender",
+      "harness/visual_tools.py:t_visual_perf_compare",
+      "harness/development_evidence.py:compare_profiles"
     ],
     "tests": [
-      "tests.test_visual_loop.RealBrowserLoop.test_regression_diff_detects_css_change"
+      "tests.test_visual_loop.RealBrowserLoop.test_regression_diff_detects_css_change",
+      "tests.test_development_evidence"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "Visual baseline guards the result, but no mechanism compares before/after performance metrics or gates on improvement; no evidence.",
-    "blocker": "",
+    "notes": "Matched scenario/provider/viewport profile comparisons implemented; actual agent optimization and independent visual acceptance remain unvalidated.",
+    "blocker": "Live autonomous visual development",
     "validation_procedure": ""
   },
   {
@@ -8806,37 +8843,45 @@
   },
   {
     "id": "S8.4-08",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "harness/scheduler.py:estimate_tokens",
-      "harness/scheduler.py:InferenceGate.acquire"
+      "harness/scheduler.py:InferenceGate.acquire",
+      "harness/scheduler.py:InferenceGate"
     ],
     "tests": [
-      "tests.test_resources.TestGate.test_concurrent_agents_interleave_without_overrunning_kv"
+      "tests.test_resources.TestGate.test_concurrent_agents_interleave_without_overrunning_kv",
+      "tests.test_scheduler_costs"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "Expected cost is estimated in tokens (prompt+output) for KV admission; expected inference duration is not estimated or used for scheduling.",
+    "notes": "Model-specific EWMA of observed prefill/decode rates estimates duration; bounded equal-priority short-job preference and unknown-rate handling tested.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S8.4-09",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "harness/scheduler.py:InferenceGate.acquire",
-      "harness/jobs.py:JobRunner"
+      "harness/jobs.py:JobRunner",
+      "harness/orchestrator.py:Harness"
     ],
     "tests": [
-      "tests.test_resources.TestGate.test_priority_then_fifo"
+      "tests.test_resources.TestGate.test_priority_then_fifo",
+      "tests.test_scheduler_costs"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "Role priorities and job priorities exist but background jobs are not distinguished from interactive work in the gate (jobs just share it).",
+    "notes": "Background tasks receive configurable priority adjustment; aging avoids unbounded starvation, with tests for foreground preference and aged background requests.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -10376,10 +10421,11 @@
     ],
     "validation_level": [
       "unit",
-      "windows"
+      "windows",
+      "macos"
     ],
-    "notes": "Cross-platform GitHub Actions runs now exist; macOS 3.11 run 47745298595 recorded 629 tests, 2 failures, 4 errors and 29 skips. Ubuntu quick and package jobs passed. Full final matrix not yet confirmed.",
-    "blocker": "",
+    "notes": "All three macOS jobs passed 638 tests each (29 skipped) on 69b329a3; Windows historical operator suite and Linux quick/package tests passed. Final full matrix remains pending.",
+    "blocker": "Final Windows/Linux/macOS full matrix",
     "validation_procedure": ""
   },
   {
@@ -10615,20 +10661,23 @@
     "status": "partial",
     "implementation": [
       "harness/autotune.py:tune",
-      "harness/autotune.py:run_ab"
+      "harness/autotune.py:run_ab",
+      "harness/tuning_search.py"
     ],
     "tests": [
-      "tests.test_completion_v030.ConfigurationAndScheduling.test_tuning_identity_and_quality"
+      "tests.test_completion_v030.ConfigurationAndScheduling.test_tuning_identity_and_quality",
+      "tests.test_tuning_search"
     ],
     "evidence": [
-      "reports/v030-completion/autotune-ab.json"
+      "reports/v030-completion/autotune-ab.json",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
       "unit",
       "live_model"
     ],
-    "notes": "Compares operator-supplied or profile-derived configs and reports speed with quality; it does not search for the fastest stable configuration and stability is not assessed. One live default vs generation-profile A/B exists.",
-    "blocker": "",
+    "notes": "Bounded coordinate search implemented; actual fastest stable configuration requires target-machine trials.",
+    "blocker": "Live managed-engine search",
     "validation_procedure": ""
   },
   {
@@ -11016,24 +11065,27 @@
   },
   {
     "id": "S12.0-23",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "harness/autotune.py:tune",
       "harness/autotune.py:run_ab",
-      "harness/autotune.py:_wait_ram"
+      "harness/autotune.py:_wait_ram",
+      "harness/tuning_search.py"
     ],
     "tests": [
       "tests.test_completion_v030.ConfigurationAndScheduling.test_tuning_identity_and_quality",
-      "tests.test_basalt_backend.AutotuneAndBench.test_profiles_gate_behavior_changes_and_unknown_flags"
+      "tests.test_basalt_backend.AutotuneAndBench.test_profiles_gate_behavior_changes_and_unknown_flags",
+      "tests.test_tuning_search"
     ],
     "evidence": [
-      "reports/v030-completion/autotune-ab.json"
+      "reports/v030-completion/autotune-ab.json",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
       "unit",
       "live_model"
     ],
-    "notes": "Two-stage elimination, seeded workloads and RAM-recovery waiting are implemented, but tune() itself has no automated end-to-end test (only helper functions are tested) and candidate generation is not a search.",
+    "notes": "Bounded coordinate search, matched workload screening, resource-aware managed launches and fresh paired confirmation with early elimination; tested with fixtures. Live quality and stability remain separate obligations.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -11424,20 +11476,24 @@
   },
   {
     "id": "S12.2-10",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "harness/eval_suite/report.py",
-      "harness/bench.py:summarize"
+      "harness/bench.py:summarize",
+      "harness/measurement.py:workload_throughput"
     ],
-    "tests": [],
+    "tests": [
+      "tests.test_measurement"
+    ],
     "evidence": [
-      "reports/v030-completion/autotune-ab.json"
+      "reports/v030-completion/autotune-ab.json",
+      "reports/v030-completion/continuation.md"
     ],
     "validation_level": [
       "unit",
       "live_model"
     ],
-    "notes": "Median decode/prefill speeds are reported, but peak vs sustained speed vs end-to-end task throughput are not reported as separate metrics.",
+    "notes": "Reports peak observed per-request decode average, token-weighted sustained decode and separate end-to-end throughput including grading.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -12233,17 +12289,22 @@
     "id": "S13.3-08",
     "status": "partial",
     "implementation": [
-      "harness/dashboard.html"
+      "harness/dashboard.html",
+      "harness/budget_control.py",
+      "harness/dashboard_api.py"
     ],
     "tests": [
-      "tests.test_dashboard.TestDashboardBrowser.test_08_evaluation_panel"
+      "tests.test_dashboard.TestDashboardBrowser.test_08_evaluation_panel",
+      "tests.test_budget_control"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "Budgets are displayed read-only for a task; token budget can only be set at agent-spawn or evaluation-launch time. No control adjusts a running task's or job's execution budgets.",
-    "blocker": "",
+    "notes": "Revision-checked task budget editing with permitted caps, safe-boundary application and persistent counters/limits; fixture tests pass. Final browser integration remains to be verified.",
+    "blocker": "Browser-level validation of new control",
     "validation_procedure": ""
   },
   {
@@ -12447,47 +12508,68 @@
     "id": "S13.4-07",
     "status": "partial",
     "implementation": [
-      "harness/dashboard.html"
+      "harness/dashboard.html",
+      "harness/development_evidence.py",
+      "harness/dashboard_api.py"
     ],
-    "tests": [],
-    "evidence": [],
+    "tests": [
+      "tests.test_development_evidence",
+      "tests.test_dashboard.TestDashboardBrowser"
+    ],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "'Console & tests' tab only lists shell/run_tests/python_exec/browser tool outputs; no dedicated browser console-log panel and the tab is not exercised by any browser test.",
-    "blocker": "",
+    "notes": "Browser console now persisted and exposed via dedicated dashboard sections; focused tests pass after count normalization; final browser integration pending.",
+    "blocker": "Final browser interaction test",
     "validation_procedure": ""
   },
   {
     "id": "S13.4-08",
     "status": "partial",
     "implementation": [
-      "harness/dashboard.html"
+      "harness/dashboard.html",
+      "harness/development_evidence.py",
+      "harness/dashboard_api.py"
     ],
-    "tests": [],
-    "evidence": [],
+    "tests": [
+      "tests.test_development_evidence",
+      "tests.test_dashboard.TestDashboardBrowser"
+    ],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "Test results appear only as raw run_tests/shell tool output in the Console tab (untested); no structured pass/fail view.",
-    "blocker": "",
+    "notes": "Structured test counts and exit status now persisted and exposed via dedicated dashboard sections; focused tests pass after count normalization; final browser integration pending.",
+    "blocker": "Final browser interaction test",
     "validation_procedure": ""
   },
   {
     "id": "S13.4-09",
     "status": "partial",
     "implementation": [
-      "harness/visual_tools.py:t_visual_app"
+      "harness/visual_tools.py:t_visual_app",
+      "harness/development_evidence.py",
+      "harness/dashboard_api.py",
+      "harness/dashboard.html"
     ],
     "tests": [
-      "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+      "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers",
+      "tests.test_development_evidence",
+      "tests.test_dashboard.TestDashboardBrowser"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "Profiling (fps/long tasks/heap) is produced by visual_app but the dashboard has no performance-profile view; it is visible only as text inside tool output.",
-    "blocker": "",
+    "notes": "Performance profiles now persisted and exposed via dedicated dashboard sections; focused tests pass after count normalization; final browser integration pending.",
+    "blocker": "Final browser interaction test",
     "validation_procedure": ""
   },
   {

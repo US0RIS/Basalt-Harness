@@ -66,3 +66,11 @@ python -m harness --config harness.json bench-context --agent --lengths 8192,163
 ```
 
 The context target is requested, not actual measured tokens; use observed token counts and unsupported-capacity rows. The tool probe requires a correct calculator invocation and result, not merely a lucky answer. The instruction-retention probe enforces the requested output format. Unsupported graders and unavailable native telemetry must remain unavailable rather than become fabricated zeroes or passes. Run the documented acceptance demos in addition to these commands.
+
+## Managed configuration search and experimental Windows transports
+
+```sh
+python -m harness --config harness.json tune-search --profile balanced --max-trials 16 --rounds 2 --confirmation-runs 2 --out evals/tune-search
+```
+
+The search launches managed instances sequentially; it requires a locally verified engine/model and free resources. An optional --space JSON object maps advertised option names to approved value lists. Behavior-changing flags are excluded by default. A recommendation requires paired fresh confirmation and no regression on previously correct matched tasks. Recommendations are not automatically applied. Record actual trial failures, resource measurements and candidate identity; do not infer the optimum from the bounded search. For experimental Windows Sandbox/Hyper-V transport prerequisites and explicit live smoke commands, see [WINDOWS_VM_TRANSPORTS.md](WINDOWS_VM_TRANSPORTS.md).
