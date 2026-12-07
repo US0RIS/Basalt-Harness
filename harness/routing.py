@@ -280,6 +280,13 @@ def allocate(dec: Decision, params: dict | None = None, flags: dict | None = Non
                           1, tool, False, ["tools needed; contract compiled because constraints/risk are present"])
     # verify_first
     review = "always" if dec.risk == "high" else "conditional"
+    if (flags.get("adaptive", True) and max_c >= 3 and dec.risk == "low" and dec.difficulty >= 0.5
+            and dec.task_kind in ("math", "planning") and not dec.features.get("software_hits")
+            and dec.features.get("research_hits", 0) <= 1 and re.search(
+                r"\b(decision tree|enumerat\w*|search space|shortest path|optimal|combinatorial|constraint satisfaction)\b",
+                dec.features.get("text", ""), re.I)):
+        return Allocation("search_based", True, True, review, max_c, tool, False,
+                          ["bounded verifier-guided tree search for a difficult checkable objective"])
     why.append("checkable answer: verification plan frozen before solving")
     return Allocation("deterministic_verification", True, True, review, max_c if dec.difficulty >= 0.5 else 1, tool, False, why)
 

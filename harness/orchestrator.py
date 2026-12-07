@@ -1121,6 +1121,12 @@ class Harness:
             verdict = self._verify_candidate(state, budget, content, flags, emit, cancel, escalate=escalate)
             escalate = False
             report = verdict["report"]
+            if (alloc.execution_mode == "search_based" and flags["repairs"] and state.plan
+                    and state.solution is not None and report.status != vb.DETERMINISTIC
+                    and "search_based" not in state.strategies_used and not budget.exhausted()):
+                state.strategies_used.append("search_based")
+                emit("strategy", {"strategy": "search_based", "reason": "expand verifier-ranked alternatives"})
+                content, report = self._search_candidates(state, budget, task_kind, flags, loop, content, report, emit, cancel)
             last_report = report
             fail_ids = {c.check_id for c in report.failures}
             passed_ids = {c.check_id for c in report.checks if c.status == "pass"}
@@ -1284,6 +1290,52 @@ class Harness:
             state.phase = "done"
             self._checkpoint(state, [], budget)
         return final
+
+    def _search_candidates(self, state, budget, task_kind, flags, loop, content, report, emit, cancel):
+        from .search_reasoning import Node, explore
+        root = Node(content, copy.deepcopy(state.solution), report)
+        schema = {"type": "object", "properties": {"answer": {"type": "string"},
+                  "solution": state.plan.get("solution_schema") or {}}, "required": ["answer", "solution"]}
+        role = self._solver_role(state.mode, task_kind, state.task_id)
+        def active():
+            return not cancel.is_set() and not budget.exhausted()
+        def propose(parent, variant):
+            feedback = [{"check": c.check_id, "status": c.status, "detail": c.detail[:400],
+                         "counterexample": c.counterexample} for c in parent.report.checks if c.status != "pass"]
+            items = [Item("searchsys", "system", {"role": "system", "content": self._system_text(task_kind, [], state.app_instructions, state.mode)}, required=True),
+                     Item("searchcontract", "contract", {"role": "system", "content": prompts.contract_block(state.contract, state.contract_version)}, required=True)]
+            items += self._history_items(state)
+            items.append(Item("searchreq", "request", {"role": "user", "content": state.request}, required=True))
+            directive = ("Explore a distinct alternative using " + ("a new representation or method" if variant == 0 else "a correction driven by the failed checks")
+                         + ". Preserve the original objective. Return a JSON object with answer (complete user-facing text) and solution (structured candidate). "
+                         + "No tool calls or external actions. Do not modify verification criteria.\nParent candidate: "
+                         + json.dumps({"answer": parent.answer[:8000], "solution": parent.solution, "feedback": feedback}, default=str)
+                         + "\nSolution schema: " + json.dumps(schema))
+            items.append(Item("searchbranch", "loop", {"role": "user", "content": directive}, required=True))
+            budget.iterations += 1
+            res = self._generate(state.task_id, "search_branch", items, None, emit, cancel, json_schema=schema,
+                                 role=role, think=True, max_tokens=budget.p["output_tokens"])
+            if res.finish_reason in ("cancelled", "length") or res.tool_calls:
+                return None
+            try:
+                data = _parse_json(res.content)
+                if isinstance(data, dict) and isinstance(data.get("answer"), str) and data["answer"].strip() and "solution" in data:
+                    return data["answer"], data["solution"]
+            except (ValueError, TypeError):
+                pass
+            return None
+        def verify(answer, solution):
+            state.solution = copy.deepcopy(solution)
+            state.solution_version += 1
+            r = self._verify_candidate(state, budget, answer, flags, emit, cancel)["report"]
+            self._ledger_verification(state, r)
+            self._checkpoint(state, loop, budget)
+            return r
+        node = explore(root, propose, verify, active,
+                       lambda data: self.store.event(None, state.task_id, "search_branch", data),
+                       max_branches=max(0, int(budget.p["max_candidates"]) - 1))
+        state.solution = copy.deepcopy(node.solution)
+        return node.answer, node.report
 
     def _base_items(self, state: TaskState, task_kind: str, schemas: list[dict], role="solver") -> list[Item]:
         sys_text = self._system_text(task_kind, [s["function"]["name"] for s in schemas], state.app_instructions, state.mode)
