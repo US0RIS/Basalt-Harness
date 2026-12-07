@@ -33,11 +33,13 @@ def screenshot_ref(store, task_id, path):
 
 def hydrate(store, task_id, messages):
     result = []
+    seen = {}
     for message in messages:
         msg = dict(message)
         refs = msg.pop('image_refs', [])
         if refs:
-            images = []
+            images = list(msg.get('images') or [])
+            duplicates = []
             for ref in refs:
                 r = store.artifact(ref['id'])
                 if not r or r['task_id'] != task_id:
@@ -50,7 +52,17 @@ def hydrate(store, task_id, messages):
                 png_info(data)
                 if hashlib.sha256(data).hexdigest() != ref['sha256']:
                     raise ValueError('screenshot changed since capture')
-                images.append(base64.b64encode(data).decode('ascii'))
-            msg['images'] = images
+                digest = ref['sha256']
+                if digest in seen:
+                    duplicates.append(f"Screenshot {ref['id']} is pixel-file identical to screenshot {seen[digest]} attached earlier in this request.")
+                else:
+                    seen[digest] = ref['id']
+                    images.append(base64.b64encode(data).decode('ascii'))
+            if duplicates:
+                msg['content'] = (msg.get('content') or '') + '\n' + '\n'.join(duplicates)
+            if images:
+                msg['images'] = images
+            else:
+                msg.pop('images', None)
         result.append(msg)
     return result

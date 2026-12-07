@@ -1333,13 +1333,14 @@ class Harness:
                     if tc.name == "update_state":
                         for s in stag.variables((tc.arguments or {}).get("variables") or {}):
                             tr.output += f"\n[harness] {s.detail}: reconcile before continuing."
-                    if tc.name in ("browser_render", "visual_compare", "visual_crop", "visual_app") and tr.status == "ok":
+                    if tc.name in ("browser_render", "visual_compare", "visual_crop", "visual_tile", "visual_app") and tr.status == "ok":
                         from .vision import screenshot_ref
                         for art in tr.artifacts:
                             if art.get("kind") != "browser_screenshot": continue
                             try:
                                 ref = screenshot_ref(self.store, state.task_id, art["path"])
-                                tr.output += f"\nScreenshot artifact ID: {ref['id']}"
+                                region = art.get("region")
+                                tr.output += f"\nScreenshot artifact ID: {ref['id']}" + (f" (source region {region})" if region else "")
                                 if (self.roles[role].adapter.supports_vision() or ("vision" in self.roles and self.roles["vision"].adapter.supports_vision())) and len(visual_refs) < 4:
                                     visual_refs.append(ref)
                                 else:

@@ -47,6 +47,33 @@ class ToolCall:
     parse_error: str | None = None
 
 
+class StreamIntervals:
+    """Bounded online statistics for nonempty streamed text chunks.
+
+    Transport chunks can contain multiple tokens; never label this as exact
+    per-token latency. Native engine metrics remain authoritative.
+    """
+    def __init__(self):
+        self.last = None
+        self.count = 0
+        self.total = 0.0
+        self.maximum = 0.0
+
+    def observe(self, now):
+        if self.last is not None:
+            elapsed = max(0.0, now - self.last)
+            self.count += 1
+            self.total += elapsed
+            self.maximum = max(self.maximum, elapsed)
+        self.last = now
+
+    def metrics(self):
+        return {"interval_count": self.count,
+                "mean_ms": self.total * 1000 / self.count if self.count else None,
+                "max_ms": self.maximum * 1000 if self.count else None,
+                "source": "client_stream_chunks"}
+
+
 @dataclass
 class GenResult:
     content: str = ""
@@ -396,6 +423,7 @@ class OllamaAdapter(Adapter):
         resp = _request(self._url("/api/chat"), payload, {}, self.config.request_timeout_s)
         watcher = _CancelWatcher(resp, cancel)
         content_parts, think_parts = [], []
+        intervals = StreamIntervals()
         try:
             for line in _iter_lines(resp, watcher):
                 if not line:
@@ -409,8 +437,11 @@ class OllamaAdapter(Adapter):
                 msg = obj.get("message") or {}
                 piece_t = msg.get("thinking") or ""
                 piece_c = msg.get("content") or ""
-                if (piece_t or piece_c) and res.ttft_s is None:
-                    res.ttft_s = time.perf_counter() - t0
+                if piece_t or piece_c:
+                    now = time.perf_counter()
+                    intervals.observe(now)
+                    if res.ttft_s is None:
+                        res.ttft_s = now - t0
                 if piece_t:
                     think_parts.append(piece_t)
                     if on_token:
@@ -451,6 +482,7 @@ class OllamaAdapter(Adapter):
             res.finish_reason = "cancelled"
         elif not res.finish_reason:
             raise BackendError("malformed", "stream ended without a done message (incomplete generation)")
+        res.native_metrics["stream_chunk_latency"] = intervals.metrics()
         _finish(res, "".join(content_parts), "".join(think_parts), native)
         return res
 
@@ -618,6 +650,7 @@ class OpenAICompatAdapter(Adapter):
         res.request_id = self._note_response(resp)
         watcher = _CancelWatcher(resp, cancel)
         content_parts, think_parts = [], []
+        intervals = StreamIntervals()
         partial_calls: dict[int, dict] = {}
         try:
             for line in _iter_lines(resp, watcher):
@@ -647,8 +680,11 @@ class OpenAICompatAdapter(Adapter):
                     d = ch.get("delta") or {}
                     pt = d.get("reasoning_content") or d.get("reasoning") or ""
                     pc = d.get("content") or ""
-                    if (pt or pc) and res.ttft_s is None:
-                        res.ttft_s = time.perf_counter() - t0
+                    if pt or pc:
+                        now = time.perf_counter()
+                        intervals.observe(now)
+                        if res.ttft_s is None:
+                            res.ttft_s = now - t0
                     if pt:
                         think_parts.append(pt)
                         if on_token:
@@ -689,6 +725,7 @@ class OpenAICompatAdapter(Adapter):
             raise BackendError("malformed", "stream ended without finish_reason (incomplete generation)")
         if res.decode_tps is None and res.completion_tokens and res.ttft_s is not None and res.total_s > res.ttft_s:
             res.decode_tps = res.completion_tokens / (res.total_s - res.ttft_s)
+        res.native_metrics["stream_chunk_latency"] = intervals.metrics()
         _finish(res, "".join(content_parts), "".join(think_parts), native)
         return res
 

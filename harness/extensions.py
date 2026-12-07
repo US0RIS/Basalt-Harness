@@ -305,6 +305,27 @@ def t_visual_crop(ctx,a):
     except Exception as e: return ToolResult('error',str(e))
 
 
+def t_visual_tile(ctx, a):
+    import uuid
+    from .visual import read_screenshot, tile_png
+    try:
+        tiles = tile_png(read_screenshot(ctx.store, ctx.task_id, a["image"]),
+                         columns=a.get("columns", 2), rows=a.get("rows", 2),
+                         overlap=a.get("overlap", 0), max_side=a.get("max_side"))
+        artifacts, labels = [], []
+        root = ctx.data_dir / "artifacts"
+        root.mkdir(parents=True, exist_ok=True)
+        for index, (box, png) in enumerate(tiles, 1):
+            path = root / ("shot-" + uuid.uuid4().hex + ".png")
+            path.write_bytes(png)
+            artifacts.append({"path": str(path), "mime": "image/png", "kind": "browser_screenshot",
+                              "region": list(box)})
+            labels.append(f"Tile {index}: source region {list(box)}")
+        return ToolResult("ok", "\n".join(labels), artifacts=artifacts)
+    except Exception as e:
+        return ToolResult("error", str(e))
+
+
 def extension_tools() -> list[Tool]:
     S = {"type": "string"}
     out = [Tool("doc_create", "Create a document: md, txt, html, csv, json, docx or xlsx (rows = list of lists). "
@@ -313,6 +334,12 @@ def extension_tools() -> list[Tool]:
                                                     ["path"]), t_doc_create, lambda c, a: "write", side_effect=True)]
     if _has("PIL"):
         out.extend([Tool("visual_compare", "Compare task screenshot artifact IDs; optional masks and tolerance; returns pixel diff image", _obj({"before":S,"after":S,"tolerance":{"type":"integer"},"masks":{"type":"array"},"region":{"type":"array"}},["before","after"]),t_visual_compare,lambda c,a:"read"), Tool("visual_crop", "Crop or resize a task screenshot artifact by ID",_obj({"image":S,"region":{"type":"array"},"max_side":{"type":"integer"}},["image"]),t_visual_crop,lambda c,a:"read")])
+        out.append(Tool("visual_tile", "Split a task screenshot into up to four ordered image tiles, with source coordinates and optional overlap or resizing.",
+                        _obj({"image": S, "columns": {"type": "integer", "minimum": 1, "maximum": 4},
+                              "rows": {"type": "integer", "minimum": 1, "maximum": 4},
+                              "overlap": {"type": "integer", "minimum": 0},
+                              "max_side": {"type": "integer", "minimum": 16, "maximum": 4096}}, ["image"]),
+                        t_visual_tile, lambda c, a: "read"))
     # Docker preview does not require Playwright on the host.
     out.append(Tool("browser_render", "Render a JavaScript page in a headless browser and return its visible text "
                         "(pinned HTTP transport). Or specify project and entry for offline workspace preview (no external requests). Use screenshot=true for visual model input; profile=true for frame timing. Start a persistent container context with session=name, session_action=start; continue with the same name and actions only; close explicitly. Local checks assert DOM text/value/visibility/count/attribute. diagnose=true adds console/exception/failed-request/layout/accessibility/canvas-blank/WebGL findings; perf_ms samples FPS and long tasks. Actions also support type, wait_for, evaluate, click_at, drag_xy, key_down, key_up.",
