@@ -674,6 +674,16 @@ def cmd_tune(args):
     print(json.dumps(tune(args.configs,args.out,seed=args.seed,allow_behavior_changes=args.allow_behavior_changes,allow_unverified_identity=args.allow_unverified_identity,profile=args.profile),indent=2))
 
 
+def cmd_tune_search(args):
+    from .tuning_search import run_search
+    space = json.loads(Path(args.space).read_text(encoding="utf-8")) if args.space else None
+    report = run_search(_cfg(args), args.out, space=space, profile=args.profile, max_trials=args.max_trials,
+                        rounds=args.rounds, confirmation_runs=args.confirmation_runs, seed=args.seed,
+                        workloads=args.workloads.split(",") if args.workloads else None,
+                        long_chars=args.long_chars, allow_behavior_changes=args.allow_behavior_changes)
+    print(json.dumps({"status":report["status"],"recommendation":report["recommendation"],"out":args.out},indent=2))
+
+
 def cmd_basalt_inspect(args):
     from .basalt_backend import BasaltAdapter
     cfg=_cfg(args)
@@ -845,6 +855,17 @@ def main(argv=None):
     b.add_argument("--out", default=None)
     tu=sub.add_parser('tune',help='compare operator-supplied inference configurations')
     tu.add_argument('configs',nargs='+'); tu.add_argument('--out',required=True); tu.add_argument('--seed',type=int,default=2026); tu.add_argument('--allow-behavior-changes',action='store_true');tu.add_argument('--allow-unverified-identity',action='store_true');tu.add_argument('--profile',choices=['responsiveness','generation','coding','context','memory','reasoning','balanced'],default='balanced')
+    ts = sub.add_parser("tune-search", help="bounded, repeated managed Basalt configuration search")
+    ts.add_argument("--out", required=True)
+    ts.add_argument("--space", help="JSON object of approved flag names and lists of candidate values")
+    ts.add_argument("--profile", choices=["responsiveness","generation","coding","context","memory","reasoning","balanced"], default="balanced")
+    ts.add_argument("--max-trials", type=int, default=16)
+    ts.add_argument("--rounds", type=int, default=2)
+    ts.add_argument("--confirmation-runs", type=int, default=2)
+    ts.add_argument("--seed", type=int, default=2026)
+    ts.add_argument("--workloads", help="comma-separated workloads; default all")
+    ts.add_argument("--long-chars", type=int, default=70000)
+    ts.add_argument("--allow-behavior-changes", action="store_true")
     sub.add_parser('basalt-inspect',help='inventory and installed executable version/help')
     bc=sub.add_parser('basalt-candidates',help='generate conservative tuning configurations from installed help')
     bc.add_argument('--out',required=True)
@@ -875,5 +896,5 @@ def main(argv=None):
     return {"probe": cmd_probe, "chat": cmd_chat, "run": cmd_run, "resume": cmd_resume, "serve": cmd_serve,
             "keys": cmd_keys, "memory": cmd_memory, "tasks": cmd_tasks, "jobs": cmd_jobs, "agents": cmd_agents, "sandbox": cmd_sandbox,
             "hw": cmd_hw, "extensions": cmd_extensions, "session": cmd_session, "ingest": cmd_ingest, "search": cmd_search, "eval": cmd_eval, "evals": cmd_evals,
-            "bench-workloads": cmd_bench_workloads, "bench-agent": cmd_bench_agent, "bench-context": cmd_bench_context, "tune":cmd_tune,"basalt-inspect":cmd_basalt_inspect,"basalt-candidates":cmd_basalt_candidates,"basalt-control":cmd_basalt_control,"trace":cmd_trace,
+            "bench-workloads": cmd_bench_workloads, "bench-agent": cmd_bench_agent, "bench-context": cmd_bench_context, "tune":cmd_tune,"tune-search":cmd_tune_search,"basalt-inspect":cmd_basalt_inspect,"basalt-candidates":cmd_basalt_candidates,"basalt-control":cmd_basalt_control,"trace":cmd_trace,
             "rollback": cmd_rollback, "retention": cmd_retention}[args.cmd](args) or 0
