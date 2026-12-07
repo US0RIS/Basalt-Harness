@@ -758,6 +758,8 @@ class Harness:
         requested = max_tokens or (sampling or r.sampling).max_output_tokens
         task_budget=self.active_budgets.get(task_id)
         if task_budget:
+            from .budget_control import apply_pending
+            apply_pending(self,task_id,task_budget)
             remaining=task_budget.max_gen_tokens-task_budget.gen_tokens
             if remaining<=0 or time.monotonic()-task_budget.start>=task_budget.wall_s:
                 raise BackendError('context','task generation or wall-clock budget exhausted')
@@ -1113,6 +1115,8 @@ class Harness:
             if cancel.is_set():
                 stop_reason = "cancelled"
                 break
+            from .budget_control import apply_pending
+            apply_pending(self,state.task_id,budget)
             stop_reason = budget.exhausted()
             if stop_reason:
                 break
@@ -1407,6 +1411,8 @@ class Harness:
         while True:
             if cancel.is_set():
                 return None, "cancelled"
+            from .budget_control import apply_pending
+            apply_pending(self,state.task_id,budget)
             why = budget.exhausted()
             if why:
                 return None, why
@@ -1449,6 +1455,8 @@ class Harness:
                 for tc in res.tool_calls:
                     targs = tc.arguments or {}
                     used_tool = True
+                    from .budget_control import apply_pending
+                    apply_pending(self,state.task_id,budget)
                     if budget.tool_calls >= budget.max_tool_calls:
                         tr = ToolResult("denied", f"tool-call budget ({budget.max_tool_calls}) exhausted; finish with what you have")
                     else:
@@ -1805,6 +1813,8 @@ class Harness:
     def _checkpoint(self, state: TaskState, loop: list[Item], budget) -> None:
         state.loop = [{"id": it.id, "kind": it.kind, "message": serialize_message(it.message), "required": it.required,
                        "priority": it.priority} for it in loop]
+        from .budget_control import apply_pending
+        apply_pending(self,state.task_id,budget)
         state.budget = budget.to_dict()
         # State mutations made by tools must survive interruption immediately,
         # without waiting for the next model request to rebuild the ledger.
@@ -1850,13 +1860,9 @@ class Harness:
                 cur = None
             if cur != h:
                 stale.append(path)
-        budget = AdaptiveBudget(state.profile, float(state.budget.get("difficulty", 0.5)), self._budget_overrides())
-        for k in ("iterations", "tool_calls", "repairs", "verifications"):
-            setattr(budget, k, int(state.budget.get(k, 0)))
-        budget.gen_tokens = int(state.budget.get("generated_tokens", 0))
-        budget.max_iterations = int(state.budget.get("max_iterations",budget.max_iterations))
-        budget.max_gen_tokens = int(state.budget.get("max_generated_tokens",budget.max_gen_tokens))
-        budget.wall_s = float(state.budget.get("wall_s",budget.wall_s))
+        budget = AdaptiveBudget.restore(state.profile,state.budget,self._budget_overrides())
+        from .budget_control import apply_pending
+        apply_pending(self,task_id,budget)
         note = f"RESUMED after interruption from checkpoint {cp['seq']} ({time.ctime(cp['ts'])})."
         if stale:
             note += " WARNING: these files changed since they were written and must be re-read: " + ", ".join(stale)

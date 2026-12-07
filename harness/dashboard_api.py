@@ -178,13 +178,16 @@ def task_detail(srv, tid: str):
                             for k in _loads(node["deps"], []) if k in by_id]
     from .verification.plan import load_effective
     effective = load_effective(st, tid)
+    from .budget_control import status as budget_status
+    control = budget_status(h,row) if hasattr(h,"active_budgets") else None
     phase_events = [e for e in events if e["kind"] in ("repair", "strategy", "allocation", "error", "context", "route", "plan_amendment")]
     return {"task": {"id": t["id"], "request": t["request"], "route": t["route"], "mode": t.get("mode"), "profile": t.get("profile"),
                      "status": t["status"], "verification_status": t.get("verification_status"), "created": t["created"],
                      "finished": t["finished"], "tainted": bool(t.get("tainted")), "job_id": t.get("job_id"),
                      "session_id": t["session_id"]},
             "running": tid in h.running,
-            "contract": _loads(t.get("contract"), None), "budget": _loads(t.get("budget"), None),
+            "contract": _loads(t.get("contract"), None), "budget": control["actual"] if control else _loads(t.get("budget"), None),
+            "budget_control": control,
             "plan": {"plan": effective or state.get("plan"), "original": state.get("plan"), "validation": state.get("plan_validation")},
             "dependencies": dependencies, "execution_plan": state.get("execution_plan"),
             "verification": {"report": report or None, "outcome": report.get("outcome") or metrics.get("outcome"),
