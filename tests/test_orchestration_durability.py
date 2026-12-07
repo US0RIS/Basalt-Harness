@@ -189,13 +189,13 @@ class TestCheckpointResume(Base):
     def test_cancel_then_resume_without_repeating_side_effects(self):
         cancel = threading.Event()
 
-        def write_then_cancel(messages, kw):
-            cancel.set()
-            return {"tool_calls": [("fs_write", {"path": "a.txt", "content": "one"})]}
-        ad = ScriptedAdapter(self.cfg, solve=[write_then_cancel])
+        def after_write(kind, data):
+            if kind == "tool_end" and data.get("name") == "fs_write" and data.get("status") == "ok":
+                cancel.set()
+        ad = ScriptedAdapter(self.cfg, solve=[{"tool_calls": [("fs_write", {"path": "a.txt", "content": "one"})]}])
         h = self.H(ad)
         sid = h.store.new_session()
-        out = h.ask(sid, "/mode tools write a.txt", cancel=cancel)
+        out = h.ask(sid, "/mode tools write a.txt", cancel=cancel, on_event=after_write)
         self.assertEqual(out.status, "cancelled")
         tid = out.task_id
         self.assertTrue((self.tmp / "ws" / "a.txt").exists())
@@ -210,15 +210,33 @@ class TestCheckpointResume(Base):
         self.assertTrue(any("deduplicated" in (m.get("content") or "") for c in ad.calls for m in c["messages"]))
         self.assertTrue(any("RESUMED" in n for n in out2.notes))
 
+    def test_cancellation_before_admission_does_not_reserve_idempotency(self):
+        cancel = threading.Event()
+        def cancel_before_tool(messages, kw):
+            cancel.set()
+            return {"tool_calls": [("fs_write", {"path": "not-yet.txt", "content": "later"})]}
+        ad = ScriptedAdapter(self.cfg, solve=[cancel_before_tool])
+        h = self.H(ad)
+        out = h.ask(h.store.new_session(), "/mode tools write not-yet.txt", cancel=cancel)
+        self.assertEqual(out.status, "cancelled")
+        self.assertFalse((self.tmp / "ws" / "not-yet.txt").exists())
+        self.assertEqual(len(h.store.task_tool_calls(out.task_id)), 0)
+        self.assertTrue(any(e["kind"] == "tool_admission_rejected" for e in h.store.events_since(0, out.task_id)))
+        ad.queues["solve"] = [{"tool_calls": [("fs_write", {"path": "not-yet.txt", "content": "later"})]}, "File created."]
+        resumed = h.resume(out.task_id)
+        self.assertIn(resumed.status, ("completed", "completed_unverified"))
+        self.assertEqual((self.tmp / "ws" / "not-yet.txt").read_text(), "later")
+        self.assertEqual(len(h.store.task_tool_calls(out.task_id)), 1)
+
     def test_crash_recovery_and_stale_state(self):
         cancel = threading.Event()
 
-        def write_then_cancel(messages, kw):
-            cancel.set()
-            return {"tool_calls": [("fs_write", {"path": "b.txt", "content": "v1"})]}
-        ad = ScriptedAdapter(self.cfg, solve=[write_then_cancel])
+        def after_write(kind, data):
+            if kind == "tool_end" and data.get("name") == "fs_write" and data.get("status") == "ok":
+                cancel.set()
+        ad = ScriptedAdapter(self.cfg, solve=[{"tool_calls": [("fs_write", {"path": "b.txt", "content": "v1"})]}])
         h = Harness(self.cfg, adapter=ad, approver=deny_all)
-        out = h.ask(h.store.new_session(), "/mode tools write b.txt", cancel=cancel)
+        out = h.ask(h.store.new_session(), "/mode tools write b.txt", cancel=cancel, on_event=after_write)
         tid = out.task_id
         h.store.set_task_status(tid, "running")       # simulate a process killed mid-task
         h.close()

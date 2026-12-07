@@ -495,7 +495,7 @@ class Store:
     # ------------------------------------------------------------ tool calls
     def find_idem(self, key: str) -> sqlite3.Row | None:
         with self.lock:
-            return self.db.execute("SELECT * FROM tool_calls WHERE idem_key=? AND status<>'rolled_back' ORDER BY started DESC LIMIT 1", (key,)).fetchone()
+            return self.db.execute("SELECT * FROM tool_calls WHERE idem_key=? AND status NOT IN ('rolled_back','not_executed') ORDER BY started DESC LIMIT 1", (key,)).fetchone()
 
     def tool_start(self, task_id: str, tool: str, args: dict, idem_key: str | None, action_class: str, decision: str) -> str:
         cid = uuid.uuid4().hex[:12]

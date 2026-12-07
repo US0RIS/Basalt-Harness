@@ -2011,28 +2011,43 @@ class Harness:
             decision = "approved"
         if action in ("exec", "exec_unsandboxed", "shell", "overwrite", "test_modify", "external", "write"):
             self.store.audit("model", f"tool:{tc.name}", json.dumps(args)[:500], decision, action)
-        call_id = self.store.tool_start(task_id, tc.name, args, idem, action, decision)
-        if tool.side_effect:
-            self.durable.snapshot_before(state, call_id, tc.name, args)    # workspace snapshot so rollback(task, checkpoint) works
         from .scheduler import tool_resource_class
         resource = tool_resource_class(tc.name, args)
         queue_s = None
+        call_id = None
         t0 = time.perf_counter()
         try:
             with self.tool_gate.acquire(resource, cancel) as queue_s:
+                call_id = self.store.tool_start(task_id, tc.name, args, idem, action, decision)
+                if tool.side_effect:
+                    self.durable.snapshot_before(state, call_id, tc.name, args)
+                if cancel.is_set():
+                    tr = ToolResult("cancelled", "cancelled before tool execution")
+                    self.store.tool_end(call_id, task_id, "not_executed", None, tr.output, [],
+                                        {"execution_started": False, "resource_class": resource, "resource_queue_s": queue_s})
+                    emit("tool_end", {"name": tc.name, "status": tr.status, "execution_started": False})
+                    return tr
                 tr = tool.fn(tctx, args)
         except BackendError as e:
             tr = ToolResult("cancelled" if e.kind == "cancelled" else "timeout", e.message)
+            if call_id is None:
+                # Admission rejection is not a completed side effect. Do not
+                # reserve an idempotency key or prevent a later resume.
+                self.store.event(None, task_id, "tool_admission_rejected", {"tool": tc.name, "reason": e.message,
+                                  "resource_class": resource, "execution_started": False})
+                emit("tool_end", {"name": tc.name, "status": tr.status, "execution_started": False})
+                return tr
         except ArgError as e:
             tr = ToolResult("error", f"invalid arguments: {e}")
-        except Exception as e:  # tool bugs surface as errors, never as success
+        except Exception as e:
             tr = ToolResult("error", f"tool crashed: {type(e).__name__}: {e}")
         tr.duration_s = tr.duration_s or (time.perf_counter() - t0)
         tr.provenance["resource_class"] = resource
         tr.provenance["resource_queue_s"] = queue_s
-        self.store.tool_end(call_id, task_id, tr.status, tr.exit_code,
-                            tr.output + ("\n[stderr]\n" + tr.stderr if tr.stderr else ""), tr.artifacts, tr.provenance,
-                            tr.provenance.get("isolation"))
+        if call_id is not None:
+            self.store.tool_end(call_id, task_id, tr.status, tr.exit_code,
+                                tr.output + ("\n[stderr]\n" + tr.stderr if tr.stderr else ""), tr.artifacts, tr.provenance,
+                                tr.provenance.get("isolation"))
         if tr.untrusted:
             self.store.set_tainted(task_id)
         note = self.durable.guard.after(state, tc.name, args, tr.status, tr.output + (tr.stderr or ""))
