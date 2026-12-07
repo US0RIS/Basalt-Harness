@@ -1,13 +1,15 @@
-# Remaining engineering work
+# Remaining engineering work — v0.3.0
 
-Ordered by value, based on what the completion pass actually verified on the operator machine (Windows, RTX 5080, Basalt v0.6.2, Qwen4-35B-A3B):
+The full original SPECIFICATION.md is the release target. The continuation branch implements additional runtime features and fixes, but is not release-ready. See reports/v030-completion/continuation.md and coverage.json.
 
-1. **Strong isolation on this host.** Start a Docker/Podman daemon (or implement a verified native Windows isolation provider) so container isolation, the networkless browser worker, strong verification and isolated evaluation grading can actually run. Everything currently fails closed correctly, but stays unexercised end to end.
-2. **Live managed-engine lifecycle.** The harness validated against the operator-started server; next, exercise `auto_start`/managed launch, crash detection and restart of a harness-owned engine, and the authorized native controls (sleep/wake/VRAM/answer-now) against the installed engine.
-3. **Full evaluation program.** The completion pass ran reduced live conditions (see BENCHMARK_RESULTS.md). Run the full condition set with repeats, fixed-compute and unrestricted-compute arms, the context benchmark across 8K–512K, and tuning comparisons with operator-verified configs; publish all raw evidence.
-4. **Autonomous visual development end to end.** Acceptance B (visual castle-style task) needs the offline browser container plus a live model; then complete perceptual regression, renderer-statistics profiling and the iterate-until-verified loop demonstration.
-5. **Native Windows isolation research.** Restricted-token/AppContainer/ACL/Hyper-V providers, or an explicit verified VM/container requirement, so Windows can offer more than Job Object containment.
-6. **Remaining platform matrix.** macOS validation and actual CI runs on all three platforms; lock dependencies reproducibly.
-7. **Dashboard depth.** Live browser validation of the dashboard UI itself, streaming reconnect/backpressure under load, and the workspace IDE features beyond current previews.
+1. Retain the validated macOS readiness/cancellation fixes and resolve any final-revision CI errors; run the full Linux/macOS/Windows matrix on the final revision and inspect skips individually.
+2. Run the new experimental Windows Sandbox and Hyper-V container transports on a prepared Windows host; complete strong-isolation eligibility work where applicable. See docs/WINDOWS_VM_TRANSPORTS.md. Require actual isolation self-tests; do not conflate process containment with strong isolation.
+3. Exercise managed Basalt launch, crash detection, restart, restoration and native controls on a real engine. Confirm target-machine strong isolation and browser provider availability.
+4. Run the full original evaluation matrix, repeated fixed/unrestricted compute comparisons and real 8K–512K context sweep. New benchmark-workloads, bench-agent and bench-context --agent commands provide additional measurement paths, not results.
+5. Run autonomous visual development and renderer statistics/profiling acceptance with a real model and isolated browser.
+6. Complete exact engine-side token timing, NUMA tuning where supported and mixed CPU/accelerator workload validation.
+7. Close all remaining partial ledger obligations, rerun release packaging/smoke, execute acceptance A–H and obtain independent final audit before release certification.
 
-Do not certify release completion until the original ledger (REQUIREMENTS_LEDGER.md) is closed for the items above.
+No acceptance requirement is waived.
+
+8. Execute the new instruction-retention/tool-reliability probes and compare verifier-guided search against ordinary repair with matched budgets. Execute managed tune-search live; complete remaining dashboard controls and telemetry gaps in coverage.json.

@@ -1,24 +1,36 @@
-# Test results — actual execution
+# Test results — v0.3.0 development branch
 
-Host: Linux x86_64, Python 3.13.5, no live Basalt model, no working Docker/Podman daemon, Chromium blocked by environment administrator. No Windows or macOS execution. Commands executed from repo root.
+Test commands are run from the repository root. Do not confuse fixture-based verification with actual model inference or independent sandbox containment.
 
-| Run | Tests | Pass | Fail | Error | Skip | Exit |
-|---|---:|---:|---:|---:|---:|---:|
-| Inherited checkpoint full suite | 118 | 106 | 0 | 0 | 12 | 0 |
-| Earlier continuation full suite | 124 | 112 | 0 | 0 | 12 | 0 |
-| Focused continuation tests | 10 | 10 | 0 | 0 | 0 | 0 |
-| Revised full suite | 128 | 116 | 0 | 0 | 12 | 0 |
+| Evidence / environment | Tests | Pass | Fail | Error | Skip |
+|---|---:|---:|---:|---:|---:|
+| Earlier Windows operator pass, merge-gaps-suite.log | 547 | 532 | 0 | 0 | 15 |
+| GitHub Actions 47745298595, Ubuntu 24.04 Python 3.12 quick job | 43 | 43 | 0 | 0 | 0 |
+| Same run, macOS Python 3.11 | 629 | 594 | 2 | 4 | 29 |
+| Local reconstructed source, operator-plan and evolution tests | 5 | 5 | 0 | 0 | 0 |
+| Local reconstructed source, checkpoint/resume | 3 | 3 | 0 | 0 | 0 |
+| Local reconstructed source, search | 2 | 2 | 0 | 0 | 0 |
+| Local reconstructed source, context probes | 3 | 3 | 0 | 0 | 0 |
+| Local reconstructed source, lifecycle/command isolation | 7 | 7 | 0 | 0 | 0 |
 
-Revised full run: `python -m unittest discover -v`, 54.481s. Full raw output `reports/verified-suite.log`, exit status `reports/verified-suite.exit`. Focused tests: `python -m unittest tests.test_continuation -v`. Real local HTTP fixture tests exercise session headers, native diagnostics, dashboard scopes; image fixtures test pixel changes/masks; abrupt child process exits without cleanup and proves SQLite checkpoint recovery. Other inference and some tool tests use scripted models or trusted fixtures. Browser fail-closed test simulates unavailable provider; no actual browser or sandbox containment proof. All logs included for provenance; earlier interrupted/failing runs are historical and not current results.
+The prior Ubuntu quick and package-smoke jobs passed in GitHub Actions run 47745298595. The macOS failures comprised four subprocess readiness timeouts plus two cancellation timing regressions. The latter were addressed by commit 2ed712bb; loopback fixture initialization and process pipe teardown were addressed by ac0a6627. Local lifecycle tests passed after the changes, but macOS retesting is required. Other matrix jobs in that run were superseded by later pushes.
 
-Skipped: 1 browser render (admin restriction); 1 general strong sandbox requirement; 8 Landlock + namespace tests; 1 Docker/Podman isolation; 1 Windows Job Object. See log for exact names. No skips counted as passes. CI matrix for Windows/macOS/Linux exists but has not run here. No live real-model benchmarks were executed. Acceptance runner help and version command executed, but actual visual task not executed. The acceptance script and documentation were finalized after the full test run; they do not change runtime code paths (except Basalt module docstring). 
+Commands for reproducing the targeted groups:
+```sh
+python -m unittest tests.test_operator_plan_completion tests.test_verification_v030.TestPlanEvolution -v
+python -m unittest tests.test_orchestration_durability.TestCheckpointResume -v
+python -m unittest tests.test_search_reasoning tests.test_context_probes -v
+python -m unittest tests.test_basalt_backend.ManagedLifecycle tests.test_visual_loop.DevServerLifecycle tests.test_security_paths.TestVisualAppCommandGate -v
+python -m unittest discover -v
+```
 
-## Additional implementation suite
+The local reconstruction is Linux/Python 3.13, derived from the earlier clean archive and patched for the relevant code; it is not an exact complete branch checkout. Latest full matrix results, per-platform skip analysis, actual target GPU/provider tests, independent security review and live acceptance remain open. Historical logs are under reports/v030-completion/; the current continuation record identifies changes and evidence by revision. CI runs: https://github.com/US0RIS/Basalt-Harness/actions/runs/47745298595 .
 
-`python -m unittest discover -v`: 138 tests executed, 126 passed, 0 failures, 0 errors, 12 skipped, 57.112 seconds. Raw log: `reports/final-completion.log`. Ten additional tests include local HTTP broker and origin isolation checks, native launch help validation fixture, frozen-plan isolation, hidden operator acceptance, measured VRAM gate, weak shell permission, verifier path rejection, persisted evaluation job with a scripted backend, explicit budget ceilings. These are not live model, Docker or Windows results. `python -m compileall -q harness tests acceptance` and `node --check` of dashboard embedded script both succeeded. Earlier logs are retained as historical evidence; current test result is the 138-test run. No live-model or target-machine acceptance test has been completed.
+## Pass 5 CI evidence
 
-## Latest runtime regression suite
+- [47747988893](https://github.com/US0RIS/Basalt-Harness/actions/runs/47747988893): macOS 3.11/3.12/3.13 each 638 tests, 609 passed and 29 skipped, zero failures. Quick and package smoke also passed.
+- [47749760745](https://github.com/US0RIS/Basalt-Harness/actions/runs/47749760745): 70 quick tests and package smoke passed.
+- [47750204196](https://github.com/US0RIS/Basalt-Harness/actions/runs/47750204196): one focused count-parser failure; correction passed quick/package on 47750515426.
+- [47750903177](https://github.com/US0RIS/Basalt-Harness/actions/runs/47750903177) and [47751117562](https://github.com/US0RIS/Basalt-Harness/actions/runs/47751117562): quick/package passed for initial experimental VM transports; tests use mocks, not a real Windows VM.
 
-`python -m unittest discover -v` — 149 tests ran in 58.085 seconds: **137 passed, 0 failures, 0 errors, 12 skipped**, exit 0. See `reports/v030-final-suite.log` and `.exit`. The 11 new tests in `tests/test_completion_v030.py` cover documented HTTP protocol payloads, authorization/redirect refusal, strict grading, independent formal checkers and coverage, linked file rejection, task-scoped persistent session ownership, trace integrity/read-only database access, resource-sampler reporting, model-package fingerprint, role routing and concurrent reservation admission. HTTP and scripted inference/session fixtures do not substitute for actual native engine, browser, Docker or model execution. The complete suite was run against the final runtime; acceptance command-line scripts and documentation were updated afterward. Python compilation, dashboard JS syntax and CLI version/help were checked. No live model or target-platform validation was performed.
-
-The new staged runner was executed with `python -m acceptance.run_suite --config examples/basalt-local.json --out /tmp/basalt-acceptance-de-v030 --stages D,E --timeout 120`. D: four passes, zero skips; E: 26 passes, 11 skips, zero failures/errors. Both commands exited zero. Actual logs and summary are in `reports/acceptance-de/`. D is process/checkpoint recovery, not live model/OS recovery; E is local regression evidence, not proof of the unavailable strong container/Windows enforcement.
+Full latest matrix, live model benchmarks and independent security audit remain pending. Earlier canceled jobs are not passes.

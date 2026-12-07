@@ -404,7 +404,7 @@ class TestVisualAppCommandGate(unittest.TestCase):
         from harness.devserver import DevServer
         os.environ["BASALT_CANARY_SECRET"] = ENV_CANARY
         out = BASE / "env-dump.txt"
-        code = (f"import os,http.server\nopen(r'{out}','w').write(str(dict(os.environ)))\n"
+        code = (f"import os,http.server,socket\nsocket.getfqdn=lambda name: name\nopen(r'{out}','w').write(str(dict(os.environ)))\n"
                 "http.server.HTTPServer(('127.0.0.1',int(os.environ['PORT'])),http.server.SimpleHTTPRequestHandler).serve_forever()")
         try:
             with DevServer(BASE, argv=[sys.executable, "-c", code], allow_command=True, ready_timeout=15):

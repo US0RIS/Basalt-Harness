@@ -66,7 +66,9 @@ def _telemetry_of(run: dict) -> dict:
            "ttft_s": run["ttft"], "total_s": run["total_s"], "prefill_tps": run["prefill_tps"], "decode_tps": run["decode_tps"],
            "source": {"ttft_s": src, "prefill_tps": src, "decode_tps": src, "prompt_tokens": "measured",
                       "completion_tokens": "measured", "est_prompt_tokens": "estimated"},
-           "context": st.get("context")}
+           "context": st.get("context"),"estimated_duration_s":nm.get("harness_estimated_duration_s"),
+           "background":nm.get("harness_background"),"queue_s":nm.get("harness_queue_s"),
+           "stream_intervals":nm.get("stream_intervals"),"resources":nm.get("harness_resources")}
     if native:
         try:
             from .basalt_backend import timings_summary
@@ -143,11 +145,19 @@ def task_detail(srv, tid: str):
     for r in st.task_tool_calls(tid):
         r = dict(r)
         args = _loads(r["args"], {}) or {}
+        provenance = _loads(r.get("provenance"), {}) or {}
         calls.append({"id": r["id"], "tool": r["tool"], "args": args, "action_class": r["action_class"], "decision": r["decision"],
                       "status": r["status"], "exit_code": r["exit_code"], "output": (r["output"] or "")[:4000],
                       "started": r["started"], "ended": r["ended"],
                       "duration_s": (r["ended"] - r["started"]) if r["ended"] and r["started"] else None,
+                      "execution_duration_s": provenance.get("execution_duration_s"), "queue_s": provenance.get("resource_queue_s"),
+                      "resource_class": provenance.get("resource_class"), "execution_started": provenance.get("execution_started"),
+                      "test_summary": provenance.get("test_summary"), "test_command": provenance.get("test_command"),
+                      "browser_observation": provenance.get("browser_observation"),
+                      "performance_comparison": provenance.get("performance_comparison"),
                       "isolation": _loads(r.get("isolation"), None), "diff": _fs_diff(r["tool"], args, r["output"] or "")})
+    from .measurement import tool_timings
+    timing = tool_timings(calls)
     with st.lock:
         verifs = [dict(v) for v in st.db.execute("SELECT * FROM verifications WHERE task_id=? ORDER BY id", (tid,)).fetchall()]
     constraints = report.get("constraints") or metrics.get("constraints") or state.get("constraints") or []
@@ -167,20 +177,35 @@ def task_detail(srv, tid: str):
         a = dict(a)
         arts.append({"id": a["id"], "kind": a["kind"], "size": a["size"], "path": os.path.basename(str(a["path"])),
                      "image": str(a["path"]).lower().endswith(".png")})
-    phase_events = [e for e in events if e["kind"] in ("repair", "strategy", "allocation", "error", "context", "route")]
+    dependencies = []
+    if t.get("job_id"):
+        with st.lock:
+            nodes = [dict(n) for n in st.db.execute("SELECT node_id,task_id,title,status,deps FROM dag_nodes WHERE job_id=?", (t["job_id"],)).fetchall()]
+        by_id = {n["node_id"]: n for n in nodes}
+        node = next((n for n in nodes if n["task_id"] == tid), None)
+        if node:
+            dependencies = [{"id": k, "task_id": by_id[k]["task_id"], "title": by_id[k]["title"], "status": by_id[k]["status"]}
+                            for k in _loads(node["deps"], []) if k in by_id]
+    from .verification.plan import load_effective
+    effective = load_effective(st, tid)
+    from .budget_control import status as budget_status
+    control = budget_status(h,row) if hasattr(h,"active_budgets") else None
+    phase_events = [e for e in events if e["kind"] in ("repair", "strategy", "allocation", "error", "context", "route", "plan_amendment")]
     return {"task": {"id": t["id"], "request": t["request"], "route": t["route"], "mode": t.get("mode"), "profile": t.get("profile"),
                      "status": t["status"], "verification_status": t.get("verification_status"), "created": t["created"],
                      "finished": t["finished"], "tainted": bool(t.get("tainted")), "job_id": t.get("job_id"),
                      "session_id": t["session_id"]},
             "running": tid in h.running,
-            "contract": _loads(t.get("contract"), None), "budget": _loads(t.get("budget"), None),
-            "plan": {"plan": state.get("plan"), "validation": state.get("plan_validation")},
-            "dependencies": state.get("dependencies") or state.get("deps") or [],
+            "contract": _loads(t.get("contract"), None), "budget": control["actual"] if control else _loads(t.get("budget"), None),
+            "budget_control": control,
+            "plan": {"plan": effective or state.get("plan"), "original": state.get("plan"), "validation": state.get("plan_validation")},
+            "dependencies": dependencies, "execution_plan": state.get("execution_plan"),
             "verification": {"report": report or None, "outcome": report.get("outcome") or metrics.get("outcome"),
                              "history": verifs},
-            "constraints": constraints, "progress": progress, "tool_calls": calls, "artifacts": arts,
+            "constraints": constraints, "progress": progress, "tool_calls": calls, "tool_timing": timing, "artifacts": arts,
             "repairs": [e for e in phase_events if e["kind"] == "repair"], "phase_events": phase_events[-40:],
-            "notes": result.get("notes"), "metrics": {k: v for k, v in metrics.items() if k not in ("progress", "allocation")},
+            "notes": result.get("notes"), "completion_decision": result.get("completion_decision"),
+            "metrics": {k: v for k, v in metrics.items() if k not in ("progress", "allocation")},
             "checkpoint": {"seq": cp["seq"], "ts": cp["ts"], "phase": state.get("phase")} if cp else None,
             "agent": next((a for a in ([h.agents.summary(r) for r in h.agents.a.list(limit=500) if r.task_id == tid])), None)
             if getattr(h, "agents", None) else None}

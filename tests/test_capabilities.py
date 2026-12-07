@@ -367,7 +367,7 @@ class TestEvals(Base):
     def test_context_bench_runs(self):
         h = self.H(ScriptedAdapter(self.cfg))
         rows = run_context_bench(h, [2000], [0.5], self.tmp / "cb", log=lambda *a: None)
-        self.assertEqual(len(rows), 5)
+        self.assertEqual(len(rows), 7)
         self.assertTrue((self.tmp / "cb" / "context_bench.md").exists())
 
 

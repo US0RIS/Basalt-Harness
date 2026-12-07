@@ -153,6 +153,22 @@ def _t_browser_render_impl(ctx: ToolContext, a: dict) -> ToolResult:
                           viewport:{w:innerWidth,h:innerHeight}, document:{w:document.documentElement.scrollWidth,h:document.documentElement.scrollHeight},
                           renderer:renderer?.info?{render:renderer.info.render,memory:renderer.info.memory}:null};
                     }""")
+                if a.get("checks"):
+                    profile["checks"] = []
+                    for check in a["checks"][:40]:
+                        kind = check["kind"]
+                        if kind in ("color", "spacing"):
+                            profile["checks"].append(page.evaluate(a["checks_js"], check))
+                            continue
+                        loc = page.locator(check["selector"])
+                        if kind == "visible": actual = loc.first.is_visible()
+                        elif kind == "count": actual = loc.count()
+                        elif kind == "text": actual = loc.first.inner_text()
+                        elif kind == "value": actual = loc.first.input_value()
+                        elif kind == "attribute": actual = loc.first.get_attribute(check["attribute"])
+                        else: raise ValueError(f"unknown browser check {kind}")
+                        profile["checks"].append({"kind": kind, "selector": check["selector"], "actual": actual,
+                                                  "expected": check["expected"], "pass": actual == check["expected"]})
                 if a.get("accessibility"):
                     profile['accessibility_snapshot'] = page.locator('body').aria_snapshot(timeout=3000)[:16000]
                 if a.get("screenshot"):
@@ -175,9 +191,13 @@ def _t_browser_render_impl(ctx: ToolContext, a: dict) -> ToolResult:
     if console: head += f"\nConsole: {console[:20]}"
     if profile: head += "\nBrowser measurements (page-reported, not trusted verification): " + json.dumps(profile)
     if flags: head += f"\nWARNING: possible prompt-injection text: {flags}"
+    from .development_evidence import browser_observation
+    observed = browser_observation("host-render",console,errors,profile,
+                                   viewport=(profile.get("viewport",{}).get("w"),profile.get("viewport",{}).get("h")),
+                                   duration_ms=None,scenario=a.get("scenario"))
     return ToolResult("ok", head + "\n\n" + text[:int(a.get("max_chars",12000))], untrusted=True,
                       artifacts=[{"path":shot,"mime":"image/png","kind":"browser_screenshot"}] if shot else [],
-                      provenance={"url":url,"evidence":eid,"requests":requests,"profile":profile,"browser_isolation":"pinned transport; not OS isolated"})
+                      provenance={"url":url,"evidence":eid,"requests":requests,"profile":profile,"browser_observation":observed,"browser_isolation":"pinned transport; not OS isolated"})
 
 
 # ------------------------------------------------------------------------------ documents
@@ -305,6 +325,27 @@ def t_visual_crop(ctx,a):
     except Exception as e: return ToolResult('error',str(e))
 
 
+def t_visual_tile(ctx, a):
+    import uuid
+    from .visual import read_screenshot, tile_png
+    try:
+        tiles = tile_png(read_screenshot(ctx.store, ctx.task_id, a["image"]),
+                         columns=a.get("columns", 2), rows=a.get("rows", 2),
+                         overlap=a.get("overlap", 0), max_side=a.get("max_side"))
+        artifacts, labels = [], []
+        root = ctx.data_dir / "artifacts"
+        root.mkdir(parents=True, exist_ok=True)
+        for index, (box, png) in enumerate(tiles, 1):
+            path = root / ("shot-" + uuid.uuid4().hex + ".png")
+            path.write_bytes(png)
+            artifacts.append({"path": str(path), "mime": "image/png", "kind": "browser_screenshot",
+                              "region": list(box)})
+            labels.append(f"Tile {index}: source region {list(box)}")
+        return ToolResult("ok", "\n".join(labels), artifacts=artifacts)
+    except Exception as e:
+        return ToolResult("error", str(e))
+
+
 def extension_tools() -> list[Tool]:
     S = {"type": "string"}
     out = [Tool("doc_create", "Create a document: md, txt, html, csv, json, docx or xlsx (rows = list of lists). "
@@ -313,10 +354,16 @@ def extension_tools() -> list[Tool]:
                                                     ["path"]), t_doc_create, lambda c, a: "write", side_effect=True)]
     if _has("PIL"):
         out.extend([Tool("visual_compare", "Compare task screenshot artifact IDs; optional masks and tolerance; returns pixel diff image", _obj({"before":S,"after":S,"tolerance":{"type":"integer"},"masks":{"type":"array"},"region":{"type":"array"}},["before","after"]),t_visual_compare,lambda c,a:"read"), Tool("visual_crop", "Crop or resize a task screenshot artifact by ID",_obj({"image":S,"region":{"type":"array"},"max_side":{"type":"integer"}},["image"]),t_visual_crop,lambda c,a:"read")])
+        out.append(Tool("visual_tile", "Split a task screenshot into up to four ordered image tiles, with source coordinates and optional overlap or resizing.",
+                        _obj({"image": S, "columns": {"type": "integer", "minimum": 1, "maximum": 4},
+                              "rows": {"type": "integer", "minimum": 1, "maximum": 4},
+                              "overlap": {"type": "integer", "minimum": 0},
+                              "max_side": {"type": "integer", "minimum": 16, "maximum": 4096}}, ["image"]),
+                        t_visual_tile, lambda c, a: "read"))
     # Docker preview does not require Playwright on the host.
     out.append(Tool("browser_render", "Render a JavaScript page in a headless browser and return its visible text "
-                        "(pinned HTTP transport). Or specify project and entry for offline workspace preview (no external requests). Use screenshot=true for visual model input; profile=true for frame timing. Start a persistent container context with session=name, session_action=start; continue with the same name and actions only; close explicitly. Local checks assert DOM text/value/visibility/count/attribute. diagnose=true adds console/exception/failed-request/layout/accessibility/canvas-blank/WebGL findings; perf_ms samples FPS and long tasks. Actions also support type, wait_for, evaluate, click_at, drag_xy, key_down, key_up.",
-                        _obj({"url": S, "project":S, "entry":S, "session":S, "session_action":{"type":"string","enum":["start","continue","close"]}, "reload":{"type":"boolean"}, "checks":{"type":"array","items":{"type":"object","properties":{"selector":S,"kind":{"type":"string","enum":["visible","count","text","value","attribute"]},"attribute":S,"expected":{}},"required":["selector","kind","expected"]}}, "profile":{"type":"boolean"}, "diagnose":{"type":"boolean"}, "perf_ms":{"type":"integer","minimum":200,"maximum":8000}, "accessibility":{"type":"boolean"}, "dom":{"type":"boolean"}, "server_argv":{"type":"array","items":S}, "server_port":{"type":"integer","minimum":1024,"maximum":65535}, "screenshot": {"type": "boolean"}, "wait_ms": {"type": "integer", "minimum": 0},
+                        "(pinned HTTP transport). Or specify project and entry for offline workspace preview (no external requests). Use screenshot=true for visual model input; profile=true for frame timing. Start a persistent container context with session=name, session_action=start; continue with the same name and actions only; close explicitly. Local checks assert DOM text/value/visibility/count/attribute, computed CSS color (property), and uniform pixel spacing (axis, tolerance). diagnose=true adds console/exception/failed-request/layout/accessibility/canvas-blank/WebGL findings; perf_ms samples FPS and long tasks. Actions also support type, wait_for, evaluate, click_at, drag_xy, key_down, key_up.",
+                        _obj({"scenario": {"type": "string", "maxLength": 200}, "url": S, "project":S, "entry":S, "session":S, "session_action":{"type":"string","enum":["start","continue","close"]}, "reload":{"type":"boolean"}, "checks":{"type":"array","items":{"type":"object","properties":{"selector":S,"kind":{"type":"string","enum":["visible","count","text","value","attribute","color","spacing"]},"attribute":S,"property":S,"axis":{"type":"string","enum":["x","y"]},"tolerance":{"type":"number","minimum":0},"expected":{}},"required":["selector","kind","expected"]}}, "profile":{"type":"boolean"}, "diagnose":{"type":"boolean"}, "perf_ms":{"type":"integer","minimum":200,"maximum":8000}, "accessibility":{"type":"boolean"}, "dom":{"type":"boolean"}, "server_argv":{"type":"array","items":S}, "server_port":{"type":"integer","minimum":1024,"maximum":65535}, "screenshot": {"type": "boolean"}, "wait_ms": {"type": "integer", "minimum": 0},
                               "timeout_s": {"type": "number", "minimum": 1, "maximum": 120},
                               "max_chars": {"type": "integer", "minimum": 500, "maximum": 200000},
                               "width": {"type":"integer"}, "height":{"type":"integer"},

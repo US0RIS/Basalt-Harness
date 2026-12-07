@@ -57,6 +57,10 @@ import json, math, itertools, random, collections, fractions, functools, re, cop
 sys.setrecursionlimit(10000)
 __GENLIB__
 Candidate = CandidateProcess
+class CandidateInterrupted(Exception):
+    def __init__(self, status, value, args):
+        self.status, self.value, self.args_tested = status, value, args
+
 SPEC = json.loads(__SPEC__)
 SOLUTIONS = json.loads(__SOLUTIONS__)
 ANSWER_TEXT = __ANSWER__
@@ -97,6 +101,14 @@ for __sol in SOLUTIONS:
     __out = {"failures": [], "notes": [], "stats": {}}
     try:
         __check(__sol, __out)
+    except CandidateInterrupted as __e:
+        if __e.status == "unavailable":
+            __out["unavailable"] = str(__e.value)
+        else:
+            __reason = "Timeout: candidate exceeded the per-call time limit" if __e.status == "timeout" else str(__e.value)
+            __out["failures"].append(__reason)
+            __out["counterexample"] = {"args": __e.args_tested, "reason": __reason, "minimal": False, "source": "execution"}
+            __out["stats"]["failing"] = 1
     except Exception as __e:
         import traceback
         __out["error"] = type(__e).__name__ + ": " + str(__e)[:500]
@@ -425,6 +437,10 @@ CAND_PRELUDE = """
         return
     cand = Candidate(code, SPEC["entrypoint"], float(SPEC.get("call_timeout_s", 5)))
     out["stats"]["isolated"] = cand.isolated
+    if not cand.isolated:
+        out["unavailable"] = cand.start_error
+        cand.close()
+        return
     if cand.load_error:
         out["failures"].append("code fails to load: " + str(cand.load_error))
         cand.close()
@@ -442,7 +458,11 @@ CAND_PRELUDE = """
         for _ in range(int(SPEC.get("n", 300))):
             yield "random", (random_args(descs, rng) if descs else list(gen(rng)))
     def _ask(args):
-        return as_result(*cand.call(copy.deepcopy(args)))
+        status, value = cand.call(copy.deepcopy(args))
+        if status in ("timeout", "error", "unavailable"):
+            cand.close()
+            raise CandidateInterrupted(status, value, args)
+        return as_result(status, value)
     def _report(args, res, why, src, failing_fn):
         orig = args
         if descs and SPEC.get("shrink", True):

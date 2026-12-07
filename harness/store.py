@@ -416,9 +416,13 @@ class Store:
             return bool(r and r["tainted"])
 
     def finish_task(self, task_id: str, status: str, result: dict, verification_status: str = "") -> None:
+        from .completion import decision_record
+        decision = decision_record(status, verification_status, result)
+        result = {**result, "completion_decision": decision}
         with self.lock:
             self.db.execute("UPDATE tasks SET status=?, finished=?, result=?, verification_status=? WHERE id=?",
                             (status, time.time(), json.dumps(result, default=str), verification_status, task_id))
+        self.event(None, task_id, "completion_decision", decision)
         self.event(None, task_id, "task_finished", {"status": status, "verification": verification_status})
 
     def recent_tasks(self, n: int = 20) -> list[sqlite3.Row]:
@@ -491,7 +495,7 @@ class Store:
     # ------------------------------------------------------------ tool calls
     def find_idem(self, key: str) -> sqlite3.Row | None:
         with self.lock:
-            return self.db.execute("SELECT * FROM tool_calls WHERE idem_key=? AND status<>'rolled_back' ORDER BY started DESC LIMIT 1", (key,)).fetchone()
+            return self.db.execute("SELECT * FROM tool_calls WHERE idem_key=? AND status NOT IN ('rolled_back','not_executed') ORDER BY started DESC LIMIT 1", (key,)).fetchone()
 
     def tool_start(self, task_id: str, tool: str, args: dict, idem_key: str | None, action_class: str, decision: str) -> str:
         cid = uuid.uuid4().hex[:12]
@@ -506,6 +510,7 @@ class Store:
     def tool_end(self, call_id: str, task_id: str, status: str, exit_code: int | None, output: str,
                  artifacts: list, provenance: dict, isolation: dict | None = None) -> None:
         output = self.redact(output)
+        provenance = self.redact.deep(provenance) if hasattr(self.redact,"deep") else provenance
         with self.lock:
             self.db.execute("UPDATE tool_calls SET status=?, exit_code=?, output=?, artifacts=?, ended=?, provenance=?, isolation=? "
                             "WHERE id=?", (status, exit_code, output, json.dumps(artifacts), time.time(),

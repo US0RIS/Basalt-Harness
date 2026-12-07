@@ -367,21 +367,30 @@ def _write_file(ctx: ToolContext, p: Path, new: str, mode: str, old: str | None)
         backup=bdir/f'{time.time_ns()}-{uuid.uuid4().hex}.bak'
         backup.write_bytes(previous)
     written=new.encode('utf-8')
-    bounded_replace(ctx.workspace,p,written,expected=previous,create=not existed)
     h = sha256(written)
+    diff = "".join(difflib.unified_diff((old or "").splitlines(True), new.splitlines(True),
+                                        fromfile=f"a/{_rel(ctx.workspace, p)}", tofile=f"b/{_rel(ctx.workspace, p)}", n=2))
+    # Preserve the entire diff, not the clipped human/tool preview. Chunks stay
+    # within the existing bounded artifact reader even for multibyte text.
+    change = {"path": _rel(ctx.workspace, p), "operation": mode,
+              "before_sha256": sha256(previous) if previous is not None else None,
+              "after_sha256": h, "diff_sha256": sha256(diff),
+              "diff_artifacts": [ctx.store.save_artifact_text(ctx.task_id, diff[i:i+1_000_000], "code_diff")
+                                 for i in range(0, len(diff), 1_000_000)]}
+    tc = weakening(p, old or "", new) if existed else None
+    bounded_replace(ctx.workspace,p,written,expected=previous,create=not existed)
     aid = ctx.store.record_file_artifact(ctx.task_id, p, h, len(written))
     if ctx.svc is not None and ctx.svc.state is not None:
         ctx.svc.state.written_files[str(p)] = h
         _mark_read(ctx, p)
-    diff = "".join(difflib.unified_diff((old or "").splitlines(True), new.splitlines(True),
-                                        fromfile=f"a/{_rel(ctx.workspace, p)}", tofile=f"b/{_rel(ctx.workspace, p)}", n=2))
+        ctx.svc.state.code_changes.append(change)
     if len(diff) > 6000:
         diff = diff[:6000] + "\n…(diff truncated)"
-    tc = weakening(p, old or "", new) if existed else None
     msg = (f"wrote {_rel(ctx.workspace, p)} ({len(written)} bytes, sha256 {h[:12]}, mode={mode})"
            + (f"\nbackup: {backup}" if backup else "") + (f"\n{diff}" if existed else ""))
     return ToolResult("ok", msg, artifacts=[{"path": str(p), "size": len(written), "sha256": h, "artifact_id": aid}],
-                      provenance={"backup": str(backup) if backup else None, "test_changes": [tc] if tc else []})
+                      provenance={"backup": str(backup) if backup else None, "test_changes": [tc] if tc else [],
+                                  "code_changes": [change]})
 
 
 def t_fs_write(ctx: ToolContext, a: dict) -> ToolResult:
@@ -431,6 +440,11 @@ def t_apply_patch(ctx: ToolContext, a: dict) -> ToolResult:
             return ToolResult("error", f"{target}: {e}")
         staged.append((p, old, new))
     results, done = [], []
+    state = ctx.svc.state if ctx.svc is not None else None
+    if state is not None:
+        written_before = dict(state.written_files)
+        read_before = list(state.files_read)
+        change_count = len(state.code_changes)
     try:
         for p, old, new in staged:
             results.append(_write_file(ctx, p, new, "patch", old))
@@ -441,11 +455,16 @@ def t_apply_patch(ctx: ToolContext, a: dict) -> ToolResult:
                 p.unlink(missing_ok=True)
             else:
                 bounded_replace(ctx.workspace,p,old.encode("utf-8"))
+        if state is not None:
+            state.written_files = written_before
+            state.files_read = read_before
+            del state.code_changes[change_count:]
         return ToolResult("error", f"patch failed mid-way and was rolled back: {e}")
     return ToolResult("ok", "\n\n".join(r.output for r in results),
                       artifacts=[x for r in results for x in r.artifacts],
                       provenance={"test_changes": [c for r in results for c in r.provenance.get("test_changes", [])],
-                                  "backups": [r.provenance.get("backup") for r in results]})
+                                  "backups": [r.provenance.get("backup") for r in results],
+                                  "code_changes": [c for r in results for c in r.provenance.get("code_changes", [])]})
 
 
 def t_rollback_file(ctx: ToolContext, a: dict) -> ToolResult:
@@ -454,8 +473,11 @@ def t_rollback_file(ctx: ToolContext, a: dict) -> ToolResult:
     cands = sorted(bdir.glob("*.bak")) if bdir.exists() else []
     if not cands:
         return ToolResult("error", f"no backup of {a['path']} from this task")
-    bounded_replace(ctx.workspace,p,bounded_read(ctx.data_dir,cands[0])) # earliest path-specific backup
-    return ToolResult("ok", f"restored {a['path']} to its state before this task ({cands[0].name})")
+    original = bounded_read(ctx.data_dir, cands[0]).decode("utf-8")
+    current = bounded_read(ctx.workspace, p).decode("utf-8") if p.exists() else None
+    result = _write_file(ctx, p, original, "rollback", current)
+    result.output = f"restored {a['path']} to its state before this task ({cands[0].name})\n" + result.output
+    return result
 
 
 def t_history_get(ctx: ToolContext, a: dict) -> ToolResult:
@@ -680,7 +702,9 @@ def t_run_tests(ctx: ToolContext, a: dict) -> ToolResult:
         cmd = cmds[0]
     r = t_shell(ctx, {"command": cmd, "timeout_s": a.get("timeout_s", 600), "cwd": a.get("cwd", "."),
                       "write_workspace": True})
+    from .development_evidence import test_summary
     r.provenance["test_command"] = cmd
+    r.provenance["test_summary"] = test_summary(r.output,r.stderr,r.status,r.exit_code)
     return r
 
 

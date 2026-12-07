@@ -22,7 +22,7 @@ from typing import Callable
 
 from . import PROMPT_VERSION, __version__, prompts
 from .adapters import Adapter, BackendError, GenResult, ToolCall, make_adapter
-from .budget import (CACHEABLE_TOOLS, IMMEDIATE_SIGNALS, PROFILES, AdaptiveBudget, ProgressTracker, StagnationDetector,
+from .budget import (CACHEABLE_TOOLS, IMMEDIATE_SIGNALS, PROFILES, AdaptiveBudget, ProgressTracker, Signal, StagnationDetector,
                      Strategy, strategy_for)
 from .config import Config, Sampling
 from .context import ContextManager, ContextOverflow, Item, TokenCounter
@@ -32,7 +32,8 @@ from .permissions import ApprovalRequest, Policy, cli_approver
 from .retrieval import Retriever, make_embedder, rank_texts
 from .roles import build_roles
 from .routing import (CLASSIFIER_PROMPT, CLASSIFIER_SCHEMA, Decision, HybridRouter, allocate, default_profile,
-                      estimate_uncertainty, parse_override, repair_or_abandon, reviewer_needed, second_candidate_worthwhile)
+                      deterministic_tool_for, estimate_uncertainty, more_evidence_needed, more_reasoning_likely_helps,
+                      parse_override, repair_or_abandon, reviewer_needed, second_candidate_worthwhile)
 from .sandbox import ExecSpec, SandboxManager
 from .security import Redactor
 from .state import TaskState, deserialize_message, serialize_message
@@ -126,8 +127,10 @@ class Harness:
             raise ValueError("workspace and protected harness data must not overlap")
         self.redactor = Redactor(config.secrets())
         self.adapter = adapter or make_adapter(config)
-        from .scheduler import InferenceGate
+        from .scheduler import InferenceGate, ToolGate
         self.inference_gate=InferenceGate(config.scheduling,config.backend)
+        self.tool_gate=ToolGate(config.scheduling)
+        self.inference_gate.tool_gate = self.tool_gate
         self.store = store or Store(config.data_path, self.redactor)
         self.roles = build_roles(config, self.adapter)
         self.tools = build_registry()
@@ -302,12 +305,17 @@ class Harness:
         # ablation switches (eval conditions full_no_verification / full_no_retrieval / full_no_compaction); default on
         flags["verify"], flags["retrieval"], flags["compaction"] = (
             flags.get("verify", True), flags.get("retrieval", True), flags.get("compaction", True))
-        if self.caps is None:
-            self.probe()
         o_mode, o_profile, text = parse_override(user_text)
         mode = mode or o_mode or LEGACY_ROUTE.get(force_route or "")
         profile = profile or o_profile
         hist = history if history is not None else self._session_history(session_id)
+        # The calculator-only fast path must not require a running model engine.
+        deterministic = deterministic_tool_for(text)
+        arithmetic_only = (flags["adaptive"] and mode in (None, "tools") and not hist and not app_instructions
+                           and not flags.get("agent_id") and not self.cfg.acceptance_manifest
+                           and deterministic and deterministic["tool"] == "calculator")
+        if self.caps is None and not arithmetic_only:
+            self.probe()
         prev_mode = self._prev_mode(session_id)
         dec = self.router.decide(text, hist, prev_mode, forced_mode=mode, forced_profile=profile)
         prof = default_profile(dec, self.cfg.profile) if flags["adaptive"] else (profile or "balanced")
@@ -368,6 +376,11 @@ class Harness:
         return out
 
     def _dispatch(self, state, dec: Decision, budget, flags, emit, cancel) -> Outcome:
+        if (dec.mode == "tools" and flags["adaptive"] and not state.history and not state.app_instructions
+                and not state.operator_acceptance and not flags.get("agent_id")):
+            tool = deterministic_tool_for(state.request)
+            if tool and tool["tool"] == "calculator":
+                return self._calculator_request(state, dec, budget, flags, tool, emit, cancel)
         if dec.mode == "chat":
             return self._chat(state, emit, cancel)
         if dec.mode == "standard":
@@ -379,6 +392,46 @@ class Harness:
         if dec.mode == "workflow":
             return self._workflow(state, emit, cancel)
         return self._agentic(state, budget, dec, flags, emit, cancel)
+
+    def _calculator_request(self, state, dec, budget, flags, tool, emit, cancel):
+        """Exact standalone arithmetic through normal tool policy, without model inference."""
+        alloc = allocate(dec, budget.p, flags)
+        emit("allocation", {**alloc.to_dict(), "actual_path": "deterministic_calculator"})
+        if cancel.is_set():
+            return Outcome("Cancelled before calculation.", "cancelled", state.task_id, "agentic", mode=state.mode)
+        state.contract = self._trivial_contract(state, dec.task_kind)
+        state.contract_version = self.store.set_contract(state.task_id, state.contract)
+        state.active_tools = ["calculator"]
+        emit("contract", state.contract)
+        budget.tool_calls += 1
+        tr = self.execute_tool(state, ToolCall("deterministic-calculator", "calculator", tool["arguments"]), emit, cancel)
+        if tr.status != "ok":
+            return Outcome(tr.output, "cancelled" if tr.status == "cancelled" else "error", state.task_id, "agentic",
+                           contract=state.contract, metrics={"budget": budget.to_dict(), "allocation": alloc.to_dict()}, mode=state.mode)
+        result = json.loads(tr.output)
+        answer = str(result["result"])
+        if "decimal" in result:
+            answer += f" (decimal approximation: {result['decimal']})"
+        if not result.get("exact"):
+            answer = "Approximately " + answer
+        if flags.get("verify", True) and result.get("exact"):
+            state.cand_version += 1
+            budget.verifications += 1
+            self.store.add_candidate(state.task_id, state.cand_version, state.contract_version, answer)
+            check = vb.Check("calculator:exact", vb.DET, "pass", "Computed by the exact rational arithmetic engine.",
+                             actual=str(result["result"]), provider="calculator", covers_objective=True)
+            report = vb.Report(state.cand_version, checks=[check])
+            report.aggregate()
+            self.store.add_verification(state.task_id, state.cand_version, check)
+            state.candidates.append({"version": state.cand_version, "answer": answer, "status": report.status, "failures": []})
+            emit("verify", report.to_dict())
+        else:
+            report = self._skip_verification(state, budget, answer, emit) if not flags.get("verify", True) else vb.Report(1, notes=["calculator result is approximate"])
+        out = self._finish(state, answer, report, budget)
+        out.metrics.update(budget=budget.to_dict(), allocation=alloc.to_dict(), prompt_tokens=0, completion_tokens=0, tool_calls=1)
+        state.phase = "done"
+        self._checkpoint(state, [], budget)
+        return out
 
     def _budget_overrides(self) -> dict:
         b = self.cfg.budgets
@@ -705,6 +758,8 @@ class Harness:
         requested = max_tokens or (sampling or r.sampling).max_output_tokens
         task_budget=self.active_budgets.get(task_id)
         if task_budget:
+            from .budget_control import apply_pending
+            apply_pending(self,task_id,task_budget)
             remaining=task_budget.max_gen_tokens-task_budget.gen_tokens
             if remaining<=0 or time.monotonic()-task_budget.start>=task_budget.wall_s:
                 raise BackendError('context','task generation or wall-clock budget exhausted')
@@ -721,9 +776,15 @@ class Harness:
                 requested = max_tokens = room
         if fixed: max_tokens = fixed.limit(requested)
         session_token = request_session.set(f"{task_id}:{role}" if task_id else None)
+        task_row = self.store.task(task_id) if task_id else None
+        background = bool(task_row and task_row["job_id"])
+        engine_key = "primary" if r.adapter is self.adapter else r.adapter.name
+        model_key = model_override or r.model or r.adapter.config.model
+        estimate = self.inference_gate.estimate_duration(engine_key, model_key, report.used, max_tokens or requested)
         try:
             with self.inference_gate.acquire(cancel, role=role, est_tokens=report.used + requested, owner=agent_id or task_id,
-                                             engine="primary" if r.adapter is self.adapter else r.adapter.name) as queue_s:
+                                             engine=engine_key, model=model_key, background=background,
+                                             prompt_tokens=report.used, output_tokens=max_tokens or requested) as queue_s:
                 tel = self.telemetry.begin()
                 try:
                     res = r.adapter.chat(wire_messages, tools=native, sampling=sampling or r.sampling,
@@ -732,6 +793,10 @@ class Harness:
                 except BaseException:
                     self.telemetry.end(tel)
                     raise
+                self.inference_gate.observe_model(engine_key, model_key, res)
+                self.inference_gate.observe_duration(engine_key, model_key, res)
+                res.native_metrics['harness_estimated_duration_s']=estimate
+                res.native_metrics['harness_background']=background
                 res.native_metrics['harness_queue_s']=queue_s
                 res.native_metrics['harness_resources']=self.telemetry.end(tel)   # per-call RAM/CPU/GPU, each labelled measured|estimated
         finally:
@@ -787,12 +852,18 @@ class Harness:
 
     def _standard(self, state, budget, dec, flags, emit, cancel) -> Outcome:
         kind = dec.task_kind
+        alloc = allocate(dec, budget.p, flags)
+        if flags["adaptive"] and alloc.execution_mode == "structured_planning":
+            emit("allocation", alloc.to_dict())
+            self._make_execution_plan(state, budget, emit, cancel)
+            self._checkpoint(state, [], budget)
         items = [Item("sys", "system", {"role": "system", "content": self._system_text(kind, [], state.app_instructions,
                                                                                        "standard")}, required=True)]
         items += self._history_items(state)
+        items += self._execution_plan_items(state)
         items.append(Item("req", "request", {"role": "user", "content": state.request}, required=True))
         res = self._generate(state.task_id, "direct", items, None, emit, cancel, stream_content=True,
-                             think=budget.p["think"],role=self._solver_role(state.mode,kind))
+                             think=budget.p["think"],role=self._solver_role(state.mode,kind,state.task_id))
         out = self._simple_outcome(state, res, "standard", emit)
         if (flags["reviewer"] and flags.get("verify", True) and budget.profile in ("high", "max") and res.finish_reason not in ("cancelled",)
                 and out.status != "error"):
@@ -808,6 +879,32 @@ class Harness:
                 out.notes.append("an independent model review reported defects (see above); it was not auto-repaired on "
                                  "the streamed path")
         return out
+
+    def _make_execution_plan(self, state, budget, emit, cancel):
+        from . import execution_plan as ep
+        if state.execution_plan is not None or budget.exhausted() or cancel.is_set():
+            return
+        items = [Item("execsys", "system", {"role": "system", "content": ep.SYSTEM}, required=True),
+                 Item("execreq", "request", {"role": "user", "content": state.request +
+                      "\nTASK CONTRACT (if available):\n" + json.dumps(state.contract, ensure_ascii=False)}, required=True)]
+        try:
+            budget.iterations += 1
+            res = self._generate(state.task_id, "execution_plan", items, None, emit, cancel, role="planner",
+                                 json_schema=ep.PLAN_SCHEMA, max_tokens=2048)
+            state.execution_plan = ep.validate(_parse_json(res.content))
+            state.execution_plan["objective_sha256"] = sha256(state.request)
+            emit("plan", {"kind": "execution", **state.execution_plan})
+        except (BackendError, ContextOverflow, ValueError) as e:
+            state.execution_plan = {"status": "unavailable", "reason": str(e)[:300]}
+            emit("warning", {"text": "execution plan unavailable; original objective remains authoritative"})
+
+    @staticmethod
+    def _execution_plan_items(state):
+        if not state.execution_plan or state.execution_plan.get("status") != "planned":
+            return []
+        return [Item("execution-plan", "state", {"role": "user", "content":
+                     "ADVISORY EXECUTION PLAN (not observed evidence; original request and policy take precedence):\n" +
+                     json.dumps(state.execution_plan, ensure_ascii=False)}, required=True)]
 
     def _simple_outcome(self, state, res: GenResult, mode: str, emit) -> Outcome:
         notes = []
@@ -986,6 +1083,8 @@ class Harness:
                 state.plan, state.plan_validation = plan, val
                 emit("plan", {"checks": [c.get("provider") for c in (plan or {}).get("checks", []) if c.get("valid", True)],
                               "validation": val, "frozen_id": (plan or {}).get("_id")})
+            if flags["adaptive"] and alloc.execution_mode == "structured_planning":
+                self._make_execution_plan(state, budget, emit, cancel)
             state.phase = "solving"
         task_kind = state.contract.get("task_kind", dec.task_kind)
         progress = ProgressTracker(dict(state.contract.get("requirements") or planlib.requirements(state.contract)))
@@ -1016,6 +1115,8 @@ class Harness:
             if cancel.is_set():
                 stop_reason = "cancelled"
                 break
+            from .budget_control import apply_pending
+            apply_pending(self,state.task_id,budget)
             stop_reason = budget.exhausted()
             if stop_reason:
                 break
@@ -1031,6 +1132,12 @@ class Harness:
             verdict = self._verify_candidate(state, budget, content, flags, emit, cancel, escalate=escalate)
             escalate = False
             report = verdict["report"]
+            if (alloc.execution_mode == "search_based" and flags["repairs"] and state.plan
+                    and state.solution is not None and report.status != vb.DETERMINISTIC
+                    and "search_based" not in state.strategies_used and not budget.exhausted()):
+                state.strategies_used.append("search_based")
+                emit("strategy", {"strategy": "search_based", "reason": "expand verifier-ranked alternatives"})
+                content, report = self._search_candidates(state, budget, task_kind, flags, loop, content, report, emit, cancel)
             last_report = report
             fail_ids = {c.check_id for c in report.failures}
             passed_ids = {c.check_id for c in report.checks if c.status == "pass"}
@@ -1045,6 +1152,23 @@ class Harness:
                 best = (len(report.failures), content)
             pending = [s for s in stag.signals[sig_mark:] if s.kind not in IMMEDIATE_SIGNALS]
             sig_mark = len(stag.signals)
+            if flags["adaptive"] and flags["repairs"] and more_evidence_needed(report):
+                available = set(state.active_tools) & {"web_search", "web_fetch", "doc_search", "fs_read", "artifact_read"}
+                worthwhile = bool(available and "gather_missing_evidence" not in state.strategies_used and
+                                  budget.can_repair() and not budget.exhausted())
+                emit("allocation", {"decision": "gather_evidence", "worthwhile": worthwhile, "tools": sorted(available)})
+                if worthwhile:
+                    state.strategies_used.append("gather_missing_evidence")
+                    budget.repairs += 1
+                    missing = [f"{c.check_id}: {c.detail}" for c in report.checks if c.status == "unverifiable" and
+                               (c.check_id.startswith("grounded:") or c.check_id.startswith("citations"))]
+                    loop.append(Item(f"evidence-a{budget.repairs}", "loop", {"role": "assistant", "content": content}))
+                    loop.append(Item(f"evidence-r{budget.repairs}", "loop", {"role": "user", "content":
+                                     "Gather the missing evidence with an allowed retrieval tool. Do not fabricate sources or numbers. "
+                                     "If evidence cannot be obtained, explicitly leave the claim unresolved.\n" + "\n".join(missing)}))
+                    effects = {"require_tool": True}
+                    self._checkpoint(state, loop, budget)
+                    continue
             if report.passed and flags["repairs"] and state.plan:
                 # SS8.2: a second candidate is bought only when verification is inconclusive/uncertain, never when proved.
                 unc = estimate_uncertainty(report.status, (report.verifier_coverage or {}).get("fraction"), dec.risk)
@@ -1071,6 +1195,12 @@ class Harness:
                 break
             action, why3 = repair_or_abandon(fail_counts, budget.max_repairs - budget.repairs,
                                              signals=[s.kind for s in sigs + pending])
+            if flags["adaptive"]:
+                helpful = more_reasoning_likely_helps(fail_counts, [s.kind for s in sigs + pending])
+                emit("allocation", {"decision": "additional_reasoning", "worthwhile": helpful,
+                                    "failure_counts": list(fail_counts)})
+                if not helpful and not sigs and not pending:
+                    pending.append(Signal("no_progress", "additional reasoning did not reduce verification failures"))
             budget.repairs += 1
             fails = "\n".join(f"- [{c.check_id}] {c.detail}" + (f" (expected {c.expected}, got {c.actual})" if c.expected else "")
                               + ("".join(f"\n    · {x}" for x in c.failures[1:6]) if c.failures else "")
@@ -1172,6 +1302,52 @@ class Harness:
             self._checkpoint(state, [], budget)
         return final
 
+    def _search_candidates(self, state, budget, task_kind, flags, loop, content, report, emit, cancel):
+        from .search_reasoning import Node, explore
+        root = Node(content, copy.deepcopy(state.solution), report)
+        schema = {"type": "object", "properties": {"answer": {"type": "string"},
+                  "solution": state.plan.get("solution_schema") or {}}, "required": ["answer", "solution"]}
+        role = self._solver_role(state.mode, task_kind, state.task_id)
+        def active():
+            return not cancel.is_set() and not budget.exhausted()
+        def propose(parent, variant):
+            feedback = [{"check": c.check_id, "status": c.status, "detail": c.detail[:400],
+                         "counterexample": c.counterexample} for c in parent.report.checks if c.status != "pass"]
+            items = [Item("searchsys", "system", {"role": "system", "content": self._system_text(task_kind, [], state.app_instructions, state.mode)}, required=True),
+                     Item("searchcontract", "contract", {"role": "system", "content": prompts.contract_block(state.contract, state.contract_version)}, required=True)]
+            items += self._history_items(state)
+            items.append(Item("searchreq", "request", {"role": "user", "content": state.request}, required=True))
+            directive = ("Explore a distinct alternative using " + ("a new representation or method" if variant == 0 else "a correction driven by the failed checks")
+                         + ". Preserve the original objective. Return a JSON object with answer (complete user-facing text) and solution (structured candidate). "
+                         + "No tool calls or external actions. Do not modify verification criteria.\nParent candidate: "
+                         + json.dumps({"answer": parent.answer[:8000], "solution": parent.solution, "feedback": feedback}, default=str)
+                         + "\nSolution schema: " + json.dumps(schema))
+            items.append(Item("searchbranch", "loop", {"role": "user", "content": directive}, required=True))
+            budget.iterations += 1
+            res = self._generate(state.task_id, "search_branch", items, None, emit, cancel, json_schema=schema,
+                                 role=role, think=True, max_tokens=budget.p["output_tokens"])
+            if res.finish_reason in ("cancelled", "length") or res.tool_calls:
+                return None
+            try:
+                data = _parse_json(res.content)
+                if isinstance(data, dict) and isinstance(data.get("answer"), str) and data["answer"].strip() and "solution" in data:
+                    return data["answer"], data["solution"]
+            except (ValueError, TypeError):
+                pass
+            return None
+        def verify(answer, solution):
+            state.solution = copy.deepcopy(solution)
+            state.solution_version += 1
+            r = self._verify_candidate(state, budget, answer, flags, emit, cancel)["report"]
+            self._ledger_verification(state, r)
+            self._checkpoint(state, loop, budget)
+            return r
+        node = explore(root, propose, verify, active,
+                       lambda data: self.store.event(None, state.task_id, "search_branch", data),
+                       max_branches=max(0, int(budget.p["max_candidates"]) - 1))
+        state.solution = copy.deepcopy(node.solution)
+        return node.answer, node.report
+
     def _base_items(self, state: TaskState, task_kind: str, schemas: list[dict], role="solver") -> list[Item]:
         sys_text = self._system_text(task_kind, [s["function"]["name"] for s in schemas], state.app_instructions, state.mode)
         if not self._role_native(role):
@@ -1188,6 +1364,7 @@ class Harness:
                               "\nThe harness verifies the submitted solution independently; you will not see the checks, "
                               "only concrete failures."}, required=True))
         items += self._history_items(state)
+        items += self._execution_plan_items(state)
         items.append(Item("req", "request", {"role": "user", "content": state.request}, required=True))
         return items
 
@@ -1234,6 +1411,8 @@ class Harness:
         while True:
             if cancel.is_set():
                 return None, "cancelled"
+            from .budget_control import apply_pending
+            apply_pending(self,state.task_id,budget)
             why = budget.exhausted()
             if why:
                 return None, why
@@ -1276,6 +1455,8 @@ class Harness:
                 for tc in res.tool_calls:
                     targs = tc.arguments or {}
                     used_tool = True
+                    from .budget_control import apply_pending
+                    apply_pending(self,state.task_id,budget)
                     if budget.tool_calls >= budget.max_tool_calls:
                         tr = ToolResult("denied", f"tool-call budget ({budget.max_tool_calls}) exhausted; finish with what you have")
                     else:
@@ -1333,13 +1514,14 @@ class Harness:
                     if tc.name == "update_state":
                         for s in stag.variables((tc.arguments or {}).get("variables") or {}):
                             tr.output += f"\n[harness] {s.detail}: reconcile before continuing."
-                    if tc.name in ("browser_render", "visual_compare", "visual_crop", "visual_app") and tr.status == "ok":
+                    if tc.name in ("browser_render", "visual_compare", "visual_crop", "visual_tile", "visual_app") and tr.status == "ok":
                         from .vision import screenshot_ref
                         for art in tr.artifacts:
                             if art.get("kind") != "browser_screenshot": continue
                             try:
                                 ref = screenshot_ref(self.store, state.task_id, art["path"])
-                                tr.output += f"\nScreenshot artifact ID: {ref['id']}"
+                                region = art.get("region")
+                                tr.output += f"\nScreenshot artifact ID: {ref['id']}" + (f" (source region {region})" if region else "")
                                 if (self.roles[role].adapter.supports_vision() or ("vision" in self.roles and self.roles["vision"].adapter.supports_vision())) and len(visual_refs) < 4:
                                     visual_refs.append(ref)
                                 else:
@@ -1631,7 +1813,12 @@ class Harness:
     def _checkpoint(self, state: TaskState, loop: list[Item], budget) -> None:
         state.loop = [{"id": it.id, "kind": it.kind, "message": serialize_message(it.message), "required": it.required,
                        "priority": it.priority} for it in loop]
+        from .budget_control import apply_pending
+        apply_pending(self,state.task_id,budget)
         state.budget = budget.to_dict()
+        # State mutations made by tools must survive interruption immediately,
+        # without waiting for the next model request to rebuild the ledger.
+        self._ledger_for(state)
         from .durable import build_snapshot
         from .telemetry import ensure_manifest
         d = state.to_dict()
@@ -1673,13 +1860,9 @@ class Harness:
                 cur = None
             if cur != h:
                 stale.append(path)
-        budget = AdaptiveBudget(state.profile, float(state.budget.get("difficulty", 0.5)), self._budget_overrides())
-        for k in ("iterations", "tool_calls", "repairs", "verifications"):
-            setattr(budget, k, int(state.budget.get(k, 0)))
-        budget.gen_tokens = int(state.budget.get("generated_tokens", 0))
-        budget.max_iterations = int(state.budget.get("max_iterations",budget.max_iterations))
-        budget.max_gen_tokens = int(state.budget.get("max_generated_tokens",budget.max_gen_tokens))
-        budget.wall_s = float(state.budget.get("wall_s",budget.wall_s))
+        budget = AdaptiveBudget.restore(state.profile,state.budget,self._budget_overrides())
+        from .budget_control import apply_pending
+        apply_pending(self,task_id,budget)
         note = f"RESUMED after interruption from checkpoint {cp['seq']} ({time.ctime(cp['ts'])})."
         if stale:
             note += " WARNING: these files changed since they were written and must be re-read: " + ", ".join(stale)
@@ -1893,27 +2076,62 @@ class Harness:
             decision = "approved"
         if action in ("exec", "exec_unsandboxed", "shell", "overwrite", "test_modify", "external", "write"):
             self.store.audit("model", f"tool:{tc.name}", json.dumps(args)[:500], decision, action)
-        call_id = self.store.tool_start(task_id, tc.name, args, idem, action, decision)
-        if tool.side_effect:
-            self.durable.snapshot_before(state, call_id, tc.name, args)    # workspace snapshot so rollback(task, checkpoint) works
+        from .scheduler import tool_resource_class
+        resource = tool_resource_class(tc.name, args)
+        queue_s = None
+        call_id = None
+        execution_started = None
+        execution_s = None
         t0 = time.perf_counter()
         try:
-            tr = tool.fn(tctx, args)
+            with self.tool_gate.acquire(resource, cancel) as queue_s:
+                call_id = self.store.tool_start(task_id, tc.name, args, idem, action, decision)
+                if tool.side_effect:
+                    self.durable.snapshot_before(state, call_id, tc.name, args)
+                if cancel.is_set():
+                    tr = ToolResult("cancelled", "cancelled before tool execution")
+                    self.store.tool_end(call_id, task_id, "not_executed", None, tr.output, [],
+                                        {"execution_started": False, "resource_class": resource, "resource_queue_s": queue_s})
+                    emit("tool_end", {"name": tc.name, "status": tr.status, "execution_started": False})
+                    return tr
+                execution_started = time.perf_counter()
+                try:
+                    tr = tool.fn(tctx, args)
+                finally:
+                    execution_s = time.perf_counter() - execution_started
+        except BackendError as e:
+            tr = ToolResult("cancelled" if e.kind == "cancelled" else "timeout", e.message)
+            if call_id is None:
+                # Admission rejection is not a completed side effect. Do not
+                # reserve an idempotency key or prevent a later resume.
+                self.store.event(None, task_id, "tool_admission_rejected", {"tool": tc.name, "reason": e.message,
+                                  "resource_class": resource, "execution_started": False})
+                emit("tool_end", {"name": tc.name, "status": tr.status, "execution_started": False})
+                return tr
         except ArgError as e:
             tr = ToolResult("error", f"invalid arguments: {e}")
-        except Exception as e:  # tool bugs surface as errors, never as success
+        except Exception as e:
             tr = ToolResult("error", f"tool crashed: {type(e).__name__}: {e}")
         tr.duration_s = tr.duration_s or (time.perf_counter() - t0)
-        self.store.tool_end(call_id, task_id, tr.status, tr.exit_code,
-                            tr.output + ("\n[stderr]\n" + tr.stderr if tr.stderr else ""), tr.artifacts, tr.provenance,
-                            tr.provenance.get("isolation"))
+        tr.provenance["resource_class"] = resource
+        tr.provenance["resource_queue_s"] = queue_s
+        tr.provenance["execution_started"] = execution_started is not None
+        tr.provenance["execution_duration_s"] = execution_s
+        tr.provenance["total_duration_s"] = time.perf_counter() - t0
+        if call_id is not None:
+            if tr.provenance.get("browser_observation"):
+                tr.output += f"\n[Recorded browser observation call ID: {call_id}]"
+            self.store.tool_end(call_id, task_id, tr.status, tr.exit_code,
+                                tr.output + ("\n[stderr]\n" + tr.stderr if tr.stderr else ""), tr.artifacts, tr.provenance,
+                                tr.provenance.get("isolation"))
         if tr.untrusted:
             self.store.set_tainted(task_id)
         note = self.durable.guard.after(state, tc.name, args, tr.status, tr.output + (tr.stderr or ""))
         if note:
             tr.output += "\n\n" + note
         emit("tool_end", {"name": tc.name, "status": tr.status, "exit_code": tr.exit_code,
-                          "duration_s": round(tr.duration_s, 3), "isolation": (tr.provenance.get("isolation") or {}).get("level")})
+                          "duration_s": round(tr.duration_s, 3), "execution_duration_s": execution_s, "resource_queue_s": queue_s,
+                          "isolation": (tr.provenance.get("isolation") or {}).get("level")})
         return tr
 
 

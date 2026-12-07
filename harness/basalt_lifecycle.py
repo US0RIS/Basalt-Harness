@@ -217,7 +217,10 @@ def _http_json(url: str, *, payload=None, timeout=5.0, headers=None):
     data = json.dumps(payload).encode() if payload is not None else None
     req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", **(headers or {})})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        # Managed engine lifecycle talks directly to the configured local server.
+        # macOS system proxy settings can otherwise intercept readiness probes.
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(req, timeout=timeout) as r:
             return r.status, json.loads(r.read(1_000_000).decode("utf-8", "replace") or "null")
     except urllib.error.HTTPError as e:
         try:
@@ -378,7 +381,8 @@ class ManagedServer:
             if self.ready():
                 return
             time.sleep(0.5)
-        raise TimeoutError(f"Basalt not ready after {self.startup_timeout_s:.0f}s; see {self.log_path}")
+        raise TimeoutError(f"Basalt not ready after {self.startup_timeout_s:.0f}s (pid={self.pid}, alive={self.alive()}, "
+                           f"port={self.port}); see {self.log_path}")
 
     def start(self):
         """Launch a new managed server. Refuses when anything already holds the port."""

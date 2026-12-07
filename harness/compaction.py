@@ -67,14 +67,19 @@ def recover_span(store, handle: str, task_id: str | None = None, session_id: str
     For artifacts the stored sha is checked against the bytes; for messages the sha is computed on the stored text."""
     if _MSG_ID.match(handle):
         row = store.message(int(handle[1:]))
+        if task_id is not None and session_id is None:
+            owner = store.task(task_id)
+            if owner is None:
+                raise KeyError(f"no task {task_id}")
+            session_id = owner["session_id"]
         if row is None or (session_id and row["session_id"] != session_id):
             raise KeyError(f"no message {handle}")
         return row["content"], sha256_text(row["content"]), True
     row = store.artifact(handle)
-    if row is None:
+    if row is None or (task_id is not None and row["task_id"] != task_id):
         raise KeyError(f"no artifact {handle}")
-    with open(row["path"], "rb") as f:
-        raw = f.read()
+    from .secure_fs import read_bytes
+    raw = read_bytes(store.dir / "artifacts", row["path"])
     sha = hashlib.sha256(raw).hexdigest()
     return raw.decode("utf-8", "replace"), sha, sha == row["sha"]
 
@@ -111,7 +116,9 @@ class Compactor:
         if _MSG_ID.match(it.id or ""):
             handle = it.id            # already durable in the messages table
         else:
-            handle = self.store.save_artifact_text(task_id or "", text, "span")
+            # Identical text in separate items must not overwrite their provenance.
+            aid = sha256_text(f"{task_id}:{it.id}:{sha}")[:16]
+            handle = self.store.save_artifact_text(task_id or "", text, "span", aid=aid)
         ledger.note_span(handle, [it.id], sha, len(text), level)
         ledger.spans[handle]["kind"] = "stub"
         return handle, sha
@@ -136,8 +143,11 @@ class Compactor:
         for it in items:
             hit = by_id.get(it.id)
             text = _content(it)
-            if hit and text and not STUB_RE.search(text) and it.kind not in PROTECTED_KINDS and sha256_text(text) == hit[1]["sha"]:
-                it = self._stub(it, text, hit[0], hit[1]["sha"], hit[1]["level"])
+            if hit and text and not STUB_RE.search(text) and not it.required and it.kind not in PROTECTED_KINDS and sha256_text(text) == hit[1]["sha"]:
+                if hit[1].get("duplicate_of"):
+                    it = self._duplicate_stub(it, hit[0], hit[1])
+                else:
+                    it = self._stub(it, text, hit[0], hit[1]["sha"], hit[1]["level"])
             out.append(it)
         return out
 
@@ -149,7 +159,7 @@ class Compactor:
             return []
         found = []
         for h, sp in ledger.spans.items():
-            if sp.get("kind") != "stub":
+            if sp.get("kind") not in ("stub", "summary"):
                 continue
             toks = {h, sp["sha"][:16]} | {i for i in sp["ids"] if _MSG_ID.match(i or "") or len(i or "") >= 4}
             if any(re.search(r"(?<![\w-])" + re.escape(t) + r"(?![\w-])", text) for t in toks if t):
@@ -181,7 +191,10 @@ class Compactor:
                 continue   # still present in full
             try:
                 text, sha, ok = recover_span(self.store, h, task_id, session_id)
-            except (KeyError, OSError):
+            except (KeyError, OSError, ValueError):
+                continue
+            if not ok or sha != ledger.spans[h]["sha"]:
+                self.store.event(None, task_id, "context_recovery_rejected", {"handle": h, "reason": "integrity mismatch"})
                 continue
             if budget <= 0:
                 break
@@ -235,7 +248,7 @@ class Compactor:
 
     def _level(self, task_id, items, ledger, level, goal, info) -> list[Item]:
         if level == 1:
-            return self._archive_large(task_id, self._dedup(items, ledger), ledger, 1, goal, info,
+            return self._archive_large(task_id, self._dedup(task_id, items, ledger, info), ledger, 1, goal, info,
                                        self.min_archive_chars, self._tail_ids(items, self.protect_tail))
         if level == 2:
             items = self._archive_large(task_id, items, ledger, 2, goal, info, 800, self._tail_ids(items, 2))
@@ -245,16 +258,25 @@ class Compactor:
         # level 4 (last resort): even the newest outputs become head/tail stubs with exact-recovery handles
         return self._archive_large(task_id, items, ledger, 4, goal, info, 800, set())
 
-    def _dedup(self, items: list[Item], ledger) -> list[Item]:
+    def _duplicate_stub(self, it, handle, span):
+        how = f"history_get(id={handle})" if _MSG_ID.match(handle) else f"artifact_read(id={handle})"
+        return _with_content(it, f"[[omitted id={it.id} duplicate of {span['duplicate_of']}; sha={span['sha'][:16]}; exact original via {how}]]", tokens=0)
+
+    def _dedup(self, task_id, items: list[Item], ledger, info) -> list[Item]:
         seen, out = {}, []
         for it in items:
             text = _content(it)
-            if it.kind in PROTECTED_KINDS or it.message.get("tool_calls") or len(text) < 200 or STUB_RE.search(text):
+            if (it.required or it.kind not in ARCHIVABLE_KINDS or len(text) < 200 or STUB_RE.search(text)
+                    or any(it.message.get(k) for k in ("tool_calls", "image_refs", "images"))):
                 out.append(it)
                 continue
             key = (it.message.get("role"), sha256_text(text))
             if key in seen:    # later duplicate -> pointer to the first occurrence (earlier bytes stay unchanged)
-                out.append(_with_content(it, f"[[omitted id={it.id} duplicate of {seen[key]}; identical content, sha={key[1][:16]}]]", tokens=0))
+                handle, _ = self._archive(task_id, it, text, 1, ledger)
+                span = ledger.spans[handle]
+                span["duplicate_of"] = seen[key]
+                out.append(self._duplicate_stub(it, handle, span))
+                info["spans"].append(handle)
             else:
                 seen[key] = it.id
                 out.append(it)
@@ -263,7 +285,7 @@ class Compactor:
     def _archive_large(self, task_id, items, ledger, level, goal, info, min_chars, protect: set) -> list[Item]:
         out = list(items)
         total = self._est(out)
-        order = sorted((i for i, it in enumerate(out) if it.kind in ARCHIVABLE_KINDS and it.id not in protect
+        order = sorted((i for i, it in enumerate(out) if not it.required and it.kind in ARCHIVABLE_KINDS and it.id not in protect
                         and it.kind != "summary"), key=lambda i: i)   # oldest first
         for i in order:
             if total <= goal:
@@ -278,16 +300,35 @@ class Compactor:
             info["spans"].append(handle)
         return out
 
+    def _dependency_ids(self, items, ledger, tail):
+        """Transitive explicit item references from authoritative/recent context."""
+        by_id = {it.id: it for it in items if it.id and (len(it.id) >= 4 or _MSG_ID.match(it.id))}
+        if not by_id:
+            return set()
+        pattern = re.compile(r"(?<![\w-])(?:" + "|".join(re.escape(i) for i in sorted(by_id, key=lambda i: (-len(i), i))) + r")(?![\w-])")
+        roots = [it for it in items if it.required or it.kind in PROTECTED_KINDS or it.id in tail]
+        pending = list(pattern.findall(ledger.render()))
+        for root in roots:
+            pending.extend(pattern.findall(STUB_RE.sub(" ", _content(root))))
+        visited = set()
+        while pending:
+            key = pending.pop()
+            if key in visited:
+                continue
+            visited.add(key)
+            pending.extend(pattern.findall(STUB_RE.sub(" ", _content(by_id[key]))))
+        return visited
+
     def _prune_irrelevant(self, task_id, items, ledger, goal, info) -> list[Item]:
         from .retrieval import rank_texts
         total = self._est(items)
         if total <= goal:
             return items
-        protected_text = "\n".join(_content(it) for it in items if it.kind in PROTECTED_KINDS)
         tail = self._tail_ids(items, 2)
+        dependencies = self._dependency_ids(items, ledger, tail)
         cands = [(i, it) for i, it in enumerate(items) if it.kind in RELEVANCE_KINDS and it.id not in tail and not it.required
                  and not it.message.get("tool_calls") and not STUB_RE.search(_content(it))
-                 and not (it.id and it.id in protected_text)]    # still cited by request/ledger -> dependency-relevant
+                 and it.id not in dependencies]
         if not cands:
             return items
         scores = rank_texts(self._query(items, ledger), [(it.id, _content(it)[:4000]) for _, it in cands], self.embedder)
@@ -310,7 +351,8 @@ class Compactor:
         tail = self._tail_ids(items, 2)
         run, run_tokens = [], 0
         for g in _groups(items):          # oldest contiguous prunable groups
-            if any(it.kind in PROTECTED_KINDS or it.id in tail or it.kind == "summary" or it.required for it in g):
+            if any(it.kind in PROTECTED_KINDS or it.id in tail or it.kind == "summary" or it.required
+                   or it.message.get("image_refs") or it.message.get("images") for it in g):
                 if run:
                     break
                 continue

@@ -1,4 +1,4 @@
-# HTTP API — Basalt Harness 0.2.0
+# HTTP API — Basalt Harness 0.3.0
 
 The server starts with `python -m harness serve` (default `127.0.0.1:8765`).
 
@@ -79,6 +79,39 @@ On the chat route, the answer streams as it is generated. On the agentic routes 
 |---|---|---|
 | GET | `/approvals?token=<printed token>` | HTML page that refreshes every 3 s. |
 | POST | `/approvals/{id}/approve\|deny?token=…` | |
+
+## Agents, evaluations and dashboard
+
+| Method | Path | Scope / behavior |
+|---|---|---|
+| GET | `/v1/agents?root=<id>`, `/v1/agents/{id}`, `/v1/agents/{id}/messages` | read; tree, status, instructions, artifacts and thread |
+| GET | `/v1/board?root=<id>` | read; shared task board |
+| POST | `/v1/agents` | admin; objective required, optional instructions, parent_id, model_role, model, tools, budget, workspace, mode, task_mode, policy, criteria, profile |
+| POST | `/v1/agents/{id}/pause\|resume\|cancel\|terminate\|message` | admin; message accepts content and kind |
+| GET | `/v1/evaluations`, `/v1/evaluations/{id}` | read; evaluation job list/detail |
+| POST | `/v1/evaluations`, `/v1/evaluations/{id}/cancel` | admin; launch/cancel |
+| GET | `/dashboard` | UI shell; data still requires appropriate scopes |
+| GET | `/v1/dashboard/overview\|inference\|sandbox\|checkpoints\|evals\|visual\|visual/image\|agents/conflicts` | read; dashboard data |
+| GET | `/v1/dashboard/tasks/{id}`, `/v1/dashboard/evals/{id}`, `/v1/dashboard/agents/{id}/diff` | read; detailed execution, evidence and changes |
+| POST | `/v1/dashboard/agents/{id}/integrate` | admin; workspace integration |
+| GET | `/v1/dashboard/approvals`, `/v1/approvals` | approve |
+| POST | `/v1/approvals/{id}/approve\|deny` | approve |
+| GET | `/v1/workspace`, `/v1/workspace/file?path=<relative>` | read; confined workspace inspection |
+| GET | `/v1/tasks/{id}/snapshot\|changes\|visual-compare` | read; events/artifacts, code changes, task-scoped image comparison |
+| GET | `/v1/artifacts/{id}/text\|image`, `/v1/backend/telemetry` | read; artifact data and available engine metrics |
+
+## Durability and verification evolution
+
+| Method | Path | Scope / body |
+|---|---|---|
+| GET | `/v1/tasks/{id}/checkpoints\|progress\|manifest`, `/v1/jobs/{id}/progress` | read; recovery and evidence-backed progress |
+| POST | `/v1/tasks/{id}/rollback` | admin; {"to_checkpoint": 3} |
+| POST | `/v1/jobs/recover` | admin; recover orphan jobs |
+| POST | `/v1/retention` | admin; {"dry_run": true} |
+| POST | `/v1/jobs/{id}/retry-node` | admin; {"node": "<failed node id>"}; leaves successful branches intact |
+| POST | `/v1/tasks/{id}/amend-plan` | admin; {"expected_plan_id":"...","reason":"...","add_checks":[...]} |
+
+Plan amendments are additive, revision-checked and restricted to idle resumable standalone tasks. Invalid additions, stale revisions and unsafe objective changes are rejected; the original plan stays frozen. New checks must validate against the original positive and negative examples. Completion decisions are persisted in the task result and event stream. SSE clients can use Last-Event-ID to resume a disconnected stream; token deltas are batched and queues bounded.
 
 ## Errors
 

@@ -54,12 +54,11 @@ def compare_png(before: bytes, after: bytes, *, tolerance=0, masks=(), region=No
 
 
 def read_screenshot(store, task_id, aid):
-    from .vision import png_info, MAX_BYTES
+    from .vision import png_info, MAX_BYTES, artifact_path
     r=store.artifact(aid)
     if not r or r['task_id'] != task_id: raise ValueError('artifact unavailable for current task')
-    p=Path(r['path']).absolute()
-    if p.parent != (store.dir/'artifacts').resolve() or p.stat().st_size > MAX_BYTES: raise ValueError('invalid artifact path')
-    data=bounded_read(store.dir/"artifacts",p,MAX_BYTES); png_info(data)
+    root, p = artifact_path(store, r['path'])
+    data=bounded_read(root,p,MAX_BYTES); png_info(data)
     if hashlib.sha256(data).hexdigest()!=r['sha']: raise ValueError('artifact digest mismatch')
     return data
 
@@ -76,3 +75,38 @@ def transform_png(data, *, region=None, max_side=None):
         if not 16<=max_side<=4096: raise ValueError('invalid maximum side')
         im.thumbnail((max_side,max_side),Image.Resampling.LANCZOS)
     out=io.BytesIO(); im.save(out,format='PNG'); result=out.getvalue(); png_info(result); return result
+
+
+def tile_png(data, *, columns=2, rows=2, overlap=0, max_side=None):
+    """Split a screenshot into at most four labelled, optionally overlapping tiles.
+
+    Coordinates refer to the original screenshot; resizing affects only tile pixels.
+    A four-tile cap matches the orchestrator's per-iteration vision budget.
+    """
+    from PIL import Image
+    from .vision import png_info
+    w, h = png_info(data)
+    if (type(columns) is not int or type(rows) is not int or
+            not 1 <= columns <= w or not 1 <= rows <= h or columns * rows > 4):
+        raise ValueError("tile grid must contain 1 to 4 nonempty tiles")
+    if type(overlap) is not int or not 0 <= overlap <= min(w // columns, h // rows) // 2:
+        raise ValueError("invalid tile overlap")
+    if max_side is not None and (type(max_side) is not int or not 16 <= max_side <= 4096):
+        raise ValueError("invalid maximum side")
+    image = Image.open(io.BytesIO(data)).convert("RGB")
+    result = []
+    for row in range(rows):
+        for col in range(columns):
+            box = (max(0, col * w // columns - overlap),
+                   max(0, row * h // rows - overlap),
+                   min(w, (col + 1) * w // columns + overlap),
+                   min(h, (row + 1) * h // rows + overlap))
+            tile = image.crop(box)
+            if max_side is not None:
+                tile.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+            out = io.BytesIO()
+            tile.save(out, format="PNG")
+            png = out.getvalue()
+            png_info(png)
+            result.append((box, png))
+    return result

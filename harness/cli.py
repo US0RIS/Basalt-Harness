@@ -610,6 +610,47 @@ def cmd_evals(args):
     return 0
 
 
+def cmd_bench_workloads(args):
+    from .bench import WORKLOADS, build_items, run_items, summarize
+    from .hardware import ResourceMonitor
+    h = _harness(args)
+    try:
+        caps = h.probe()
+        if not caps.reachable or not caps.model_present:
+            raise RuntimeError("workload benchmark requires a reachable advertised model")
+        kinds = args.kinds.split(",") if args.kinds else WORKLOADS
+        if any(k not in WORKLOADS for k in kinds) or args.repeats < 1:
+            raise ValueError("invalid workload kinds or repeat count")
+        rows = []
+        with ResourceMonitor(1.0) as monitor:
+            for i in range(args.repeats):
+                rows.extend(run_items(h.adapter, build_items(args.seed+i, args.long_chars, which=kinds),
+                                      rep_offset=i, think=args.think, log=print))
+        report = {"model": caps.model, "backend": caps.backend, "seed": args.seed,
+                  "repeats": args.repeats, "rows": rows, "summary": summarize(rows),
+                  "resources": monitor.summary()}
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")
+        print(json.dumps(report["summary"], indent=2))
+        return 0
+    finally:
+        h.close()
+
+
+def cmd_bench_agent(args):
+    from .eval_suite.runner import RunConfig, run_suite
+    h = _harness(args)
+    try:
+        rc = RunConfig(conditions=["full"], categories=["autonomous_app_development", "repository_swe"],
+                       trials=args.repeats, seed=args.seed, baseline="full")
+        run_suite(h, Path(args.out), rc)
+        print(f"Autonomous development benchmark: {args.out}")
+        return 0
+    finally:
+        h.close()
+
+
 def cmd_bench_context(args):
     from .evals import run_context_bench
     h = _harness(args)
@@ -617,8 +658,13 @@ def cmd_bench_context(args):
         lengths = [int(x) for x in args.lengths.split(",")]
         depths = [float(x) for x in args.depths.split(",")]
         out = Path(args.out or f"evals/ctx-{time.strftime('%Y%m%d-%H%M%S')}")
-        run_context_bench(h, lengths, depths, out, kinds=args.kinds.split(","))
-        print((out / "context_bench.md").read_text(encoding="utf-8"))
+        if args.agent:
+            from .bench_context_agent import run_agent_context_bench
+            run_agent_context_bench(h, lengths, depths, out, kinds=args.kinds.split(","))
+            print((out / "agent_context_bench.md").read_text(encoding="utf-8"))
+        else:
+            run_context_bench(h, lengths, depths, out, kinds=args.kinds.split(","))
+            print((out / "context_bench.md").read_text(encoding="utf-8"))
     finally:
         h.close()
 
@@ -626,6 +672,16 @@ def cmd_bench_context(args):
 def cmd_tune(args):
     from .autotune import tune
     print(json.dumps(tune(args.configs,args.out,seed=args.seed,allow_behavior_changes=args.allow_behavior_changes,allow_unverified_identity=args.allow_unverified_identity,profile=args.profile),indent=2))
+
+
+def cmd_tune_search(args):
+    from .tuning_search import run_search
+    space = json.loads(Path(args.space).read_text(encoding="utf-8")) if args.space else None
+    report = run_search(_cfg(args), args.out, space=space, profile=args.profile, max_trials=args.max_trials,
+                        rounds=args.rounds, confirmation_runs=args.confirmation_runs, seed=args.seed,
+                        workloads=args.workloads.split(",") if args.workloads else None,
+                        long_chars=args.long_chars, allow_behavior_changes=args.allow_behavior_changes)
+    print(json.dumps({"status":report["status"],"recommendation":report["recommendation"],"out":args.out},indent=2))
 
 
 def cmd_basalt_inspect(args):
@@ -780,13 +836,36 @@ def main(argv=None):
     ev.add_argument("--baseline", default="raw")
     ev.add_argument("--heldout", action="store_true", help="list: include held-out counts")
     ev.add_argument("--out", default=None)
+    w = sub.add_parser("bench-workloads", help="independent workload speed and correctness benchmarks")
+    w.add_argument("--kinds", default=None, help="comma-separated workload types; default all")
+    w.add_argument("--repeats", type=int, default=3)
+    w.add_argument("--seed", type=int, default=2026)
+    w.add_argument("--long-chars", type=int, default=90000)
+    w.add_argument("--think", action="store_true")
+    w.add_argument("--out", required=True)
+    ag = sub.add_parser("bench-agent", help="repeated end-to-end autonomous development and repository tasks")
+    ag.add_argument("--repeats", type=int, default=3)
+    ag.add_argument("--seed", type=int, default=2026)
+    ag.add_argument("--out", required=True)
     b = sub.add_parser("bench-context", help="long-context accuracy/latency curve")
+    b.add_argument("--agent", action="store_true", help="run the same probes through the full verification-first harness")
     b.add_argument("--lengths", default="8192,16384,32768,65536,131072,262144,524288")
     b.add_argument("--depths", default="0.1,0.5,0.9")
-    b.add_argument("--kinds", default="needle,multi_needle,superseded,distributed,aggregate")
+    b.add_argument("--kinds", default="needle,multi_needle,superseded,distributed,aggregate,instruction_retention,tool_reliability")
     b.add_argument("--out", default=None)
     tu=sub.add_parser('tune',help='compare operator-supplied inference configurations')
     tu.add_argument('configs',nargs='+'); tu.add_argument('--out',required=True); tu.add_argument('--seed',type=int,default=2026); tu.add_argument('--allow-behavior-changes',action='store_true');tu.add_argument('--allow-unverified-identity',action='store_true');tu.add_argument('--profile',choices=['responsiveness','generation','coding','context','memory','reasoning','balanced'],default='balanced')
+    ts = sub.add_parser("tune-search", help="bounded, repeated managed Basalt configuration search")
+    ts.add_argument("--out", required=True)
+    ts.add_argument("--space", help="JSON object of approved flag names and lists of candidate values")
+    ts.add_argument("--profile", choices=["responsiveness","generation","coding","context","memory","reasoning","balanced"], default="balanced")
+    ts.add_argument("--max-trials", type=int, default=16)
+    ts.add_argument("--rounds", type=int, default=2)
+    ts.add_argument("--confirmation-runs", type=int, default=2)
+    ts.add_argument("--seed", type=int, default=2026)
+    ts.add_argument("--workloads", help="comma-separated workloads; default all")
+    ts.add_argument("--long-chars", type=int, default=70000)
+    ts.add_argument("--allow-behavior-changes", action="store_true")
     sub.add_parser('basalt-inspect',help='inventory and installed executable version/help')
     bc=sub.add_parser('basalt-candidates',help='generate conservative tuning configurations from installed help')
     bc.add_argument('--out',required=True)
@@ -817,5 +896,5 @@ def main(argv=None):
     return {"probe": cmd_probe, "chat": cmd_chat, "run": cmd_run, "resume": cmd_resume, "serve": cmd_serve,
             "keys": cmd_keys, "memory": cmd_memory, "tasks": cmd_tasks, "jobs": cmd_jobs, "agents": cmd_agents, "sandbox": cmd_sandbox,
             "hw": cmd_hw, "extensions": cmd_extensions, "session": cmd_session, "ingest": cmd_ingest, "search": cmd_search, "eval": cmd_eval, "evals": cmd_evals,
-            "bench-context": cmd_bench_context, "tune":cmd_tune,"basalt-inspect":cmd_basalt_inspect,"basalt-candidates":cmd_basalt_candidates,"basalt-control":cmd_basalt_control,"trace":cmd_trace,
+            "bench-workloads": cmd_bench_workloads, "bench-agent": cmd_bench_agent, "bench-context": cmd_bench_context, "tune":cmd_tune,"tune-search":cmd_tune_search,"basalt-inspect":cmd_basalt_inspect,"basalt-candidates":cmd_basalt_candidates,"basalt-control":cmd_basalt_control,"trace":cmd_trace,
             "rollback": cmd_rollback, "retention": cmd_retention}[args.cmd](args) or 0

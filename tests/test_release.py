@@ -432,7 +432,7 @@ class ValidatorEndToEndTests(TmpRoot):
         except ImportError:
             self.skipTest("PyYAML not installed")
         doc = yaml.safe_load((REAL_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
-        self.assertEqual(set(doc["jobs"]["unittest"]["strategy"]["matrix"]["os"]), {"ubuntu-latest", "windows-latest", "macos-latest"})
+        self.assertEqual(set(doc["jobs"]["unittest"]["strategy"]["matrix"]["os"]), {"ubuntu-24.04", "windows-latest", "macos-latest"})
 
 
 # ------------------------------------------------------------------------------------- packaging

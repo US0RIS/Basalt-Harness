@@ -103,6 +103,16 @@ class Fixture:
         h = self.h
         out = h.ask("s-wr", "[[wr]] write hello.py", mode="tools")
         self.task_wr = out.task_id
+        from harness.development_evidence import browser_observation,test_summary
+        # Explicit seeded observations exercise the dashboard; they are fixtures, not live benchmarks.
+        tid=self.task_wr
+        call=h.store.tool_start(tid,"run_tests",{},None,"shell","approved")
+        h.store.tool_end(call,tid,"ok",0,"Ran 3 tests in 0.1s\nOK",[],
+                         {"test_command":"fixture unittest","test_summary":test_summary("Ran 3 tests in 0.1s\nOK","","ok",0)})
+        call=h.store.tool_start(tid,"browser_render",{},None,"network","allow")
+        h.store.tool_end(call,tid,"ok",0,"fixture observation",[],
+                         {"browser_observation":browser_observation("fixture",["fixture-console"],[],{"sample_fps":42},
+                                              viewport=[800,600],scenario="fixture-profile")})
         # two screenshots + a regression baseline for the visual tab
         art = h.store.dir / "artifacts"
         art.mkdir(parents=True, exist_ok=True)
@@ -201,6 +211,8 @@ class TestDashboardEndpoints(unittest.TestCase):
         self.assertEqual(call["tool"], "fs_write")
         self.assertIsNotNone(call["duration_s"])
         self.assertIn("+print('hello')", call["diff"])
+        self.assertEqual(next(c for c in d["tool_calls"] if c["tool"]=="run_tests")["test_summary"]["passed"],3)
+        self.assertEqual(next(c for c in d["tool_calls"] if c["tool"]=="browser_render")["browser_observation"]["metrics"]["fps"],42)
         self.assertIn(d["verification"]["outcome"], ("verified", "partially_verified", "failed_verification", "inconclusive",
                                                       "unverifiable_with_available_evidence", "verification_infrastructure_failure"))
         self.assertEqual(FX.call("GET", "/v1/dashboard/tasks/doesnotexist")[0], 404)
@@ -454,6 +466,10 @@ class TestDashboardBrowser(unittest.TestCase):
         page.wait_for_selector("#cpResume", timeout=10000)
         self.assertIn("seq", page.inner_text("#wsCp").lower())
         self.shot(page, "7-workspace-checkpoints")
+        page.click("#wsTabs [data-t=logs]")
+        page.wait_for_selector("#wsLogs >> text=fixture-console")
+        self.assertIn("fixture unittest",page.inner_text("#wsLogs"))
+        self.assertIn("fixture-profile",page.inner_text("#wsLogs"))
         self.assertEqual(self.errors, [])
 
     def test_08_evaluation_panel(self):

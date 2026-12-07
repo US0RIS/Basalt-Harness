@@ -17,6 +17,7 @@ import subprocess as _sp
 import sys as _sys
 import threading as _th
 import queue as _q
+import time as _time
 
 
 class Raised(Exception):
@@ -418,15 +419,17 @@ for _line in _real_stdin:
 
 
 class CandidateProcess:
-    """Runs candidate source in a child interpreter. Falls back to in-process execution (isolated=False) only when
-    spawning is impossible (e.g. an in-process-guard sandbox); callers must not treat that as independent evidence."""
+    """Runs candidate source in a child interpreter inside the verifier sandbox.
+
+    Refuses execution if the child cannot start; never executes candidate code in the oracle's interpreter.
+    """
 
     def __init__(self, code, entry, timeout=5.0):
         self.code, self.entry, self.timeout = code, entry, timeout
         self.isolated = True
         self.load_error = None
         self._p = None
-        self._fn = None
+        self.start_error = None
         self._tag = "@@C" + "%016x" % _random.SystemRandom().getrandbits(64) + "@@"
         self._start()
 
@@ -435,63 +438,84 @@ class CandidateProcess:
         try:
             self._p = _sp.Popen([_sys.executable, "-I", "-c", _CHILD], stdin=_sp.PIPE, stdout=_sp.PIPE, stderr=_sp.DEVNULL,
                                 text=True, bufsize=1)
-            self._q = _q.Queue()
-            p = self._p
+            self._q = _q.Queue(maxsize=64)
+            p, q = self._p, self._q
 
             def pump():
-                for line in p.stdout:
-                    self._q.put(line)
-                self._q.put(None)
-            _th.Thread(target=pump, daemon=True).start()
+                try:
+                    for line in iter(lambda: p.stdout.readline(262145), ""):
+                        if len(line) > 262144:
+                            return
+                        q.put(line, timeout=1)
+                except (OSError, ValueError, _q.Full):
+                    pass
+                finally:
+                    try:
+                        q.put(None, timeout=1)
+                    except _q.Full:
+                        pass
+            self._pump_thread = _th.Thread(target=pump, daemon=True)
+            self._pump_thread.start()
             self._p.stdin.write(_json.dumps({"code": self.code, "entry": self.entry, "tag": self._tag}) + "\n")
             self._p.stdin.flush()
             first = self._read(max(self.timeout, 10.0))
             if first is None:
-                raise OSError("candidate process did not start")
+                self.load_error = "Timeout or premature exit during candidate initialization"
+                self._kill()
+                return
             if not first.get("loaded"):
                 self.load_error = first.get("error") or "load failed"
-        except (OSError, ValueError, PermissionError):
+        except (OSError, ValueError) as e:
             self._kill()
-            self._p = None
             self.isolated = False
-            self._fallback_load()
-
-    def _fallback_load(self):
-        ns = {"__name__": "candidate"}
-        try:
-            exec(compile(self.code, "candidate.py", "exec"), ns)
-            self._fn = ns[self.entry]
-        except BaseException as e:
-            self.load_error = f"{type(e).__name__}: {str(e)[:300]}"
+            self.start_error = f"candidate subprocess unavailable: {type(e).__name__}: {str(e)[:200]}"
 
     def _read(self, timeout):
+        deadline = _time.monotonic() + timeout
         try:
-            while True:
-                line = self._q.get(timeout=timeout)
+            while (remaining := deadline - _time.monotonic()) > 0:
+                line = self._q.get(timeout=remaining)
                 if line is None:
                     return None
                 if line.startswith(self._tag):
-                    return _json.loads(line[len(self._tag):])
-        except _q.Empty:
-            return None
+                    result = _json.loads(line[len(self._tag):])
+                    return result if isinstance(result, dict) else None
+        except (_q.Empty, ValueError):
+            pass
+        return None
 
     def _kill(self):
-        if self._p is not None:
+        p, self._p = self._p, None
+        if p is not None:
             try:
-                self._p.kill()
+                p.kill()
             except OSError:
                 pass
+            try:
+                p.wait(timeout=1)
+            except (OSError, _sp.TimeoutExpired):
+                pass
+            try:
+                p.stdin.close()
+            except (OSError, ValueError):
+                pass
+            pump = getattr(self, "_pump_thread", None)
+            if pump is not None:
+                pump.join(timeout=0.2)
+            if pump is None or not pump.is_alive():
+                try:
+                    p.stdout.close()
+                except (OSError, ValueError):
+                    pass
 
     def call(self, args):
-        """-> ("ok", value) | ("raise", name) | ("timeout", None) | ("error", msg)."""
+        """-> ("ok", value) | ("raise", name) | ("timeout", None) | ("error", msg) | ("unavailable", msg)."""
         if self.load_error:
             return ("error", self.load_error)
         if not self.isolated:
-            try:
-                return ("ok", _json.loads(_json.dumps(self._fn(*_json.loads(_json.dumps(args))), default=str)))
-            except BaseException as e:
-                return ("raise", type(e).__name__)
+            return ("unavailable", self.start_error)
         if self._p is None or self._p.poll() is not None:
+            self._kill()
             self._start()
             if self.load_error:
                 return ("error", self.load_error)
@@ -512,13 +536,7 @@ class CandidateProcess:
         return ("raise", r.get("raise", "Exception"))
 
     def close(self):
-        if self._p is not None:
-            try:
-                self._p.stdin.close()
-            except OSError:
-                pass
-            self._kill()
-            self._p = None
+        self._kill()
 
 
 def as_result(status, value):

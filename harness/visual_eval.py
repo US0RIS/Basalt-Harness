@@ -238,10 +238,23 @@ def _touched_selectors(spec: dict) -> list[str]:
         for key in ("expect_text", "expect_count"):
             if st.get(key):
                 cands.append(st[key][0])
+        for key in ("expect_color", "expect_spacing"):
+            if isinstance(st.get(key), dict):
+                cands.append(st[key].get("selector"))
         for sel in cands:
             if isinstance(sel, str) and sel not in seen:
                 seen.append(sel)
     return seen
+
+
+def _visual_step(step):
+    for key, kind in (("expect_color", "color"), ("expect_spacing", "spacing")):
+        if key in step:
+            check = step[key]
+            if not isinstance(check, dict) or not {"selector", "expected"} <= check.keys():
+                raise ValueError(f"{key} requires selector and expected")
+            return key, {**check, "kind": kind}
+    return None
 
 
 def _chk(checks: list, id_: str, passed, detail: str = "") -> None:
@@ -318,6 +331,13 @@ def _grade_host(root, spec, entry, viewport, web, chat) -> dict:
                         "sel=>{const e=document.querySelector(sel);if(!e)return null;"
                         "return (e.innerText||'').trim()||(e.value!==undefined?String(e.value):'')}", sel))
                     _chk(checks, f"step{i}_expect_text:{sel}", got is not None and _text_matches(got, want), f"expected {want!r}, got {got!r}")
+                elif (visual := _visual_step(st)) is not None:
+                    key, check = visual
+                    from .visual_tools import worker_assets
+                    js = worker_assets()["checks_js"]
+                    got = s._run(lambda: s._page.evaluate(js, check))
+                    _chk(checks, f"step{i}_{key}:{check['selector']}", got.get("pass") is True,
+                         f"expected {check['expected']!r}, got {got.get('actual')!r}; {got.get('detail','')}")
                 elif "expect_count" in st:
                     sel, want = st["expect_count"][0], int(st["expect_count"][1])
                     got = s._run(lambda sel=sel: s._page.locator(sel).count())
@@ -381,13 +401,19 @@ def _grade_container(root, spec, entry, viewport, web, chat, data_dir, render=No
         if act is not None:
             actions.append(act)
             continue
-        kind, key = ("text", "expect_text") if "expect_text" in st else ("count", "expect_count")
-        sel, want = st[key][0], st[key][1]
+        visual = _visual_step(st)
+        if visual:
+            key, check = visual
+            kind, sel, want = check["kind"], check["selector"], check["expected"]
+        else:
+            kind, key = ("text", "expect_text") if "expect_text" in st else ("count", "expect_count")
+            sel, want = st[key][0], st[key][1]
+            check = {"selector": sel, "kind": kind, "expected": want}
         try:
-            m = _container_measure(render, {**base, "actions": [dict(a) for a in actions],
-                                            "checks": [{"selector": sel, "kind": kind, "expected": want}]})
-            got = ((m.get("profile") or {}).get("checks") or [{}])[0].get("actual")
-            ok = _text_matches(got, want) if kind == "text" else got == int(want)
+            m = _container_measure(render, {**base, "actions": [dict(a) for a in actions], "checks": [check]})
+            measurement = ((m.get("profile") or {}).get("checks") or [{}])[0]
+            got = measurement.get("actual")
+            ok = measurement.get("pass") is True if visual else (_text_matches(got, want) if kind == "text" else got == int(want))
             _chk(checks, f"step{i}_{key}:{sel}", ok, f"expected {want!r}, got {got!r}")
         except Exception as e:  # noqa: BLE001
             _chk(checks, f"step{i}_{key}:{sel}", False, f"{type(e).__name__}: {e}")

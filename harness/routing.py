@@ -242,6 +242,7 @@ def deterministic_tool_for(text: str) -> dict | None:
     t = (text or "").strip()
     if re.match(R_SIMPLE_ARITH, t.lower()):
         expr = re.sub(r"(?i)^\s*what('?s| is)\s+", "", t).rstrip("? ")
+        expr = re.sub(r"[xX]", "*", expr)
         return {"tool": "calculator", "arguments": {"expression": expr}, "reason": "exact arithmetic"}
     low = t.lower()
     if re.search(r"\b(how many|count|smallest|largest|shortest|minimum|maximum|prime|mod(ulo)?|factorial|sum of|permutations?|"
@@ -263,6 +264,9 @@ def allocate(dec: Decision, params: dict | None = None, flags: dict | None = Non
         return Allocation("direct", False, False, "never", 1, None, False, ["conversational"])
     if dec.mode == "standard":
         review = "conditional" if dec.risk != "low" or dec.difficulty >= 0.6 else "never"
+        if dec.difficulty >= 0.65 or dec.features.get("steps", 0) >= 3:
+            return Allocation("structured_planning", False, False, review, 1, None, False,
+                              ["complex non-executable objective benefits from an explicit execution plan"])
         return Allocation("lightweight_reasoning", False, False, review, 1, None, False, ["no checkable structure"])
     if dec.mode == "research":
         return Allocation("long_running_research", True, False, "conditional", 1, None, False, ["needs evidence"])
@@ -271,10 +275,18 @@ def allocate(dec: Decision, params: dict | None = None, flags: dict | None = Non
                           max_c if dec.difficulty >= 0.5 else 1, None, False, [f"{dec.mode} work"])
     if dec.mode == "tools":
         plan = bool(dec.verifiable and params.get("plan_verification"))
-        return Allocation("tool_assisted", True, plan, "conditional" if dec.risk != "low" or dec.features.get("constraints") else "never",
+        execution = "structured_planning" if not plan and (dec.difficulty >= 0.65 or dec.features.get("steps", 0) >= 3) else "tool_assisted"
+        return Allocation(execution, True, plan, "conditional" if dec.risk != "low" or dec.features.get("constraints") else "never",
                           1, tool, False, ["tools needed; contract compiled because constraints/risk are present"])
     # verify_first
     review = "always" if dec.risk == "high" else "conditional"
+    if (flags.get("adaptive", True) and max_c >= 3 and dec.risk == "low" and dec.difficulty >= 0.5
+            and dec.task_kind in ("math", "planning") and not dec.features.get("software_hits")
+            and dec.features.get("research_hits", 0) <= 1 and re.search(
+                r"\b(decision tree|enumerat\w*|search space|shortest path|optimal|combinatorial|constraint satisfaction)\b",
+                dec.features.get("text", ""), re.I)):
+        return Allocation("search_based", True, True, review, max_c, tool, False,
+                          ["bounded verifier-guided tree search for a difficult checkable objective"])
     why.append("checkable answer: verification plan frozen before solving")
     return Allocation("deterministic_verification", True, True, review, max_c if dec.difficulty >= 0.5 else 1, tool, False, why)
 

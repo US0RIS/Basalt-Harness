@@ -4,11 +4,13 @@ from __future__ import annotations
 import ast
 import math
 import re
-from decimal import Decimal, getcontext
+from decimal import Decimal, localcontext
 from fractions import Fraction
 
 MAX_INT_DIGITS = 20_000
 MAX_EXPONENT = 100_000
+MAX_BITS = (10 ** MAX_INT_DIGITS).bit_length()
+MAX_MAGNITUDE = 10 ** MAX_INT_DIGITS
 
 
 class CalcError(Exception):
@@ -17,8 +19,62 @@ class CalcError(Exception):
 
 def _num(x) -> Fraction:
     if isinstance(x, bool) or not isinstance(x, (int, Fraction)):
-        raise CalcError(f"expected a number, got {x!r}")
-    return Fraction(x)
+        raise CalcError("expected a number")
+    return _bounded(Fraction(x))
+
+
+def _bounded(x: Fraction) -> Fraction:
+    if abs(x.numerator) >= MAX_MAGNITUDE or x.denominator >= MAX_MAGNITUDE:
+        raise CalcError("result too large")
+    return x
+
+
+def _int_text(n: int) -> str:
+    # Decimal's exact integer constructor does not require changing Python's
+    # process-wide int-to-string security limit.
+    return str(Decimal(n))
+
+
+def _decimal_fraction(text: str) -> Fraction:
+    d = Decimal(text)
+    _, digits, exponent = d.as_tuple()
+    if not isinstance(exponent, int) or abs(exponent) + len(digits) > MAX_INT_DIGITS:
+        raise CalcError("decimal literal too large")
+    return _bounded(Fraction(d))
+
+
+def _bounded_power(a: Fraction, e: int) -> Fraction:
+    # Prove an oversized result before allocating it. The conservative lower
+    # bound limits any subsequent intermediate to approximately twice the cap.
+    base = max(abs(a.numerator), a.denominator)
+    if max(0, base.bit_length() - 1) * abs(e) >= MAX_BITS:
+        raise CalcError("power result too large")
+    return _bounded(a ** e)
+
+
+def _combinatorial(a: Fraction, b: Fraction, perm: bool) -> Fraction:
+    name = "perm" if perm else "comb"
+    n, k = _int(a, name), _int(b, name)
+    if n < 0 or k < 0:
+        raise CalcError(f"{name} requires nonnegative integers")
+    if k > n:
+        return Fraction(0)
+    if not perm:
+        k = min(k, n - k)
+    # For combinations, C(n,k) >= (n/k)^k; for permutations,
+    # P(n,k) >= C(n,k), and P(n,k) >= k!. Bound work before calling math.
+    if k > MAX_BITS or (k and (n.bit_length() - k.bit_length() - 1) * k >= MAX_BITS):
+        raise CalcError(f"{name} result too large")
+    if perm and k > 1 and (k // 2) * max(1, (k // 2).bit_length() - 1) >= MAX_BITS:
+        raise CalcError("perm result too large")
+    return _bounded(Fraction(math.perm(n, k) if perm else math.comb(n, k)))
+
+
+def _powmod(a: Fraction, b: Fraction, m: Fraction) -> Fraction:
+    a, b, m = _int(a, "powmod"), _int(b, "powmod"), _int(m, "powmod")
+    if abs(b).bit_length() * max(1, abs(m).bit_length()) ** 2 > 10**10:
+        raise CalcError("powmod exceeds computation budget")
+    return Fraction(pow(a, b, m))
 
 
 def _int(x: Fraction, fn: str) -> int:
@@ -34,8 +90,9 @@ def _sqrt(x: Fraction):
     rn, rd = math.isqrt(n), math.isqrt(d)
     if rn * rn == n and rd * rd == d:
         return Fraction(rn, rd), True
-    getcontext().prec = 60
-    return Fraction(Decimal(n).sqrt() / Decimal(d).sqrt()), False
+    with localcontext() as ctx:
+        ctx.prec = 60
+        return Fraction(Decimal(n).sqrt() / Decimal(d).sqrt()), False
 
 
 def _factorial(a: Fraction) -> Fraction:
@@ -52,13 +109,13 @@ FUNCS = {
     "gcd": lambda a, b: Fraction(math.gcd(_int(a, "gcd"), _int(b, "gcd"))),
     "lcm": lambda a, b: Fraction(math.lcm(_int(a, "lcm"), _int(b, "lcm"))),
     "factorial": lambda a: _factorial(a),
-    "comb": lambda a, b: Fraction(math.comb(_int(a, "comb"), _int(b, "comb"))),
-    "perm": lambda a, b: Fraction(math.perm(_int(a, "perm"), _int(b, "perm"))),
+    "comb": lambda a, b: _combinatorial(a, b, False),
+    "perm": lambda a, b: _combinatorial(a, b, True),
     "isqrt": lambda a: Fraction(math.isqrt(_int(a, "isqrt"))),
     "floor": lambda a: Fraction(math.floor(a)),
     "ceil": lambda a: Fraction(math.ceil(a)),
     "mod": lambda a, b: a % b,
-    "powmod": lambda a, b, m: Fraction(pow(_int(a, "powmod"), _int(b, "powmod"), _int(m, "powmod"))),
+    "powmod": _powmod,
 }
 
 
@@ -89,7 +146,6 @@ class _Eval:
     def n_Name(self, n):
         if n.id == "pi" or n.id == "e":
             self.approximate = True
-            getcontext().prec = 60
             return Fraction(Decimal(str(math.pi if n.id == "pi" else math.e)))
         raise CalcError(f"unknown name {n.id!r}")
 
@@ -134,12 +190,10 @@ class _Eval:
                 raise CalcError("exponent too large")
             if a == 0 and e < 0:
                 raise CalcError("division by zero")
-            r = a ** e
+            r = _bounded_power(a, e)
         else:
             raise CalcError("unsupported operator")
-        if len(str(abs(r.numerator))) > MAX_INT_DIGITS:
-            raise CalcError("result too large")
-        return r
+        return _bounded(r)
 
     def n_Compare(self, n):
         left = self.run(n.left)
@@ -160,7 +214,10 @@ class _Eval:
         if n.keywords:
             raise CalcError("keyword arguments not supported")
         args = [_num(self.run(a)) for a in n.args]
-        return FUNCS[n.func.id](*args)
+        try:
+            return _bounded(Fraction(FUNCS[n.func.id](*args)))
+        except (ValueError, TypeError, ZeroDivisionError, OverflowError) as e:
+            raise CalcError(f"{n.func.id}: {e}") from None
 
     def n_Tuple(self, n):
         raise CalcError("tuples not supported")
@@ -172,12 +229,12 @@ def _preconvert_floats(expr: str) -> str:
     import tokenize
     out = []
     for tok in tokenize.generate_tokens(io.StringIO(expr).readline):
-        if tok.type == tokenize.NUMBER and any(c in tok.string.lower() for c in ".e") and not tok.string.lower().startswith("0x"):
-            f = Fraction(Decimal(tok.string.replace("_", "")))
+        if tok.type == tokenize.NUMBER and any(c in tok.string.lower() for c in ".e") and not tok.string.lower().startswith(("0x", "0b", "0o")):
+            f = _decimal_fraction(tok.string.replace("_", ""))
             out.append((tokenize.OP, "("))
-            out.append((tokenize.NUMBER, str(f.numerator)))
+            out.append((tokenize.NUMBER, _int_text(f.numerator)))
             out.append((tokenize.OP, "/"))
-            out.append((tokenize.NUMBER, str(f.denominator)))
+            out.append((tokenize.NUMBER, _int_text(f.denominator)))
             out.append((tokenize.OP, ")"))
         else:
             out.append((tok.type, tok.string))
@@ -192,7 +249,7 @@ def evaluate(expression: str) -> dict:
     try:
         expr = _preconvert_floats(expr)
         tree = ast.parse(expr, mode="eval")
-    except (SyntaxError, Exception) as e:
+    except Exception as e:
         raise CalcError(f"syntax error: {getattr(e, 'msg', e)}") from None
     tree = _SqrtRewriter().visit(tree)
     ev = _Eval()
@@ -200,13 +257,14 @@ def evaluate(expression: str) -> dict:
     if isinstance(val, bool):
         return {"expression": expression, "result": str(val), "exact": True}
     frac = _num(val)
-    getcontext().prec = 40
-    dec = Decimal(frac.numerator) / Decimal(frac.denominator)
+    with localcontext() as ctx:
+        ctx.prec = 40
+        dec = Decimal(frac.numerator) / Decimal(frac.denominator)
     out = {"expression": expression, "exact": not ev.approximate}
     if frac.denominator == 1:
-        out["result"] = str(frac.numerator)
+        out["result"] = _int_text(frac.numerator)
     else:
-        out["result"] = f"{frac.numerator}/{frac.denominator}"
+        out["result"] = f"{_int_text(frac.numerator)}/{_int_text(frac.denominator)}"
         out["decimal"] = format(dec, "f") if abs(dec) < Decimal("1e30") else str(dec)
     if ev.approximate:
         out["note"] = "approximate (irrational value involved; 40 significant digits)"

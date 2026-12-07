@@ -28,7 +28,7 @@ class ReleaseCompletion(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'model.basalt';p.touch();cfg=Config(backend='basalt',base_url='http://127.0.0.1:8000/v1',basalt={'model_path':str(p),'engine_options':{'spec':8}});a=BasaltAdapter(cfg)
             info={'executable':sys.executable,'flags':['--host','--port','--spec','--model']}
-            argv=a.native_launch_argv(inspection=info);self.assertEqual(argv[:4],[sys.executable,'serve','--model',str(p)]);self.assertIn('--spec',argv);self.assertIn('127.0.0.1',argv)
+            argv=a.native_launch_argv(inspection=info);self.assertEqual(argv[:4],[sys.executable,'serve','--model',str(p.resolve())]);self.assertIn('--spec',argv);self.assertIn('127.0.0.1',argv)
             with self.assertRaises(ValueError):a.native_launch_argv({'not-a-real-flag':3},info)
             with self.assertRaises(ValueError):a.native_launch_argv(inspection={'executable':sys.executable,'flags':['--port','--spec']})
     def test_broker_real_http_and_origin_boundary(self):

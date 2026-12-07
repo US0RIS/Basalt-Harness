@@ -33,6 +33,7 @@ class Metamorphic(ExecutedProvider):
         rels.append((r.get("name", "relation"), env["transform"], env["relation"]))
     if not rels:
         out["unavailable"] = "no metamorphic relations supplied"
+        cand.close()
         return
     def _bad(args, want_reason=False):
         o1 = _ask(args)
@@ -90,6 +91,10 @@ class ExhaustiveEquivalence(ExecutedProvider):
         return
     cand = Candidate(code, SPEC["entrypoint"], float(SPEC.get("call_timeout_s", 5)))
     out["stats"]["isolated"] = cand.isolated
+    if not cand.isolated:
+        out["unavailable"] = cand.start_error
+        cand.close()
+        return
     if cand.load_error:
         out["failures"].append("code fails to load: " + str(cand.load_error))
         cand.close()
@@ -97,7 +102,11 @@ class ExhaustiveEquivalence(ExecutedProvider):
     n = 0
     for args in it:
         n += 1
-        res = as_result(*cand.call(copy.deepcopy(args)))
+        status, value = cand.call(copy.deepcopy(args))
+        if status in ("timeout", "error", "unavailable"):
+            cand.close()
+            raise CandidateInterrupted(status, value, args)
+        res = as_result(status, value)
         if "reference" in globals():
             try:
                 exp = ("ok", reference(*copy.deepcopy(args)))
@@ -113,7 +122,7 @@ class ExhaustiveEquivalence(ExecutedProvider):
             out.setdefault("counterexample", {"args": args, "reason": bad, "minimal": True, "source": "exhaustive"})
             if len(out["failures"]) >= 3:
                 break
-    out["stats"].update(states=n, domain=total, exhaustive=True, failing=len(out["failures"]), seed=0)
+    out["stats"].update(states=n, domain=total, exhaustive=(n == total), failing=len(out["failures"]), seed=0)
     cand.close()
     """
 

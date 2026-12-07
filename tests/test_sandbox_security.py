@@ -23,7 +23,9 @@ from harness.sandbox import (DockerProvider, ExecSpec, LandlockProvider, NativeP
 from harness.security import Authenticator, KeyStore, Redactor  # noqa: E402
 from harness.store import Store  # noqa: E402
 
-LANDLOCK = LandlockProvider(Path(tempfile.gettempdir()), {}).available()[0]
+_landlock_probe = LandlockProvider(Path(tempfile.gettempdir()), {})
+LANDLOCK_AVAILABLE, LANDLOCK_REASON = _landlock_probe.available()
+LANDLOCK = LANDLOCK_AVAILABLE and _landlock_probe.iso.level == "strong"
 
 
 class Tmp(unittest.TestCase):
@@ -41,7 +43,7 @@ class Tmp(unittest.TestCase):
         return ExecSpec(kind, code, self.tmp / f"run-{time.time_ns()}", self.ws, **kw)
 
 
-@unittest.skipUnless(LANDLOCK, "Landlock + namespaces not available on this host")
+@unittest.skipUnless(LANDLOCK, "strong Landlock requires user, network and PID namespaces; limited availability is tested separately")
 class TestLandlock(Tmp):
     def setUp(self):
         super().setUp()
@@ -123,6 +125,19 @@ print(res)
         self.assertTrue(d["isolation"]["verified"])
 
 
+class TestLimitedLandlock(Tmp):
+    @unittest.skipUnless(LANDLOCK_AVAILABLE and not LANDLOCK, "requires Landlock without strong namespace containment")
+    def test_partial_capability_is_not_strong_or_eligible_for_automatic_execution(self):
+        p = LandlockProvider(self.tmp, {})
+        self.assertTrue(p.available()[0])
+        self.assertEqual(p.iso.level, "limited")
+        self.assertFalse(p.iso.verified)
+        manager = SandboxManager(self.tmp, {"provider": "landlock"})
+        r = manager.run(self.spec("print('must not execute')"), require_strong=True)
+        self.assertEqual(r.status, "sandbox_error")
+        self.assertEqual(r.stdout, "")
+
+
 class TestWeakProviders(Tmp):
     def test_restricted_guard_blocks_common_escapes_but_is_labelled(self):
         p = RestrictedProvider(self.tmp, {})
@@ -190,9 +205,11 @@ class TestExecPolicy(Tmp):
         finally:
             h.close()
 
-    @unittest.skipUnless(LANDLOCK, "needs strong sandbox")
     def test_sandboxed_exec_allowed_and_isolation_recorded(self):
         cfg = Config(workspace=str(self.ws), data_dir=str(self.tmp / "d"), num_ctx=32768, reserve_output=2048, reviewer=False)
+        provider = SandboxManager(cfg.data_path, cfg.sandbox).detect()
+        if provider.iso.level != "strong" or not provider.iso.verified:
+            self.skipTest("no provider passed strong isolation self-test")
         ad = ScriptedAdapter(cfg, solve=[{"tool_calls": [("python_exec", {"code": "print(6*7)"})]}, "It printed 42."])
         h = Harness(cfg, adapter=ad, approver=deny_all)
         try:

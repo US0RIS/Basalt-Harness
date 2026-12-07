@@ -16,13 +16,14 @@ def worker_assets() -> dict:
     """Host-trusted scripts handed to the container worker (overriding anything a model might pass)."""
     return {"probe_js": (HERE / "webgl_probe.js").read_text(encoding="utf-8"),
             "diag_js": (HERE / "page_diag.js").read_text(encoding="utf-8"),
-            "imgcore_src": (HERE / "imgcore.py").read_text(encoding="utf-8")}
+            "imgcore_src": (HERE / "imgcore.py").read_text(encoding="utf-8"),
+            "checks_js": (HERE / "browser_checks.js").read_text(encoding="utf-8")}
 
 
 def with_visual_evidence(impl):
     """Wrap browser_render: inject trusted probe scripts, then attach provenance['visual'] for the verifier."""
     def run(ctx: ToolContext, a: dict) -> ToolResult:
-        a2 = {k: v for k, v in a.items() if k not in ("probe_js", "diag_js", "imgcore_src")}
+        a2 = {k: v for k, v in a.items() if k not in ("probe_js", "diag_js", "imgcore_src", "checks_js")}
         a2.update(worker_assets())
         res = impl(ctx, a2)
         try:
@@ -133,6 +134,7 @@ def t_visual_app(ctx: ToolContext, a: dict) -> ToolResult:
             evidence.append({"rendered": bool(png), "screenshot_sha": hashlib.sha256(png).hexdigest() if png else None, "viewport": list(vp),
                              "session": name, "diagnosed": d is not None, "findings": (findings + lay)[:60], "status": 200,
                              "summary": summarize(findings + lay)})
+        p = None
         if a.get("profile_ms"):
             p = s.profile(int(a["profile_ms"]))
             out.append("profile: " + json.dumps({"fps": p["page"]["fps"], "frame_ms": p["page"]["frame_ms"], "long_tasks": p["page"]["long_tasks"],
@@ -156,8 +158,14 @@ def t_visual_app(ctx: ToolContext, a: dict) -> ToolResult:
             out.append("page text: " + s.text(3000))
         if a.get("aria") and d:
             out.append("accessibility tree:\n" + d.get("aria_tree", "")[:4000])
+        from .development_evidence import browser_observation
+        observed = browser_observation("host-app",(d or {}).get("console",{}).get("tail"),
+                                      [e.get("message","") for e in (d or {}).get("exceptions",[])],
+                                      p,viewport=s.viewport,session=name,duration_ms=a.get("profile_ms"),
+                                      scenario=a.get("scenario"))
         return ToolResult("ok", "\n".join(out), artifacts=arts, untrusted=True,
-                          provenance={"visual": evidence, "browser_isolation": "host chromium; origin-confined; operator-authorised"})
+                          provenance={"visual": evidence, "profile":p, "browser_observation":observed,
+                                      "browser_isolation": "host chromium; origin-confined; operator-authorised"})
     except Exception as e:  # noqa: BLE001
         return ToolResult("error", f"visual_app {op} failed: {type(e).__name__}: {e}")
 
@@ -196,6 +204,25 @@ def t_visual_judge(ctx: ToolContext, a: dict) -> ToolResult:
                       provenance={"visual_judge": j})
 
 
+def t_visual_perf_compare(ctx, a):
+    """Read two already-recorded observations from the same task."""
+    from .development_evidence import compare_profiles
+    try:
+        rows = {r["id"]: r for r in ctx.store.task_tool_calls(ctx.task_id)}
+        before, after = rows.get(a["before_call"]), rows.get(a["after_call"])
+        if not before or not after or before["status"]!="ok" or after["status"]!="ok":
+            raise ValueError("both observations must be successful tool calls in this task")
+        if before["id"]==after["id"] or before["started"]>=after["started"]:
+            raise ValueError("select distinct observations in chronological order")
+        def observation(r):
+            return json.loads(r["provenance"] or "{}").get("browser_observation") or {}
+        result=compare_profiles(observation(before),observation(after),a["metric"],a.get("minimum_improvement_pct",0))
+        return ToolResult("ok" if result["status"]=="compared" else "partial",json.dumps(result),untrusted=True,
+                          provenance={"performance_comparison":result})
+    except (ValueError,KeyError,TypeError) as e:
+        return ToolResult("error",str(e))
+
+
 def visual_tools() -> list[Tool]:
     S = {"type": "string"}
     act = {"type": "array", "items": {"type": "object", "properties": {"kind": S, "selector": S, "value": {}, "x": {"type": "number"}, "y": {"type": "number"},
@@ -212,9 +239,13 @@ def visual_tools() -> list[Tool]:
                    "actions": act, "reload": {"type": "boolean"}, "restart_server": {"type": "boolean"}, "screenshot": {"type": "boolean"}, "full_page": {"type": "boolean"},
                    "selector": S, "viewports": {"type": "array", "items": S}, "diagnose": {"type": "boolean"}, "aria": {"type": "boolean"}, "text": {"type": "boolean"},
                    "profile_ms": {"type": "integer", "minimum": 200, "maximum": 8000},
+                   "scenario": {"type":"string","maxLength":200},
                    "baseline": {"type": "object", "properties": {"name": S, "accept": {"type": "boolean"}, "tolerance": {"type": "integer"}, "masks": {"type": "array"},
                                                                   "region": {"type": "array"}}, "required": ["name"]}}, ["op"]),
              t_visual_app, lambda c, a: "exec_unsandboxed" if a.get("command") else "network"),
+        Tool("visual_perf_compare", "Compare two successful browser-profile tool-call IDs from this task. Capture matched provider, viewport, sample duration and explicit scenario before/after. Page measurements are not proof of visual correctness.",
+             _obj({"before_call":S,"after_call":S,"metric":S,"minimum_improvement_pct":{"type":"number","minimum":0,"maximum":100}},
+                  ["before_call","after_call","metric"]), t_visual_perf_compare, lambda c,a:"read"),
         Tool("visual_judge", "Ask an INDEPENDENT vision judge (fresh context; sees only the task objective and the screenshots, never your claims) to score "
              "screenshots by artifact ID against a rubric. Use after rendering; treat defects as work items. Model judgement, not proof.",
              _obj({"images": {"type": "array", "items": S}}, ["images"]), t_visual_judge, lambda c, a: "read"),

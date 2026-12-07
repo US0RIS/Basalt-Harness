@@ -47,8 +47,37 @@ class AdaptiveBudget:
         self.iterations = self.tool_calls = self.repairs = self.gen_tokens = self.verifications = 0
         self.start = time.monotonic()
         self.extensions: list[str] = []
+        self.control_revision = 0
 
     force_stop: str | None = None     # set by durability guards (stagnation, deterministic failure): explicit stop reason
+
+    @classmethod
+    def restore(cls, profile, snapshot, overrides=None):
+        """Restore consumed work and every ceiling; elapsed time excludes downtime."""
+        b = cls(profile, float(snapshot.get("difficulty",.5)), overrides)
+        for key in ("iterations","tool_calls","repairs","verifications"):
+            setattr(b,key,int(snapshot.get(key,0)))
+        b.gen_tokens = int(snapshot.get("generated_tokens",0))
+        for key,attr,override in (("max_iterations","max_iterations","iterations"),("max_tool_calls","max_tool_calls","tool_calls"),
+                                  ("max_repairs","max_repairs","repairs"),("max_generated_tokens","max_gen_tokens","gen_tokens"),
+                                  ("wall_s","wall_s","wall_s")):
+            value = snapshot.get(key,getattr(b,attr))
+            # Explicit current configuration remains a ceiling, including after
+            # a task is reopened under stricter operator configuration.
+            if override in (overrides or {}):
+                value = min(value,overrides[override])
+            setattr(b,attr,value)
+        b.iteration_ceiling = snapshot.get("iteration_ceiling",b.iteration_ceiling)
+        if "iterations" in (overrides or {}):
+            limit = overrides["iterations"]
+            b.iteration_ceiling = min(limit,b.iteration_ceiling) if b.iteration_ceiling is not None else limit
+        b.repair_cap = int(snapshot.get("repair_cap",b.repair_cap))
+        if "repairs" in (overrides or {}):
+            b.repair_cap = min(b.repair_cap,overrides["repairs"])
+        b.extensions = list(snapshot.get("extensions") or [])
+        b.control_revision = int(snapshot.get("control_revision",0))
+        b.start -= max(0.,float(snapshot.get("elapsed_s",0)))
+        return b
 
     def exhausted(self) -> str | None:
         if self.force_stop:
@@ -77,7 +106,8 @@ class AdaptiveBudget:
                 "max_iterations": self.max_iterations, "tool_calls": self.tool_calls, "max_tool_calls": self.max_tool_calls,
                 "repairs": self.repairs, "max_repairs": self.max_repairs, "generated_tokens": self.gen_tokens, "max_generated_tokens": self.max_gen_tokens, "wall_s": self.wall_s,
                 "verifications": self.verifications, "elapsed_s": round(time.monotonic() - self.start, 2),
-                "extensions": self.extensions}
+                "extensions": list(self.extensions), "control_revision": self.control_revision,
+                "iteration_ceiling": self.iteration_ceiling, "repair_cap": self.repair_cap}
 
 
 @dataclass

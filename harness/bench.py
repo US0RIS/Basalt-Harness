@@ -1,7 +1,7 @@
 """Representative inference workloads with deterministic answer checks (speed AND quality).
 
-Five workload classes: conversation, prose, structured output, long-context prefill, tool calling.
-Every item has an exact/regex/JSON check so a configuration that is faster but wrong is visible.
+Eight workload classes: conversation, prose, structured output, long-context prefill, tool calling, mathematics, coding, multimodal.
+Every item has an independent check so a configuration that is faster but wrong is visible.
 Pure Python: no model needed to build items or run checks (see tests); `run_items` needs an adapter.
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ import time
 from .adapters import GenResult, request_session
 from .config import Sampling
 
-WORKLOADS = ("conversation", "prose", "structured", "long_context", "tool_calling")
+WORKLOADS = ("conversation", "prose", "structured", "long_context", "tool_calling", "mathematics", "coding", "multimodal")
 
 _WORDS = ("amber basalt cedar delta ember fjord glacier harbor indigo juniper kelp lantern meadow nectar obsidian pine quartz "
           "ridge saffron tundra umber valley willow xenon yarrow zenith").split()
@@ -99,31 +99,54 @@ def build_items(seed: int = 2026, long_chars: int = 90_000, which=WORKLOADS) -> 
         max_tokens=200, tools=tools)
     add("tool_calling", "tool-add", [{"role": "user", "content": "Use the tool to add 1234 and 5678."}],
         tool_check("add", lambda a: a.get("a") == 1234 and a.get("b") == 5678), max_tokens=200, tools=tools)
+    from .bench_workloads import evaluation_items, image_item
+    items.extend(evaluation_items(which))
+    if "multimodal" in which:
+        items.append(image_item(seed))
     return items
 
 
-def run_items(adapter, items, *, repeats=1, sampling=None, think=False, log=None, rep_offset=0) -> list[dict]:
+def run_items(adapter, items, *, repeats=1, sampling=None, think=False, log=None, rep_offset=0, provider=None) -> list[dict]:
     """Run items against an adapter. Rows carry speed, quality (`correct`) and native telemetry labelled by source."""
     from .basalt_backend import timings_summary
+    from .bench_workloads import grade_item, grading_provider
+    if provider is None and any(it.get("needs_grader") for it in items):
+        try:
+            provider = grading_provider(adapter)
+        except Exception:
+            provider = None
     s = sampling or Sampling(temperature=0.0, top_p=1.0, top_k=1, seed=0, max_output_tokens=1024)
     rows = []
     for rep in range(rep_offset, rep_offset + repeats):
         for it in items:
+            why = None
+            if it.get("needs_vision") and not adapter.supports_vision():
+                why = "backend/model does not advertise vision"
+            if it.get("needs_grader") and provider is None:
+                why = "no independently self-tested code-grading sandbox"
+            if why:
+                rows.append({"kind": it["kind"], "id": it["id"], "rep": rep, "correct": None,
+                             "grading_status": "unavailable", "detail": why})
+                if log:
+                    log(f"  {it['id']}#{rep}: unavailable: {why}")
+                continue
             t0 = time.perf_counter()
             tok = request_session.set(f"bench-{it['id']}-{rep}")
             try:
                 r: GenResult = adapter.chat(it["messages"], tools=it.get("tools"), sampling=s, think=think,
                                             json_schema=it.get("json_schema"), max_tokens=it.get("max_tokens"))
-                ok = bool(it["check"](r.content, r))
+                inference_s = time.perf_counter() - t0
+                ok, grade = grade_item(it, r.content, r, provider)
                 ts = timings_summary(r.native_metrics)
-                row = {"kind": it["kind"], "id": it["id"], "rep": rep, "correct": ok, "seconds": time.perf_counter() - t0,
+                row = {"kind": it["kind"], "id": it["id"], "rep": rep, "correct": ok, "seconds": inference_s, "grading_seconds": time.perf_counter() - t0 - inference_s,
+                       "grading_status": grade.get("status", "graded"), "grade": grade,
                        "ttft_s": r.ttft_s, "prompt_tokens": r.prompt_tokens, "completion_tokens": r.completion_tokens,
                        "prefill_tps": r.prefill_tps, "decode_tps": r.decode_tps, "finish_reason": r.finish_reason,
                        "output_sha256": hashlib.sha256((r.content + json.dumps([(t.name, t.arguments) for t in r.tool_calls], sort_keys=True, default=str)).encode()).hexdigest()[:16],
                        "output_preview": (r.content or json.dumps([(t.name, t.arguments) for t in r.tool_calls], default=str))[:160],
                        "telemetry": {k: v for k, v in ts.items() if k in ("draft_acceptance_rate", "avg_accepted_length", "cache_n", "draft_n", "draft_n_accepted", "prefix_cache_hit_ratio")}}
             except Exception as e:     # a failed request is a data point, not a crash
-                row = {"kind": it["kind"], "id": it["id"], "rep": rep, "correct": None, "seconds": time.perf_counter() - t0, "error": str(e)[:300]}
+                row = {"kind": it["kind"], "id": it["id"], "rep": rep, "correct": None, "seconds": time.perf_counter() - t0, "grading_status": "execution_error", "error": str(e)[:300]}
             finally:
                 request_session.reset(tok)
             rows.append(row)
@@ -133,12 +156,16 @@ def run_items(adapter, items, *, repeats=1, sampling=None, think=False, log=None
 
 
 def summarize(rows: list[dict]) -> dict:
-    """Per-kind and overall speed/quality. Speeds exclude failed requests; accuracy counts them as wrong."""
+    """Per-kind and overall speed/quality. Exclude unsupported tasks from the accuracy denominator; count execution errors as failures."""
+    from .measurement import workload_throughput
     def agg(rs):
         ok = [r for r in rs if r.get("correct") is not None]
+        eligible = [r for r in rs if r.get("grading_status") != "unavailable"]
         med = lambda k: (statistics.median(v) if (v := [r[k] for r in ok if isinstance(r.get(k), (int, float))]) else None)
-        return {"n": len(rs), "accuracy": (sum(1 for r in rs if r.get("correct")) / len(rs)) if rs else None,
+        return {"n": len(rs), "accuracy": (sum(1 for r in eligible if r.get("correct")) / len(eligible)) if eligible else None,
+                "graded": len(ok), "unavailable": len(rs) - len(eligible),
                 "median_seconds": med("seconds"), "median_ttft_s": med("ttft_s"), "median_decode_tps": med("decode_tps"),
-                "median_prefill_tps": med("prefill_tps"), "errors": sum(1 for r in rs if r.get("correct") is None)}
+                "median_prefill_tps": med("prefill_tps"), "errors": sum(1 for r in eligible if r.get("correct") is None),
+                "throughput": workload_throughput(rs)}
     kinds = sorted({r["kind"] for r in rows})
     return {"overall": agg(rows), "by_kind": {k: agg([r for r in rows if r["kind"] == k]) for k in kinds}}

@@ -47,6 +47,33 @@ class ToolCall:
     parse_error: str | None = None
 
 
+class StreamIntervals:
+    """Bounded online statistics for nonempty streamed text chunks.
+
+    Transport chunks can contain multiple tokens; never label this as exact
+    per-token latency. Native engine metrics remain authoritative.
+    """
+    def __init__(self):
+        self.last = None
+        self.count = 0
+        self.total = 0.0
+        self.maximum = 0.0
+
+    def observe(self, now):
+        if self.last is not None:
+            elapsed = max(0.0, now - self.last)
+            self.count += 1
+            self.total += elapsed
+            self.maximum = max(self.maximum, elapsed)
+        self.last = now
+
+    def metrics(self):
+        return {"interval_count": self.count,
+                "mean_ms": self.total * 1000 / self.count if self.count else None,
+                "max_ms": self.maximum * 1000 if self.count else None,
+                "source": "client_stream_chunks"}
+
+
 @dataclass
 class GenResult:
     content: str = ""
@@ -396,6 +423,7 @@ class OllamaAdapter(Adapter):
         resp = _request(self._url("/api/chat"), payload, {}, self.config.request_timeout_s)
         watcher = _CancelWatcher(resp, cancel)
         content_parts, think_parts = [], []
+        intervals = StreamIntervals()
         try:
             for line in _iter_lines(resp, watcher):
                 if not line:
@@ -409,8 +437,11 @@ class OllamaAdapter(Adapter):
                 msg = obj.get("message") or {}
                 piece_t = msg.get("thinking") or ""
                 piece_c = msg.get("content") or ""
-                if (piece_t or piece_c) and res.ttft_s is None:
-                    res.ttft_s = time.perf_counter() - t0
+                if piece_t or piece_c:
+                    now = time.perf_counter()
+                    intervals.observe(now)
+                    if res.ttft_s is None:
+                        res.ttft_s = now - t0
                 if piece_t:
                     think_parts.append(piece_t)
                     if on_token:
@@ -435,6 +466,9 @@ class OllamaAdapter(Adapter):
                     res.finish_reason = obj.get("done_reason") or "stop"
                     res.prompt_tokens = obj.get("prompt_eval_count")
                     res.completion_tokens = obj.get("eval_count")
+                    load = obj.get("load_duration")
+                    if isinstance(load, (int, float)) and not isinstance(load, bool) and load >= 0:
+                        res.native_metrics["load_duration_s"] = load / 1e9
                     pd, ed = obj.get("prompt_eval_duration"), obj.get("eval_duration")
                     if pd and res.prompt_tokens:
                         res.prefill_tps = res.prompt_tokens / (pd / 1e9)
@@ -451,6 +485,7 @@ class OllamaAdapter(Adapter):
             res.finish_reason = "cancelled"
         elif not res.finish_reason:
             raise BackendError("malformed", "stream ended without a done message (incomplete generation)")
+        res.native_metrics["stream_chunk_latency"] = intervals.metrics()
         _finish(res, "".join(content_parts), "".join(think_parts), native)
         return res
 
@@ -614,10 +649,36 @@ class OpenAICompatAdapter(Adapter):
         self._extend_payload(payload, think=use_think)
         res = GenResult(model=payload["model"])
         t0 = time.perf_counter()
-        resp = _request(self._url("/chat/completions"), payload, self._headers(), self.config.request_timeout_s)
+        try:
+            resp = _request(self._url("/chat/completions"), payload, self._headers(), self.config.request_timeout_s)
+        except BackendError as exc:
+            # Negotiate only an explicit schema-feature rejection before any bytes
+            # have been streamed. Other errors (including invalid schemas, auth,
+            # capacity, and interrupted streams) must not be silently retried.
+            msg = exc.message.lower()
+            unsupported = (exc.kind == "http" and msg.startswith(("http 400:", "http 422:"))
+                           and any(k in msg for k in ("response_format", "json_schema"))
+                           and any(k in msg for k in ("unsupported", "not supported", "unrecognized", "unknown parameter", "extra inputs are not permitted")))
+            if json_schema is None or not unsupported or (cancel is not None and cancel.is_set()):
+                raise
+            retry = dict(payload)
+            retry.pop("response_format", None)
+            instruction = "Return only JSON conforming to this schema (prompt guidance, not constrained decoding): " + json.dumps(json_schema, ensure_ascii=False, sort_keys=True)
+            ms = [dict(m) for m in payload["messages"]]
+            if ms and ms[0]["role"] == "system" and isinstance(ms[0].get("content"), str):
+                ms[0]["content"] += "\n\n" + instruction
+            else:
+                ms.insert(0, {"role": "system", "content": instruction})
+            retry["messages"] = ms
+            resp = _request(self._url("/chat/completions"), retry, self._headers(), self.config.request_timeout_s)
+            res.native_metrics["structured_output"] = {"mode": "prompt_only", "schema_enforced": False, "reason": "native_schema_unsupported"}
+        else:
+            if json_schema is not None:
+                res.native_metrics["structured_output"] = {"mode": "native_schema_requested", "schema_enforced": None}
         res.request_id = self._note_response(resp)
         watcher = _CancelWatcher(resp, cancel)
         content_parts, think_parts = [], []
+        intervals = StreamIntervals()
         partial_calls: dict[int, dict] = {}
         try:
             for line in _iter_lines(resp, watcher):
@@ -647,8 +708,11 @@ class OpenAICompatAdapter(Adapter):
                     d = ch.get("delta") or {}
                     pt = d.get("reasoning_content") or d.get("reasoning") or ""
                     pc = d.get("content") or ""
-                    if (pt or pc) and res.ttft_s is None:
-                        res.ttft_s = time.perf_counter() - t0
+                    if pt or pc:
+                        now = time.perf_counter()
+                        intervals.observe(now)
+                        if res.ttft_s is None:
+                            res.ttft_s = now - t0
                     if pt:
                         think_parts.append(pt)
                         if on_token:
@@ -689,6 +753,7 @@ class OpenAICompatAdapter(Adapter):
             raise BackendError("malformed", "stream ended without finish_reason (incomplete generation)")
         if res.decode_tps is None and res.completion_tokens and res.ttft_s is not None and res.total_s > res.ttft_s:
             res.decode_tps = res.completion_tokens / (res.total_s - res.ttft_s)
+        res.native_metrics["stream_chunk_latency"] = intervals.metrics()
         _finish(res, "".join(content_parts), "".join(think_parts), native)
         return res
 

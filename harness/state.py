@@ -21,6 +21,7 @@ class TaskState:
     operator_acceptance: list = field(default_factory=list)
     plan: dict | None = None
     plan_validation: dict | None = None
+    execution_plan: dict | None = None                 # advisory dependency-ordered steps; never a substitute for the original objective
     variables: dict = field(default_factory=dict)
     assumptions: list = field(default_factory=list)
     notes: list = field(default_factory=list)
@@ -29,6 +30,7 @@ class TaskState:
     candidates: list = field(default_factory=list)       # [{version, solution, answer, status, failures}]
     files_read: list = field(default_factory=list)
     written_files: dict = field(default_factory=dict)    # path -> sha256 at write time (for stale-state detection)
+    code_changes: list = field(default_factory=list)     # exact-diff artifact handles and before/after content hashes
     strategies_used: list = field(default_factory=list)
     active_tools: list = field(default_factory=list)
     loop: list = field(default_factory=list)              # serialized loop items
@@ -105,12 +107,12 @@ class TaskLedger:
     (verification_failures, rejected), which render the newest entries. The objective is set once and never replaced.
     """
     SECTIONS = ("constraints", "requirements", "decisions", "unresolved", "verification_failures", "rejected",
-                "key_numbers", "security")
+                "key_numbers", "security", "code_changes")
     KEEP_NEWEST = {"verification_failures": 12, "rejected": 12}
     TITLES = {"constraints": "Exact constraints", "requirements": "Requirements / deliverables", "decisions": "Decisions",
               "unresolved": "Unresolved questions", "verification_failures": "Verification failures",
               "rejected": "Rejected approaches (with reasons)", "key_numbers": "Key numbers",
-              "security": "Security restrictions"}
+              "security": "Security restrictions", "code_changes": "Code changes (exact diffs in artifacts)"}
 
     def __init__(self, d: dict | None = None):
         d = d or {}
@@ -163,6 +165,8 @@ class TaskLedger:
                     self.add("rejected", f"candidate v{cand.get('version')} rejected: " + "; ".join(fails[:3]))
         for q in c.get("open_questions") or []:
             self.add("unresolved", q)
+        for change in state.code_changes:
+            self.add("code_changes", change)
         for src in [state.request] + [str(x) for x in c.get("hard_constraints") or []]:
             for m in _NUM_RE.findall(src)[:40]:
                 m = m.strip()

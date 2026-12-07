@@ -83,6 +83,67 @@ def gpus() -> list[dict]:
     return out
 
 
+def pcie_telemetry(*, activity=True) -> dict:
+    """Actual NVIDIA link parameters and optional sampled RX/TX rates in MB/s.
+
+    Unsupported driver fields (including some WDDM drivers) stay unavailable.
+    dmon throughput is device-wide, not attributable to a specific process.
+    """
+    query = ["nvidia-smi", "--query-gpu=index,pcie.link.gen.current,pcie.link.gen.max,pcie.link.width.current,pcie.link.width.max",
+             "--format=csv,noheader,nounits"]
+    rows = {}
+    raw = _run(query, timeout=3)
+    def number(v):
+        return int(v) if re.fullmatch(r"\d+", v) else None
+    for line in (raw or "").splitlines():
+        parts = [x.strip() for x in line.split(",")]
+        if len(parts) == 5 and parts[0].isdigit():
+            rows[int(parts[0])] = dict(zip(("generation_current", "generation_max", "width_current", "width_max"), map(number, parts[1:])))
+    if activity:
+        output = _run(["nvidia-smi", "dmon", "-s", "t", "-c", "1"], timeout=3)
+        header = None
+        for line in (output or "").splitlines():
+            fields = line.lstrip("# ").split()
+            if line.lstrip().startswith("#"):
+                if {"gpu", "rxpci", "txpci"} <= set(fields):
+                    header = fields
+                continue
+            if header and len(fields) == len(header):
+                record = dict(zip(header, fields))
+                if record["gpu"].isdigit():
+                    row = rows.setdefault(int(record["gpu"]), {})
+                    row.update(rx_mb_s=number(record["rxpci"]), tx_mb_s=number(record["txpci"]))
+    for row in rows.values():
+        row.setdefault("rx_mb_s", None)
+        row.setdefault("tx_mb_s", None)
+    return {"devices": [{"index": i, **row} for i, row in sorted(rows.items())],
+            "source": "nvidia-smi link query; dmon PCIe throughput (MB/s)" if activity else "nvidia-smi link query",
+            "scope": "device-wide; not process-attributed",
+            "activity_available": any(r.get("rx_mb_s") is not None or r.get("tx_mb_s") is not None for r in rows.values())}
+
+
+def numa_topology() -> dict:
+    """OS-reported NUMA topology; no implied memory binding."""
+    from pathlib import Path
+    nodes = []
+    if sys.platform.startswith("linux"):
+        for p in sorted(Path("/sys/devices/system/node").glob("node[0-9]*")):
+            try:
+                nodes.append({"node": int(p.name[4:]), "cpus": (p / "cpulist").read_text().strip()})
+            except (OSError, ValueError):
+                continue
+        return {"nodes": nodes, "source": "linux sysfs", "available": bool(nodes)}
+    if os.name == "nt":
+        try:
+            import ctypes
+            high = ctypes.c_ulong()
+            if ctypes.windll.kernel32.GetNumaHighestNodeNumber(ctypes.byref(high)):
+                return {"highest_node_number": high.value, "source": "GetNumaHighestNodeNumber", "available": True}
+        except (AttributeError, OSError):
+            pass
+    return {"available": False, "source": "no supported NUMA topology API on this host"}
+
+
 def cpu() -> dict:
     flags = []
     if sys.platform.startswith("linux"):
@@ -108,6 +169,9 @@ def detect() -> dict:
          "ram_total_gb": round(total / 2**30, 1) if total else None,
          "ram_available_gb": round(avail / 2**30, 1) if avail else None, "gpus": g,
          "wsl": "microsoft" in platform.release().lower()}
+    d["numa"] = numa_topology()
+    if any(x.get("vendor") == "nvidia" for x in g):
+        d["pcie"] = pcie_telemetry(activity=False)
     d["profile"] = suggest_profile(d)
     return d
 
@@ -175,6 +239,8 @@ def sample() -> dict:
     g = gpus()
     s["gpus"] = [{k: x.get(k) for k in ("name", "util_pct", "vram_used_mb", "vram_total_mb", "temp_c", "power_w")}
                  for x in g if x.get("vendor") == "nvidia"]
+    if s["gpus"]:
+        s["pcie"] = pcie_telemetry()
     if not s["gpus"]:
         s["gpu_note"] = "no GPU telemetry source available (nvidia-smi not found)"
     return s
@@ -210,4 +276,13 @@ class ResourceMonitor:
                 for src,dst in [('vram_used_mb','sampled_peak_vram_mb'),('util_pct','sampled_peak_util_pct')]:
                     v=g.get(src)
                     if isinstance(v,(int,float)):d[dst]=v if d[dst] is None else max(v,d[dst])
-        return {'samples':len(samples),'sampled_peak_ram_gb':peak('ram_used_gb'),'sampled_peak_cpu_pct':peak('cpu_pct'),'gpus':list(by.values()),'interval_s':self.interval,'sensor_error':self.error,'scope':'whole system; sampled peaks, not per-process exact maxima'}
+        pcie = {}
+        for s in samples:
+            for link in (s.get("pcie") or {}).get("devices", []):
+                dst = pcie.setdefault(link["index"], {"index": link["index"], "sampled_peak_rx_mb_s": None, "sampled_peak_tx_mb_s": None})
+                for key in ("rx", "tx"):
+                    v = link.get(key + "_mb_s")
+                    field = "sampled_peak_" + key + "_mb_s"
+                    if isinstance(v, (int, float)):
+                        dst[field] = v if dst[field] is None else max(v, dst[field])
+        return {'pcie': list(pcie.values()), 'samples':len(samples),'sampled_peak_ram_gb':peak('ram_used_gb'),'sampled_peak_cpu_pct':peak('cpu_pct'),'gpus':list(by.values()),'interval_s':self.interval,'sensor_error':self.error,'scope':'whole system; sampled peaks, not per-process exact maxima'}

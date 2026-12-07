@@ -160,7 +160,7 @@ ROUTES = [
     ("POST", r"/approvals/\w+/(approve|deny)", "approve"),
     ("GET", r"/v1/audit|/v1/memory", "admin"),
     ("POST", r"/v1/jobs|/v1/jobs/\w+/(pause|resume|cancel|restart)|/v1/tasks/\w+/(cancel|resume)|"
-             r"/v1/memory/\d+/(approve|reject|delete)", "admin"),
+             r"/v1/jobs/\w+/retry-node|/v1/tasks/\w+/(amend-plan|budget)|/v1/memory/\d+/(approve|reject|delete)", "admin"),
 ]
 
 
@@ -248,6 +248,7 @@ class HarnessServer:
                     return None
                 if scope in ("admin", "approve"):
                     srv.h.store.audit(dec.principal, f"http:{method} {u.path}", scope, "allowed")
+                self.principal = dec.principal
                 return u
 
             def do_GET(self):
@@ -421,10 +422,37 @@ class HarnessServer:
                     except ValueError as e:
                         return self._json(400, {"error": {"message": str(e)}})
                     return self._json(201, {"job": jid})
+                m = re.fullmatch(r"/v1/jobs/(\w+)/retry-node", path)
+                if m:
+                    node = body.get("node")
+                    if not isinstance(node, str) or not node or len(node) > 200:
+                        return self._json(400, {"error": {"message": "valid node id required"}})
+                    ok = srv.jobs().retry_node(m.group(1), node)
+                    return self._json(200 if ok else 409, {"ok": ok})
                 m = re.fullmatch(r"/v1/jobs/(\w+)/(pause|resume|cancel|restart)", path)
                 if m:
                     ok = getattr(srv.jobs(), m.group(2))(m.group(1))
                     return self._json(200 if ok else 409, {"ok": ok})
+                m = re.fullmatch(r"/v1/tasks/(\w+)/budget", path)
+                if m:
+                    from .budget_control import update
+                    try:
+                        result = update(h,m.group(1),body,self.principal)
+                    except KeyError:
+                        return self._json(404,{"error":{"message":"no such task"}})
+                    except ValueError as e:
+                        return self._json(409,{"error":{"message":str(e)}})
+                    return self._json(200,result)
+                m = re.fullmatch(r"/v1/tasks/(\w+)/amend-plan", path)
+                if m:
+                    from .operator_plan import amend_task_plan
+                    try:
+                        plan = amend_task_plan(h, m.group(1), body, self.principal)
+                    except KeyError:
+                        return self._json(404, {"error": {"message": "no such task"}})
+                    except ValueError as e:
+                        return self._json(409, {"error": {"message": str(e)}})
+                    return self._json(200, {"plan_id": plan["_id"], "amendments": plan["_amendments"]})
                 m = re.fullmatch(r"/v1/tasks/(\w+)/(cancel|resume)", path)
                 if m:
                     if m.group(2) == "cancel":

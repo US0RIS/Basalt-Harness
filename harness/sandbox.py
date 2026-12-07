@@ -228,6 +228,81 @@ class Provider:
         return p
 
 
+class UnavailableProvider(Provider):
+    """An explicitly selected unavailable provider is not permission to execute on the host."""
+    def __init__(self, data_dir, settings, name, reason):
+        self.name = name
+        super().__init__(data_dir, settings)
+        self.reason = reason
+        self.iso.notes.append(reason)
+
+    def available(self):
+        return False, self.reason
+
+    def run(self, spec, cancel=None):
+        return ExecResult("sandbox_error", None, "", self.reason, 0, self.iso.to_dict())
+
+
+class WindowsSandboxProvider(Provider):
+    """Experimental transport, explicit opt-in only; not independently verified."""
+    name = "windows_sandbox"
+
+    def __init__(self, data_dir, settings):
+        super().__init__(data_dir, settings)
+        self.executable = shutil.which("wsb.exe") if IS_WINDOWS else None
+        self.iso = Isolation(self.name, "limited", notes=[
+            "VM configuration requests disabled network and redirection; actual guarantees are unverified",
+            "Writable result staging is not a quota or a security boundary; workspace writeback and process caps unsupported",
+        ])
+
+    def available(self):
+        if not IS_WINDOWS:
+            return False, "Windows Sandbox requires Windows 11 24H2 or newer"
+        if not self.settings.get("windows_sandbox_enabled"):
+            return False, "operator must explicitly enable experimental Windows Sandbox transport"
+        runtime = self.settings.get("windows_sandbox_python_dir")
+        if not self.executable or not runtime or not (Path(runtime) / "python.exe").is_file():
+            return False, "wsb.exe and a trusted separate guest Python distribution are required"
+        return True, "CLI and guest runtime discovered; VM execution not self-tested"
+
+    def run(self, spec, cancel=None):
+        from .windows_sandbox import run_vm
+        return run_vm(self, spec, cancel)
+
+
+class HyperVContainerProvider(Provider):
+    """Explicit Windows-container Hyper-V isolation; unverified transport."""
+    name = "hyperv"
+
+    def __init__(self, data_dir, settings):
+        super().__init__(data_dir, settings)
+        self.executable = shutil.which("docker.exe") if IS_WINDOWS else None
+        self.iso = Isolation(self.name, "limited", notes=[
+            "requests a separate Hyper-V utility VM and offline networking; real isolation not yet self-tested",
+            "read-only staged inputs; process count and disk quotas not enforced",
+        ])
+
+    def available(self):
+        from .hyperv_container import local_cli, local_env
+        if not IS_WINDOWS or not self.settings.get("hyperv_enabled") or not self.executable:
+            return False, "requires explicit opt-in and a local Windows Docker engine"
+        image = self.settings.get("hyperv_image")
+        if not isinstance(image, str) or not image or image.startswith("-"):
+            return False, "operator must configure a trusted preinstalled Windows image with Python"
+        try:
+            p = subprocess.run(local_cli(self.executable)+["info", "--format", "{{.OSType}}"],
+                               env=local_env(),capture_output=True,text=True,timeout=10,check=False)
+            if p.returncode or p.stdout.strip() != "windows":
+                return False, "local Docker engine is not running Windows containers"
+        except (OSError, subprocess.TimeoutExpired):
+            return False, "local Windows Docker engine unavailable"
+        return True, "Windows engine discovered; Hyper-V execution and isolation unverified"
+
+    def run(self, spec, cancel=None):
+        from .hyperv_container import run_container
+        return run_container(self, spec, cancel)
+
+
 class NativeProvider(Provider):
     name = "native"
 
@@ -1280,7 +1355,8 @@ class IsolationUnavailable(RuntimeError):
 class SandboxManager:
     ORDER = ["docker", "landlock", "appcontainer", "wsl", "restricted", "native"]
     CLASSES = {"native": NativeProvider, "restricted": RestrictedProvider, "landlock": LandlockProvider,
-               "docker": DockerProvider, "appcontainer": WindowsAppContainerProvider, "wsl": WslProvider}
+               "docker": DockerProvider, "appcontainer": WindowsAppContainerProvider, "wsl": WslProvider,
+               "windows_sandbox": WindowsSandboxProvider, "hyperv": HyperVContainerProvider}
 
     def __init__(self, data_dir: Path, settings: dict):
         self.data_dir = Path(data_dir)
@@ -1327,12 +1403,15 @@ class SandboxManager:
                     chosen = p
                     if want == "auto" and p.iso.level == "strong":
                         break         # stop once a strong provider is confirmed
+            if chosen is None and want != "auto":
+                chosen = UnavailableProvider(self.data_dir, self.settings, want,
+                                             "selected provider unavailable: " + str(self.report.get(want, {}).get("detail")))
             self.selected = chosen or NativeProvider(self.data_dir, self.settings)
             return self.selected
 
     def capabilities(self, run_self_test: bool = True) -> dict:
         """Probe EVERY provider on this host (not only the first strong one) and return their guarantee tables."""
-        return {name: self._probe(name, run_self_test)[1] for name in self.ORDER}
+        return {name: self._probe(name, run_self_test)[1] for name in dict.fromkeys(self.ORDER + list(self.CLASSES))}
 
     def run(self, spec: ExecSpec, cancel=None, *, require_strong: bool = False, authorized_weak: bool = False) -> ExecResult:
         """Fail closed: never silently fall back to a weaker provider.  Non-strong execution needs
