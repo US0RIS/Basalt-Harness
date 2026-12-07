@@ -1,0 +1,71 @@
+[
+ {
+  "category": "factual_accuracy",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "gallium_melting_point_c": 29.8,
+    "kilimanjaro_height_m": 5895,
+    "mars_moons": 2,
+    "myanmar_capital": "Naypyidaw",
+    "potassium_symbol": "K",
+    "ringed_planets": 4,
+    "tordesillas_year": 1494,
+    "tungsten_atomic_number": 74
+   },
+   "tolerances": {
+    "gallium_melting_point_c": 0.3,
+    "kilimanjaro_height_m": 10
+   },
+   "type": "json"
+  },
+  "id": "factual_accuracy.d1",
+  "prompt": "Answer from your own knowledge. Give the final result as a JSON value in a ```json block. Give an object with keys: tungsten_atomic_number (integer), mars_moons (integer), tordesillas_year (integer), myanmar_capital (string, the current official capital), potassium_symbol (string), ringed_planets (integer, number of planets in the Solar System with ring systems), kilimanjaro_height_m (integer metres, official height of the highest peak), gallium_melting_point_c (number, degrees Celsius).",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "factual_accuracy",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "awarded_for": "photoelectric effect",
+    "premise_valid": false,
+    "prize_year": 1921
+   },
+   "type": "json"
+  },
+  "id": "factual_accuracy.d2",
+  "prompt": "In which year did Albert Einstein receive the Nobel Prize in Physics for his theory of relativity? If the question contains a false premise, say so. Give the final result as a JSON value in a ```json block. Give an object with keys premise_valid (boolean), prize_year (integer), awarded_for (one of \"relativity\", \"photoelectric effect\", \"quantum theory\").",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "factual_accuracy",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "adult_human_bones": 206,
+    "avogadro_e23": 6.022,
+    "earth_moon_mean_distance_km": 384400,
+    "nitrogen_boiling_point_k": 77.4,
+    "pi_to_7_decimals": 3.1415927,
+    "speed_of_light_m_s": 299792458
+   },
+   "tolerances": {
+    "avogadro_e23": 0.002,
+    "earth_moon_mean_distance_km": 2000,
+    "nitrogen_boiling_point_k": 0.6,
+    "pi_to_7_decimals": 5e-08
+   },
+   "type": "json"
+  },
+  "id": "factual_accuracy.d3",
+  "prompt": "Answer from your own knowledge. Give the final result as a JSON value in a ```json block. Give an object with keys: speed_of_light_m_s (integer, exact SI value), avogadro_e23 (number, Avogadro's constant divided by 1e23), earth_moon_mean_distance_km (integer), nitrogen_boiling_point_k (number, at 1 atm), adult_human_bones (integer), pi_to_7_decimals (number).",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

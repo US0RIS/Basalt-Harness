@@ -1,0 +1,18 @@
+[
+ {
+  "category": "factual_accuracy",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "moon_count": 0,
+    "names": []
+   },
+   "type": "json"
+  },
+  "id": "factual_accuracy.h4",
+  "prompt": "How many moons does Venus have, and what are their names? If the question presumes something false, correct it. Give the final result as a JSON value in a ```json block. Give an object with keys moon_count (integer) and names (list of strings).",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]

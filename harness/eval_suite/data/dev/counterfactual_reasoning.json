@@ -1,0 +1,41 @@
+[
+ {
+  "category": "counterfactual_reasoning",
+  "constraints": [],
+  "grader": {
+   "expected": 90,
+   "type": "numeric"
+  },
+  "id": "counterfactual_reasoning.d1",
+  "prompt": "Structural equations: X = 2, Y = 17 (independent of X), Z = 9, T = 6*X + Y + Z. Now intervene: set X to the current value of Y, leaving Y and Z unchanged. By how much does T change (new T minus old T)? End your reply with a line of the form `Answer: <value>`.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "counterfactual_reasoning",
+  "constraints": [],
+  "grader": {
+   "expected": -3,
+   "type": "numeric"
+  },
+  "id": "counterfactual_reasoning.d2",
+  "prompt": "A deterministic causal model has equations (evaluated in order): A = 2; B = min(A, A) * 2; C = (A + B) mod 11 + 3; D = C * B - 7; E = min(B, A) * 4; F = min(B, E) * 1. An intervention do(B = 1) replaces the equation(s) of the intervened variable(s) with the given constant(s); all other equations remain. By how much does F change relative to the un-intervened model (new F minus old F)? End your reply with a line of the form `Answer: <value>`.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "counterfactual_reasoning",
+  "constraints": [],
+  "grader": {
+   "expected": 2,
+   "type": "numeric"
+  },
+  "id": "counterfactual_reasoning.d3",
+  "prompt": "A project has tasks with durations in minutes {'A': 8, 'B': 10, 'C': 12, 'D': 11, 'E': 6, 'F': 9} and prerequisites {'A': [], 'B': [], 'C': ['A'], 'D': ['A', 'B'], 'E': ['C', 'D'], 'F': ['B']} (unlimited parallel workers; a task starts when all its prerequisites are done). Counterfactual: had task A taken 3 minutes longer, by how many minutes would the total project completion time have been delayed (0 if not at all)? End your reply with a line of the form `Answer: <value>`.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

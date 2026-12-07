@@ -1,0 +1,45 @@
+[
+ {
+  "category": "instruction_following",
+  "constraints": [
+   {
+    "id": "header",
+    "kind": "regex",
+    "text": "header row",
+    "value": "^\\|\\s*Planet\\s*\\|\\s*Moons\\s*\\|\\s*Year\\s*\\|"
+   },
+   {
+    "id": "four_rows",
+    "kind": "table_rows",
+    "text": "4 data rows",
+    "value": 4
+   },
+   {
+    "id": "sorted_desc",
+    "kind": "table_sorted_desc",
+    "text": "sorted by Moons descending, no ties",
+    "value": 1
+   },
+   {
+    "id": "total_line",
+    "kind": "table_total_matches",
+    "text": "final Total moons line matches the sum",
+    "value": 1
+   },
+   {
+    "id": "nothing_else",
+    "kind": "no_regex",
+    "text": "no other text",
+    "value": "(?im)^(?!\\||total moons:).+\\S"
+   }
+  ],
+  "grader": {
+   "type": "constraints"
+  },
+  "id": "instruction_following.h4",
+  "prompt": "Produce a markdown table of exactly 4 planets (data rows) with columns `Planet | Moons | Year` where Year is the orbital period in Earth years rounded to a whole number, rows sorted by Moons in descending order (any planets you like, but no repeated Moons value). After the table, add a final line exactly of the form `Total moons: N` where N is the sum of the Moons column. Output nothing else.",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]

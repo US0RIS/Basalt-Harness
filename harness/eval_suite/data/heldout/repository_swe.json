@@ -1,0 +1,100 @@
+[
+ {
+  "category": "repository_swe",
+  "constraints": [],
+  "grader": {
+   "cases": [
+    {
+     "call": "(_run([('put','a',1),('put','b',2),('get','a'),('put','c',3),('get','a'),('get','b')]),)",
+     "expected": [
+      1,
+      1,
+      null
+     ],
+     "id": "t0"
+    },
+    {
+     "call": "(_run([('put','a',1),('tick',9),('get','a'),('tick',1),('get','a')]),)",
+     "expected": [
+      1,
+      null
+     ],
+     "id": "t1"
+    },
+    {
+     "call": "(_run([('put','a',1),('tick',5),('put','b',2),('tick',5),('put','c',3),('get','a'),('get','b'),('get','c')]),)",
+     "expected": [
+      null,
+      2,
+      3
+     ],
+     "id": "t2"
+    },
+    {
+     "call": "(_run([('put','a',1),('put','b',2),('tick',10),('put','c',3),('put','d',4),('get','c'),('get','d')]),)",
+     "expected": [
+      3,
+      4
+     ],
+     "id": "t3"
+    },
+    {
+     "call": "(_run([('put','a',1),('get','a'),('get','x'),('put','b',2),('put','c',3),('stats',)]),)",
+     "expected": [
+      1,
+      null,
+      {
+       "evictions": 1,
+       "hits": 1,
+       "misses": 1
+      }
+     ],
+     "id": "t4"
+    },
+    {
+     "call": "(_run([('put','a',1),('tick',10),('get','a'),('stats',)]),)",
+     "expected": [
+      null,
+      {
+       "evictions": 0,
+       "hits": 0,
+       "misses": 1
+      }
+     ],
+     "id": "t5"
+    },
+    {
+     "call": "(_run([('put','a',1),('put','a',2),('get','a'),('stats',)]),)",
+     "expected": [
+      2,
+      {
+       "evictions": 0,
+       "hits": 1,
+       "misses": 0
+      }
+     ],
+     "id": "t6"
+    }
+   ],
+   "files": {
+    "ttl_cache.py": "class TTLCache:\n    def __init__(self, capacity, ttl, clock):\n        self.cap, self.ttl, self.clock = capacity, ttl, clock\n        self.data = {}   # key -> (value, stored_at)\n        self.order = []  # least recently used first\n\n    def put(self, key, value):\n        if key in self.data:\n            self.order.remove(key)\n        elif len(self.data) >= self.cap:\n            old = self.order.pop(0)\n            del self.data[old]\n        self.data[key] = (value, self.clock())\n        self.order.append(key)\n\n    def get(self, key, default=None):\n        if key not in self.data:\n            return default\n        value, at = self.data[key]\n        if self.clock() - at > self.ttl:\n            del self.data[key]\n            self.order.remove(key)\n            return default\n        return value\n"
+   },
+   "kind": "repo",
+   "prelude": "import ttl_cache\n\nclass _C:\n    t = 0\n    def __call__(self):\n        return self.t\n\ndef _run(script):\n    clk = _C()\n    c = ttl_cache.TTLCache(2, 10, clk)\n    out = []\n    for op in script:\n        if op[0] == 'put':\n            c.put(op[1], op[2])\n        elif op[0] == 'get':\n            out.append(c.get(op[1]))\n        elif op[0] == 'tick':\n            clk.t += op[1]\n        elif op[0] == 'stats':\n            out.append(c.stats())\n    return out\n",
+   "type": "program"
+  },
+  "id": "repository_swe.h4",
+  "prompt": "Repository `ttlcache` contains these files:\n\n# file: ttl_cache.py\n```python\nclass TTLCache:\n    def __init__(self, capacity, ttl, clock):\n        self.cap, self.ttl, self.clock = capacity, ttl, clock\n        self.data = {}   # key -> (value, stored_at)\n        self.order = []  # least recently used first\n\n    def put(self, key, value):\n        if key in self.data:\n            self.order.remove(key)\n        elif len(self.data) >= self.cap:\n            old = self.order.pop(0)\n            del self.data[old]\n        self.data[key] = (value, self.clock())\n        self.order.append(key)\n\n    def get(self, key, default=None):\n        if key not in self.data:\n            return default\n        value, at = self.data[key]\n        if self.clock() - at > self.ttl:\n            del self.data[key]\n            self.order.remove(key)\n            return default\n        return value\n```\n\nFix and extend `TTLCache`: (1) `get` must mark an entry as most recently used; (2) an entry is valid only while its age is strictly less than ttl (age >= ttl means expired); (3) expired entries must not count against capacity (purge them before evicting a live one); (4) add `stats()` returning {'hits', 'misses', 'evictions'} where an expired lookup counts as a miss and only capacity-driven removal of a live entry counts as an eviction.\nIf you have file tools, edit the files in the workspace. Otherwise (or additionally) reply with the COMPLETE new contents of every file you change, each in its own fenced block whose first line is `# file: <name>`.",
+  "requires": {
+   "tools": false
+  },
+  "split": "heldout",
+  "tags": [
+   "repo"
+  ],
+  "version": "1",
+  "workspace_files": {
+   "ttl_cache.py": "class TTLCache:\n    def __init__(self, capacity, ttl, clock):\n        self.cap, self.ttl, self.clock = capacity, ttl, clock\n        self.data = {}   # key -> (value, stored_at)\n        self.order = []  # least recently used first\n\n    def put(self, key, value):\n        if key in self.data:\n            self.order.remove(key)\n        elif len(self.data) >= self.cap:\n            old = self.order.pop(0)\n            del self.data[old]\n        self.data[key] = (value, self.clock())\n        self.order.append(key)\n\n    def get(self, key, default=None):\n        if key not in self.data:\n            return default\n        value, at = self.data[key]\n        if self.clock() - at > self.ttl:\n            del self.data[key]\n            self.order.remove(key)\n            return default\n        return value\n"
+  }
+ }
+]

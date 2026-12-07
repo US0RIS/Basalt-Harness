@@ -1,0 +1,8 @@
+{
+  "name": "research_report",
+  "description": "Research a topic with citations, then turn the findings into a short verified report.",
+  "steps": [
+    {"id": "gather", "mode": "research", "prompt": "Research this topic using primary sources where possible. Quote and cite every key fact: {input}"},
+    {"id": "report", "mode": "standard", "prompt": "Write a 300-word report for a technical reader from these cited findings. Keep every citation [E...] attached to its claim:\n\n{gather}"}
+  ]
+}

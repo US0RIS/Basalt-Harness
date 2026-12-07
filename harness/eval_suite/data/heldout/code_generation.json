@@ -1,0 +1,91 @@
+[
+ {
+  "category": "code_generation",
+  "constraints": [],
+  "grader": {
+   "cases": [
+    {
+     "call": "('the quick brown fox jumps over the lazy dog', 10)",
+     "expected": [
+      "the quick",
+      "brown fox",
+      "jumps over",
+      "the lazy",
+      "dog"
+     ],
+     "id": "c0"
+    },
+    {
+     "call": "('a b c', 1)",
+     "expected": [
+      "a",
+      "b",
+      "c"
+     ],
+     "id": "c1"
+    },
+    {
+     "call": "('', 5)",
+     "expected": [],
+     "id": "c2"
+    },
+    {
+     "call": "('supercalifragilistic is long', 8)",
+     "expected": [
+      "supercalifragilistic",
+      "is long"
+     ],
+     "id": "c3"
+    },
+    {
+     "call": "('aaa bbb ccc', 7)",
+     "expected": [
+      "aaa bbb",
+      "ccc"
+     ],
+     "id": "c4"
+    },
+    {
+     "call": "('aaa bbb ccc', 8)",
+     "expected": [
+      "aaa bbb",
+      "ccc"
+     ],
+     "id": "c5"
+    },
+    {
+     "call": "('one', 3)",
+     "expected": [
+      "one"
+     ],
+     "id": "c6"
+    },
+    {
+     "call": "('  spaced   out  words ', 6)",
+     "expected": [
+      "spaced",
+      "out",
+      "words"
+     ],
+     "id": "c7"
+    },
+    {
+     "call": "('x y z w', 3)",
+     "expected": [
+      "x y",
+      "z w"
+     ],
+     "id": "c8"
+    }
+   ],
+   "function": "wrap_text",
+   "kind": "function",
+   "type": "program"
+  },
+  "id": "code_generation.h4",
+  "prompt": "Write `wrap_text(text, width)` that greedily wraps `text` (split on any whitespace, words joined by single spaces) into a list of lines each at most `width` characters. A word longer than width gets its own line, unbroken. Empty text gives []. Complete function in a ```python block.",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.harness/
+.harness-state/
+.worktrees/
+*.zip
+!reports/**
+.claude/
+
+.venv/
+dist/
+*.egg-info/
+harness.json

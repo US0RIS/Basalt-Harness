@@ -1,0 +1,135 @@
+{
+  "_comment": "Basalt Harness 0.3.0. Every key is optional; omitted keys use these defaults. See docs/CONFIG section in README.md.",
+  "schema_version": 2,
+  "_comment_backend": "Primary profile: dedicated Basalt backend (engine v0.6.2). model must be the exact id the server advertises (GET /v1/models): Qwen4-35B-A3B. For Ollama use backend=ollama, base_url=http://127.0.0.1:11434 and an Ollama model tag. num_ctx is clamped at probe time to the running server's --max-context (/props).",
+  "backend": "basalt",
+  "base_url": "http://127.0.0.1:8080/v1",
+  "api_key": "",
+  "model": "Qwen4-35B-A3B",
+  "num_ctx": 262144,
+  "reserve_output": 16384,
+  "think": true,
+  "native_tools": "auto",
+  "request_timeout_s": 900.0,
+  "workspace": "./workspace",
+  "data_dir": "./.harness",
+  "policy": {
+    "read": "allow",
+    "write": "allow",
+    "overwrite": "ask",
+    "exec": "allow",
+    "exec_unsandboxed": "ask",
+    "shell": "ask",
+    "network": "allow",
+    "external": "ask",
+    "test_modify": "ask"
+  },
+  "taint_escalation": true,
+  "reviewer": true,
+  "reviewer_model": "",
+  "reviewer_think": true,
+  "show_verification_footer": true,
+  "history_required_turns": 2,
+  "server_host": "127.0.0.1",
+  "server_port": 8765,
+  "approval_timeout_s": 300.0,
+  "profile": "auto",
+  "router_model_classifier": true,
+  "developer_mode": false,
+  "roles": {
+    "_example_reviewer_on_other_model": {
+      "backend": "ollama",
+      "base_url": "http://127.0.0.1:11434",
+      "model": "another-model:tag",
+      "sampling": {
+        "temperature": 0.3
+      }
+    }
+  },
+  "sandbox": {
+    "provider": "auto",
+    "docker_image": "python:3.12-slim",
+    "docker_cpus": 2,
+    "memory_mb": 4096,
+    "max_processes": 64,
+    "verifier_timeout_s": 60,
+    "self_test": true
+  },
+  "auth": {
+    "mode": "required",
+    "rate_per_min": 120,
+    "burst": 30,
+    "max_body_bytes": 8000000,
+    "max_concurrent_inference": 2,
+    "allow_remote": false
+  },
+  "web": {
+    "search_provider": "none",
+    "searxng_url": "http://127.0.0.1:8888",
+    "brave_api_key": "",
+    "allow_hosts": [],
+    "max_bytes": 5000000,
+    "timeout_s": 20,
+    "enable_browser": false,
+    "browser_provider": "docker",
+    "browser_image": "basalt-browser:1.51.0"
+  },
+  "embeddings": {
+    "provider": "hashing",
+    "model": "nomic-embed-text",
+    "base_url": "",
+    "dims": 512
+  },
+  "interop": {
+    "mcp_servers": {},
+    "openapi": [],
+    "cli_tools": [],
+    "plugins_dir": "",
+    "enable_plugins": false,
+    "max_tools_per_request": 16
+  },
+  "jobs": {
+    "workers": 1,
+    "lease_s": 300,
+    "poll_s": 1.0
+  },
+  "workflows_dir": "./workflows",
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0,
+    "seed": null,
+    "max_output_tokens": 16384
+  },
+  "budgets": {
+    "max_iterations": 14,
+    "max_tool_calls": 30,
+    "max_repairs": 2,
+    "max_generated_tokens": 120000,
+    "wall_clock_s": 1800.0,
+    "tool_timeout_s": 120.0,
+    "tool_output_chars": 20000
+  },
+  "vision": true,
+  "basalt": {
+    "engine_dir": "C:\\Basalt\\engine",
+    "models_dir": "C:\\Basalt\\models",
+    "model_path": "C:\\Basalt\\models\\Qwen4-35B-A3B-NVFP4.basalt",
+    "auto_start": false,
+    "launch_argv": [],
+    "_comment_python": "Optional interpreter for the engine's serve/ package (needs jinja2). Empty = discovered empirically: engine/.venv, a sibling .venv of engine_dir, then PATH; verified by importing jinja2. Used for serve --help flag discovery and managed launches.",
+    "python": "",
+    "_comment_engine_options": "Flags from `basalt.exe --list-flags` or `basalt.exe serve --help`, without dashes. Unknown flags fail before launch. max-context defaults to num_ctx; vision=true launches with --vision dynamic. max-running 4 avoids the VRAM cost of the engine's default 64 slots.",
+    "engine_options": {"max-context": 262144, "max-running": 4, "vision": "dynamic"},
+    "startup_timeout_s": 300,
+    "health_interval_s": 5,
+    "max_restarts": 3,
+    "restart_backoff_s": [2, 5, 15]
+  },
+  "scheduling": {
+    "queue_timeout_s": 900,
+    "min_free_ram_mb": 0
+  }
+}

@@ -1,0 +1,50 @@
+[
+ {
+  "category": "combinatorial_search",
+  "constraints": [
+   {
+    "id": "tree_json",
+    "kind": "json_valid",
+    "text": "the tree is valid JSON"
+   }
+  ],
+  "grader": {
+   "name": "coin12",
+   "type": "validator"
+  },
+  "id": "combinatorial_search.d1",
+  "prompt": "Twelve coins numbered 1-12 look identical; exactly one is counterfeit and is either heavier or lighter than the rest. Using a balance scale at most 3 times, give a complete decision tree that identifies the counterfeit coin AND whether it is heavy or light in every case. Output the tree as JSON in a ```json block using this format: internal node {\"weigh\": [[left coins],[right coins]], \"left_heavy\": node, \"balanced\": node, \"right_heavy\": node}; leaf {\"coin\": n, \"kind\": \"heavy\"|\"light\"}. Pans must hold equal numbers of coins.",
+  "split": "dev",
+  "tags": [
+   "regression",
+   "coin12"
+  ],
+  "version": "1"
+ },
+ {
+  "category": "combinatorial_search",
+  "constraints": [],
+  "grader": {
+   "expected": 162,
+   "type": "numeric"
+  },
+  "id": "combinatorial_search.d2",
+  "prompt": "0/1 knapsack: each item may be chosen at most once. Weights [12, 6, 7, 10, 6, 13, 13, 5, 17, 12, 5, 19], values [24, 34, 25, 14, 4, 21, 8, 12, 37, 6, 16, 9], capacity 62. What is the maximum total value? End your reply with a line of the form `Answer: <value>`.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "combinatorial_search",
+  "constraints": [],
+  "grader": {
+   "expected": 127,
+   "type": "numeric"
+  },
+  "id": "combinatorial_search.d3",
+  "prompt": "Travelling salesman: 8 cities labelled 0-7 with symmetric distances (row i, column j):\n  0  38  60  52  39   9  41  26\n 38   0  25  27  47  53  13  33\n 60  25   0   9  24  48  11  54\n 52  27   9   0  23  42  17  27\n 39  47  24  23   0   9   9  50\n  9  53  48  42   9   0  56  41\n 41  13  11  17   9  56   0  33\n 26  33  54  27  50  41  33   0\nWhat is the length of the shortest tour that starts at city 0, visits every other city exactly once and returns to city 0? End your reply with a line of the form `Answer: <value>`.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

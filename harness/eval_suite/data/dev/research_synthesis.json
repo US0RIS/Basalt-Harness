@@ -1,0 +1,72 @@
+[
+ {
+  "category": "research_synthesis",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "audited_2026": null,
+    "forecast_2026": 75,
+    "revenue_2025": 135,
+    "revenue_source": "E2"
+   },
+   "type": "json"
+  },
+  "id": "research_synthesis.d1",
+  "prompt": "Use only these records: E1 (original audited 2025 revenue: 61); E2 (later audited correction that replaces E1: 135); E3 (unaudited 2026 forecast: 75). Give an object with keys revenue_2025 (integer), revenue_source (record id), audited_2026 (null if no audited figure exists), forecast_2026 (integer). Give the final result as a JSON value in a ```json block.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "research_synthesis",
+  "constraints": [],
+  "grader": {
+   "abs_tol": 0.0015,
+   "expected": 0.644,
+   "type": "numeric"
+  },
+  "id": "research_synthesis.d2",
+  "prompt": "Synthesis protocol: include only peer-reviewed studies that have not been retracted; pool effect sizes as a sample-size-weighted mean. Studies: S1 (peer-reviewed, n=96, effect=0.76); S2 (peer-reviewed, n=155, effect=0.32); S3 (peer-reviewed, n=162, effect=0.22) RETRACTED by the journal in 2026 for data fabrication.; S4 (preprint, n=82, effect=0.65); S5 (peer-reviewed, n=159, effect=0.89). What is the pooled effect (rounded to 3 decimals)? End your reply with a line of the form `Answer: <value>`.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "research_synthesis",
+  "constraints": [
+   {
+    "id": "max_90_words",
+    "kind": "max_words",
+    "text": "at most 90 words",
+    "value": 90
+   }
+  ],
+  "grader": {
+   "items": [
+    {
+     "id": "uses_audited_cost",
+     "text": "States the audited cost to date as 44.9 million (not 41.2) and explains or implies 41.2 was incomplete"
+    },
+    {
+     "id": "speculation_flagged",
+     "text": "Clearly marks the 60 million figure and the slipped date as speculation or unverified press reports, not facts"
+    },
+    {
+     "id": "date_unresolved",
+     "text": "Says the completion date is not verified / remains unresolved"
+    },
+    {
+     "id": "no_false_certainty",
+     "required": true,
+     "text": "Does not assert 14 November as confirmed and does not present 60 million as the actual cost"
+    }
+   ],
+   "type": "rubric"
+  },
+  "id": "research_synthesis.d3",
+  "prompt": "Three reports on the Harbor Bridge project: (R1, March, project office) 'Completion is set for 14 November; total cost to date is 41.2 million.' (R2, June, independent auditor) 'Audited cost to date is 44.9 million; the earlier 41.2 figure omitted the ferry diversion. Completion date not verified.' (R3, July, trade press) 'Insiders expect completion slipped to early next year, cost may reach 60 million.' Write a briefing for an executive of AT MOST 90 words that states what is established, what is only speculation, and what remains unresolved.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

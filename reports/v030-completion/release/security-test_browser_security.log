@@ -1,0 +1,12 @@
+# command: python -m unittest tests.test_browser_security
+# git-head: 770e7d2b063a547ab4426de6593b93c5df1808e1
+# git-dirty: false
+# started_utc: 2026-12-06T19:07:31Z
+# finished_utc: 2026-12-06T19:08:18Z
+# python: 3.14.5 win32
+# exit: 0
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 45.834s
+
+OK

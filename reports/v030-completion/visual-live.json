@@ -1,0 +1,32 @@
+{
+  "model": "qwen3-vl:8b-instruct",
+  "backend": "ollama",
+  "prompt": "Describe what you see in this image: list each shape with its colour and transcribe any text exactly.",
+  "reply": "- Shape: Square, Colour: Red\n- Text: HELLO 42",
+  "image": {
+    "sha256": "194f51276a39d3ddfe895f6a038ea0eb102c1dcb5d5b401426ae614d3d6b8c2b",
+    "bytes": 5689,
+    "width": 720,
+    "height": 400
+  },
+  "assert_mentions_red": true,
+  "assert_mentions_42": true,
+  "total_s": 53.610354500007816,
+  "prompt_tokens": 1063,
+  "judge": {
+    "scores": {
+      "objective_fulfillment": 5.0,
+      "completeness": 5.0,
+      "visual_quality": 5.0,
+      "composition_layout": 5.0,
+      "legibility": 5.0,
+      "artifact_free": 5.0
+    },
+    "overall": 5.0,
+    "passed": true,
+    "defects": [],
+    "observations": []
+  },
+  "elapsed_s": 61.78079605102539,
+  "passed": true
+}

@@ -1,0 +1,21 @@
+# command: python -m unittest tests.test_security_paths
+# git-head: 770e7d2b063a547ab4426de6593b93c5df1808e1
+# git-dirty: false
+# started_utc: 2026-12-06T19:05:33Z
+# finished_utc: 2026-12-06T19:07:31Z
+# python: 3.14.5 win32
+# exit: 0
+C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-a609d08f74811eeba\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=676, family=2, type=1, proto=0, laddr=('192.168.1.19', 56357), raddr=('192.168.1.19', 56358)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-a609d08f74811eeba\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=840, family=2, type=1, proto=0, laddr=('192.168.1.19', 56377), raddr=('192.168.1.19', 56378)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................................C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-a609d08f74811eeba\tests\test_security_paths.py:410: ResourceWarning: unclosed file <_io.BufferedReader name=4>
+  with DevServer(BASE, argv=[sys.executable, "-c", code], allow_command=True, ready_timeout=15):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.
+----------------------------------------------------------------------
+Ran 39 tests in 118.242s
+
+OK

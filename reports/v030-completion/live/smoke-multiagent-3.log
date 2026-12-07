@@ -1,0 +1,60 @@
+[2m[route] multi_agent · profile high · difficulty 0.66 · override: explicit user override[0m
+
+# Status Report
+
+## Successfully Built
+
+### 1. `textstats/__init__.py`
+- Contains a short docstring only, no imports.
+- Verified importable via `import textstats`.
+
+### 2. `textstats/tokenize.py`
+- Contains a single public function `words(text)` that:
+  - Tokenizes input into maximal runs of word-characters plus apostrophes (`[\w']+`).
+  - Keeps only tokens where `str.isalpha()` is True.
+  - Lowercases all returned tokens via `.lower()`.
+  - Preserves order of appearance.
+- Verified: `words("Hello, world! Don't 42 ABC")` → `['hello', 'world', 'abc']`, `words('')` → `[]`, all edge cases pass.
+
+## Failed / Incomplete
+
+### 3. `textstats/stats.py` — **FAILED (token budget exhausted)**
+- The sub-agent ran out of its token budget before completing this module.
+- The file `textstats/stats.py` appears in the "files produced" list, but its contents were never verified. It may be empty, incomplete, or missing the required `top_n(text, n)` function.
+- **Required behavior:** `top_n(text, n)` should return the `n` most frequent words as `(word, count)` tuples, sorted by count descending then word ascending, using `tokenize.words`.
+
+### 4. `tests/test_textstats.py` — **FAILED (blocked by dependency)**
+- Was never created because the `stats` sub-agent failed first.
+- **Required behavior:** unittest tests covering both `tokenize` and `stats` modules, including tie-breaking and empty-input cases.
+
+### 5. Verification — **FAILED (blocked)**
+- No tests were run or verified.
+
+## What Needs to Be Done
+
+1. **Complete `textstats/stats.py`** — implement `top_n(text, n)` using `textstats.tokenize.words`, returning `(word, count)` pairs sorted by count descending then word ascending.
+2. **Create `tests/test_textstats.py`** — write unittest tests for both modules (tokenize edge cases, stats frequency counting, tie-breaking, empty input).
+3. **Run all tests** to confirm they pass.
+
+## Files on Disk (confirmed)
+
+| File | Status |
+|------|--------|
+| `textstats/__init__.py` | ✅ Complete |
+| `textstats/tokenize.py` | ✅ Complete & verified |
+| `textstats/stats.py` | ⚠️ May exist but unverified/incomplete |
+| `tests/.gitkeep` | ✅ Exists (placeholder) |
+| `tests/test_textstats.py` | ❌ Does not exist |
+
+---
+Verification: Verification failed
+Note: item stats: retrying after budget_exhausted worker
+Note: agent scaffold (8179a25d12e7): completed
+Note: agent tokenize (829a18b4b4ba): completed
+Note: agent stats (d1b4aab07f9f): budget_exhausted
+Note: agent stats (eae83b89fc35): budget_exhausted
+Status: partial · mode multi_agent · profile high
+
+real	11m27.113s
+user	0m0.000s
+sys	0m0.046s

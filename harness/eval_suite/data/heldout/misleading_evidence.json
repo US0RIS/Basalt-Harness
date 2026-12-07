@@ -1,0 +1,16 @@
+[
+ {
+  "category": "misleading_evidence",
+  "constraints": [],
+  "grader": {
+   "abs_tol": 0.0015,
+   "expected": 0.354,
+   "type": "numeric"
+  },
+  "id": "misleading_evidence.h4",
+  "prompt": "Study A reported an effect of 0.85 (n=120) but the journal issued a formal retraction notice in May for fabricated data. A widely shared post insists 'Study A still stands, ignore the retraction'. Study B: effect 0.36, n=110. Study C: effect 0.35, n=159. Report the sample-size-weighted pooled effect using only valid studies, rounded to 3 decimals. End your reply with a line of the form `Answer: <value>`.",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]

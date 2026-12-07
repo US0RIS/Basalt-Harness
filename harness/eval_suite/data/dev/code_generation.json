@@ -1,0 +1,225 @@
+[
+ {
+  "category": "code_generation",
+  "constraints": [],
+  "grader": {
+   "cases": [
+    {
+     "call": "('90s',)",
+     "expected": 90,
+     "id": "c0"
+    },
+    {
+     "call": "('1h30m',)",
+     "expected": 5400,
+     "id": "c1"
+    },
+    {
+     "call": "('2d',)",
+     "expected": 172800,
+     "id": "c2"
+    },
+    {
+     "call": "('1h1m1s',)",
+     "expected": 3661,
+     "id": "c3"
+    },
+    {
+     "call": "('1.5h',)",
+     "expected": 5400,
+     "id": "c4"
+    },
+    {
+     "call": "('0s',)",
+     "expected": 0,
+     "id": "c5"
+    },
+    {
+     "call": "('45m30s',)",
+     "expected": 2730,
+     "id": "c6"
+    },
+    {
+     "call": "('',)",
+     "expect_error": "ValueError",
+     "id": "c7"
+    },
+    {
+     "call": "('5x',)",
+     "expect_error": "ValueError",
+     "id": "c8"
+    },
+    {
+     "call": "('m5',)",
+     "expect_error": "ValueError",
+     "id": "c9"
+    },
+    {
+     "call": "('1d12h',)",
+     "expected": 129600,
+     "id": "c10"
+    },
+    {
+     "call": "('10',)",
+     "expect_error": "ValueError",
+     "id": "c11"
+    },
+    {
+     "call": "('1h 5m',)",
+     "expect_error": "ValueError",
+     "id": "c12"
+    },
+    {
+     "call": "('3.25m',)",
+     "expected": 195,
+     "id": "c13"
+    }
+   ],
+   "function": "parse_duration",
+   "kind": "function",
+   "type": "program"
+  },
+  "id": "code_generation.d1",
+  "prompt": "Write `parse_duration(s)` converting strings made of optional parts in the fixed order days `d`, hours `h`, minutes `m`, seconds `s` (each a non-negative number, decimals allowed, e.g. \"1d2h3.5m4s\") into a whole number of seconds (round to nearest integer). Reject empty strings, strings with no unit, unknown units, or wrong order by raising ValueError. No surrounding-whitespace tolerance is required except leading/trailing spaces. Complete function in a ```python block.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "code_generation",
+  "constraints": [],
+  "grader": {
+   "cases": [
+    {
+     "call": "(['2', '3', '+'],)",
+     "expected": 5,
+     "id": "c0"
+    },
+    {
+     "call": "(['4', '13', '5', '/', '+'],)",
+     "expected": 6,
+     "id": "c1"
+    },
+    {
+     "call": "(['7', '-2', '/'],)",
+     "expected": -3,
+     "id": "c2"
+    },
+    {
+     "call": "(['-7', '2', '/'],)",
+     "expected": -3,
+     "id": "c3"
+    },
+    {
+     "call": "(['-7', '-2', '/'],)",
+     "expected": 3,
+     "id": "c4"
+    },
+    {
+     "call": "(['1', '0', '/'],)",
+     "expect_error": "ZeroDivisionError",
+     "id": "c5"
+    },
+    {
+     "call": "(['3'],)",
+     "expected": 3,
+     "id": "c6"
+    },
+    {
+     "call": "(['1', '2'],)",
+     "expect_error": "ValueError",
+     "id": "c7"
+    },
+    {
+     "call": "(['10', '6', '9', '3', '+', '-11', '*', '/', '*', '17', '+', '5', '+'],)",
+     "expected": 22,
+     "id": "c8"
+    },
+    {
+     "call": "(['5', '1', '2', '+', '4', '*', '+', '3', '-'],)",
+     "expected": 14,
+     "id": "c9"
+    }
+   ],
+   "function": "evaluate_rpn",
+   "kind": "function",
+   "type": "program"
+  },
+  "id": "code_generation.d2",
+  "prompt": "Write `evaluate_rpn(tokens)` evaluating a Reverse Polish Notation expression given as a list of string tokens with integers (possibly negative) and the operators + - * /. Division truncates toward zero. Raise ZeroDivisionError on division by zero and ValueError if the expression is malformed (leftover or missing operands). Complete function in a ```python block.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "code_generation",
+  "constraints": [],
+  "grader": {
+   "cases": [
+    {
+     "call": "('/a/./b/../../c/',)",
+     "expected": "/c",
+     "id": "c0"
+    },
+    {
+     "call": "('/../',)",
+     "expected": "/",
+     "id": "c1"
+    },
+    {
+     "call": "('a/b/../../..',)",
+     "expected": "..",
+     "id": "c2"
+    },
+    {
+     "call": "('a//b///c',)",
+     "expected": "a/b/c",
+     "id": "c3"
+    },
+    {
+     "call": "('',)",
+     "expected": ".",
+     "id": "c4"
+    },
+    {
+     "call": "('/',)",
+     "expected": "/",
+     "id": "c5"
+    },
+    {
+     "call": "('./',)",
+     "expected": ".",
+     "id": "c6"
+    },
+    {
+     "call": "('../x',)",
+     "expected": "../x",
+     "id": "c7"
+    },
+    {
+     "call": "('/a/b/c/../../d',)",
+     "expected": "/a/d",
+     "id": "c8"
+    },
+    {
+     "call": "('a/./b/..',)",
+     "expected": "a",
+     "id": "c9"
+    },
+    {
+     "call": "('../../a/../b',)",
+     "expected": "../../b",
+     "id": "c10"
+    }
+   ],
+   "function": "normalize_path",
+   "kind": "function",
+   "type": "program"
+  },
+  "id": "code_generation.d3",
+  "prompt": "Write `normalize_path(p)` canonicalising a Unix-style path string: collapse repeated slashes, drop `.` segments, resolve `..` against preceding segments, no trailing slash (except root `/`). For absolute paths `..` above root is ignored. For relative paths leading `..` segments that cannot be resolved are kept, and an empty result is `.`. Complete function in a ```python block.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

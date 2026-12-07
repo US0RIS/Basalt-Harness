@@ -1,0 +1,557 @@
+{
+ "generated_utc": "2026-12-06T19:08:53Z",
+ "root": "C:\\Users\\emmet\\Downloads\\basalt-harness-0.3.0-implementation\\basalt-harness",
+ "git_head": "0d21eb0ea039149f31b4a21a370f2ce44f2a2039",
+ "strict": false,
+ "release_ready": false,
+ "summary": {
+  "gates": 17,
+  "passed": 7,
+  "failed_blocking": [
+   "a_requirements_audited",
+   "e_acceptance_A_to_H",
+   "f_dynamic_subagents",
+   "g_live_model_evals",
+   "h_dashboard",
+   "i_crash_recovery_live",
+   "j_package_smoke",
+   "k_independent_audit",
+   "l_documents"
+  ],
+  "failed_advisory": [
+   "z_cross_platform_runs"
+  ]
+ },
+ "gates": [
+  {
+   "id": "a_requirements_audited",
+   "title": "Every requirement audited; none unaudited/not_implemented/partial among implementation, acceptance and validation items",
+   "mandatory": true,
+   "status": "fail",
+   "checks": [
+    {
+     "label": "coverage.json vs requirements.json",
+     "type": "requirements_audited",
+     "ok": false,
+     "findings": [
+      "853 problem(s) over 853 requirements",
+      "S0.0-01: status 'unaudited' (not audited)",
+      "S0.0-02: status 'unaudited' (not audited)",
+      "S0.0-03: status 'unaudited' (not audited)",
+      "S0.0-04: status 'unaudited' (not audited)",
+      "S0.0-05: status 'unaudited' (not audited)",
+      "S0.0-06: status 'unaudited' (not audited)",
+      "S0.0-07: status 'unaudited' (not audited)",
+      "S1.0-01: status 'unaudited' (not audited)",
+      "S1.0-02: status 'unaudited' (not audited)",
+      "S1.0-03: status 'unaudited' (not audited)",
+      "S1.0-04: status 'unaudited' (not audited)",
+      "S1.0-05: status 'unaudited' (not audited)",
+      "S1.0-06: status 'unaudited' (not audited)",
+      "S1.0-07: status 'unaudited' (not audited)",
+      "S1.0-08: status 'unaudited' (not audited)",
+      "S1.0-09: status 'unaudited' (not audited)",
+      "S1.0-10: status 'unaudited' (not audited)",
+      "S1.0-11: status 'unaudited' (not audited)",
+      "S1.0-12: status 'unaudited' (not audited)",
+      "S1.0-13: status 'unaudited' (not audited)",
+      "S1.0-14: status 'unaudited' (not audited)",
+      "S1.0-15: status 'unaudited' (not audited)",
+      "S2.0-01: status 'unaudited' (not audited)",
+      "S2.0-02: status 'unaudited' (not audited)",
+      "S2.1-01: status 'unaudited' (not audited)",
+      "S2.1-02: status 'unaudited' (not audited)",
+      "S2.1-03: status 'unaudited' (not audited)",
+      "S2.1-04: status 'unaudited' (not audited)",
+      "S2.1-05: status 'unaudited' (not audited)",
+      "S2.1-06: status 'unaudited' (not audited)",
+      "S2.1-07: status 'unaudited' (not audited)",
+      "S2.1-08: status 'unaudited' (not audited)",
+      "S2.1-09: status 'unaudited' (not audited)",
+      "S2.1-10: status 'unaudited' (not audited)",
+      "S2.2-01: status 'unaudited' (not audited)",
+      "S2.2-02: status 'unaudited' (not audited)",
+      "S2.2-03: status 'unaudited' (not audited)",
+      "S2.2-04: status 'unaudited' (not audited)",
+      "S2.2-05: status 'unaudited' (not audited)",
+      "S2.2-06: status 'unaudited' (not audited)",
+      "... 813 more"
+     ],
+     "evidence": {
+      "status_counts": {
+       "unaudited": 853
+      },
+      "requirements": 853
+     }
+    }
+   ]
+  },
+  {
+   "id": "b_coverage_references",
+   "title": "Every referenced implementation symbol, test and evidence path exists",
+   "mandatory": true,
+   "status": "pass",
+   "checks": [
+    {
+     "label": "coverage-check",
+     "type": "coverage_check",
+     "ok": true,
+     "findings": [],
+     "evidence": {
+      "records": 853,
+      "refs_checked": {
+       "implementation": 0,
+       "tests": 0,
+       "evidence": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_regression_suite",
+   "title": "Full regression suite log: fresh, 0 failures, 0 errors",
+   "mandatory": true,
+   "status": "pass",
+   "checks": [
+    {
+     "label": "unittest discover",
+     "type": "test_log",
+     "ok": true,
+     "findings": [],
+     "evidence": {
+      "ran": 565,
+      "skipped": 15,
+      "failures": 0,
+      "errors": 0,
+      "final": "OK (skipped=15)",
+      "freshness": "log newer than latest source change"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d_security_suites",
+   "title": "Security suites passed (sandbox, paths, browser)",
+   "mandatory": true,
+   "status": "pass",
+   "checks": [
+    {
+     "label": "tests.test_sandbox_security",
+     "type": "test_log",
+     "ok": true,
+     "findings": [],
+     "evidence": {
+      "ran": 22,
+      "skipped": 9,
+      "failures": 0,
+      "errors": 0,
+      "final": "OK (skipped=9)",
+      "freshness": "log newer than latest source change"
+     }
+    },
+    {
+     "label": "tests.test_security_paths",
+     "type": "test_log",
+     "ok": true,
+     "findings": [],
+     "evidence": {
+      "ran": 39,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "final": "OK",
+      "freshness": "log newer than latest source change"
+     }
+    },
+    {
+     "label": "tests.test_browser_security",
+     "type": "test_log",
+     "ok": true,
+     "findings": [],
+     "evidence": {
+      "ran": 10,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "final": "OK",
+      "freshness": "log newer than latest source change"
+     }
+    }
+   ]
+  },
+  {
+   "id": "e_acceptance_A_to_H",
+   "title": "Acceptance demonstrations A-H: raw measurements exist and meet their evidence criteria",
+   "mandatory": true,
+   "status": "fail",
+   "checks": [
+    {
+     "label": "A reasoning improvement (raw vs full harness, paired, CIs reported)",
+     "type": "json_criteria",
+     "ok": false,
+     "findings": [
+      "missing evidence file reports/v030-completion/release/acceptance/A-reasoning.json"
+     ],
+     "evidence": {}
+    },
+    {
+     "label": "B autonomous visual application development",
+     "type": "json_criteria",
+     "ok": false,
+     "findings": [
+      "missing evidence file reports/v030-completion/release/acceptance/B-visual-app.json"
+     ],
+     "evidence": {}
+    },
+    {
+     "label": "C long-context operation",
+     "type": "json_criteria",
+     "ok": false,
+     "findings": [
+      "missing evidence file reports/v030-completion/release/acceptance/C-long-context.json"
+     ],
+     "evidence": {}
+    },
+    {
+     "label": "D crash recovery",
+     "type": "json_criteria",
+     "ok": false,
+     "findings": [
+      "missing evidence file reports/v030-completion/release/acceptance/D-crash-recovery.json"
+     ],
+     "evidence": {}
+    },
+    {
+     "label": "E security enforcement (multiple execution paths)",
+     "type": "json_criteria",
+     "ok": false,
+     "findings": [
+      "missing evidence file reports/v030-completion/release/acceptance/E-security.json"
+     ],
+     "evidence": {}
+    },
+    {
+     "label": "F performance optimization (default vs autotuned)",
+     "type": "json_criteria",
+     "ok": false,
+     "findings": [
+      "missing evidence file reports/v030-completion/release/acceptance/F-performance.json"
+     ],
+     "evidence": {}
+    },
+    {
+     "label": "G efficient simple-task handling",
+     "type": "json_criteria",
+     "ok": false,
+     "findings": [
+      "missing evidence file reports/v030-completion/release/acceptance/G-simple-tasks.json"
+     ],
+     "evidence": {}
+    },
+    {
+     "label": "H objective preservation",
+     "type": "json_criteria",
+     "ok": false,
+     "findings": [
+      "missing evidence file reports/v030-completion/release/acceptance/H-objective-preservation.json"
+     ],
+     "evidence": {}
+    }
+   ]
+  },
+  {
+   "id": "f_dynamic_subagents",
+   "title": "Dynamic-subagent acceptance (21.7): integration run and single- vs multi-agent comparison with metrics",
+   "mandatory": true,
+   "status": "fail",
+   "checks": [
+    {
+     "label": "subagent integration + comparison",
+     "type": "json_criteria",
+     "ok": false,
+     "findings": [
+      "missing evidence file reports/v030-completion/release/subagents/comparison.json"
+     ],
+     "evidence": {}
+    }
+   ]
+  },
+  {
+   "id": "g_live_model_evals",
+   "title": "Live-model evaluation results from a real backend model id (not scripted)",
+   "mandatory": true,
+   "status": "fail",
+   "checks": [
+    {
+     "label": "live eval manifest",
+     "type": "json_criteria",
+     "ok": false,
+     "findings": [
+      "missing evidence file reports/v030-completion/release/live-eval/manifest.json"
+     ],
+     "evidence": {}
+    }
+   ]
+  },
+  {
+   "id": "h_dashboard",
+   "title": "Dashboard evidence: screenshots and passing test log",
+   "mandatory": true,
+   "status": "fail",
+   "checks": [
+    {
+     "label": "dashboard screenshots",
+     "type": "glob_files",
+     "ok": false,
+     "findings": [
+      "0 valid file(s) match reports/v030-completion/release/dashboard/*.png; need 5"
+     ],
+     "evidence": {
+      "matched": []
+     }
+    },
+    {
+     "label": "dashboard test log",
+     "type": "test_log",
+     "ok": false,
+     "findings": [
+      "missing log reports/v030-completion/release/dashboard/dashboard-tests.log"
+     ],
+     "evidence": {}
+    }
+   ]
+  },
+  {
+   "id": "i_crash_recovery_live",
+   "title": "Crash recovery demonstrated with a live model",
+   "mandatory": true,
+   "status": "fail",
+   "checks": [
+    {
+     "label": "D with live model",
+     "type": "json_criteria",
+     "ok": false,
+     "findings": [
+      "missing evidence file reports/v030-completion/release/acceptance/D-crash-recovery.json"
+     ],
+     "evidence": {}
+    }
+   ]
+  },
+  {
+   "id": "j_package_smoke",
+   "title": "Package smoke test: fresh venv install of the release zip, CLI + diagnostics + unit subset",
+   "mandatory": true,
+   "status": "fail",
+   "checks": [
+    {
+     "label": "package-smoke.json",
+     "type": "json_criteria",
+     "ok": true,
+     "findings": [],
+     "evidence": {
+      "criteria": {
+       "ok": "pass",
+       "all_steps_zero": "pass",
+       "required_steps": "pass",
+       "version": "pass"
+      }
+     }
+    },
+    {
+     "label": "smoke zip == dist zip",
+     "type": "checksum_matches",
+     "ok": false,
+     "findings": [
+      "missing dist/basalt-harness-0.3.0.zip.sha256"
+     ],
+     "evidence": {}
+    }
+   ]
+  },
+  {
+   "id": "k_independent_audit",
+   "title": "Independent final audit present with no open blocking findings",
+   "mandatory": true,
+   "status": "fail",
+   "checks": [
+    {
+     "label": "audit report",
+     "type": "glob_files",
+     "ok": false,
+     "findings": [
+      "0 valid file(s) match reports/v030-completion/final-audit.md; need 1"
+     ],
+     "evidence": {
+      "matched": []
+     }
+    },
+    {
+     "label": "audit findings",
+     "type": "json_criteria",
+     "ok": false,
+     "findings": [
+      "missing evidence file reports/v030-completion/final-audit.json"
+     ],
+     "evidence": {}
+    }
+   ]
+  },
+  {
+   "id": "l_documents",
+   "title": "Required deliverable documents exist and are updated; NEXT_STEPS defers no mandatory item",
+   "mandatory": true,
+   "status": "fail",
+   "checks": [
+    {
+     "label": "documents",
+     "type": "docs",
+     "ok": false,
+     "findings": [
+      "CHANGELOG.md: unchanged since baseline commit 529cfe1",
+      "CHANGELOG.md: contains stale phrase 'not a production-ready release'",
+      "CHANGELOG.md: contains stale phrase 'partial implementation of the v0.3.0'",
+      "ARCHITECTURE.md: unchanged since baseline commit 529cfe1",
+      "TEST_RESULTS.md: does not mention version 0.3.0",
+      "TEST_RESULTS.md: unchanged since baseline commit 529cfe1",
+      "BENCHMARK_RESULTS.md: does not mention version 0.3.0",
+      "BENCHMARK_RESULTS.md: unchanged since baseline commit 529cfe1",
+      "CAPABILITY_MATRIX.md: does not mention version 0.3.0",
+      "CAPABILITY_MATRIX.md: unchanged since baseline commit 529cfe1",
+      "KNOWN_LIMITATIONS.md: does not mention version 0.3.0",
+      "KNOWN_LIMITATIONS.md: unchanged since baseline commit 529cfe1",
+      "NEXT_STEPS.md: does not mention version 0.3.0",
+      "NEXT_STEPS.md: unchanged since baseline commit 529cfe1",
+      "README.md: contains stale phrase 'Development checkpoint'"
+     ],
+     "evidence": {
+      "freshness_basis": "git diff vs 529cfe1"
+     }
+    },
+    {
+     "label": "NEXT_STEPS.md",
+     "type": "next_steps",
+     "ok": false,
+     "findings": [
+      "contains stale phrase 'Remaining engineering work'",
+      "contains stale phrase 'Do not certify release completion'"
+     ],
+     "evidence": {
+      "requirement_ids_referenced": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "m_no_secrets",
+   "title": "No credentials in the release tree",
+   "mandatory": true,
+   "status": "pass",
+   "checks": [
+    {
+     "label": "tracked files",
+     "type": "secrets",
+     "ok": true,
+     "findings": [],
+     "evidence": {
+      "files_scanned": 337
+     }
+    }
+   ]
+  },
+  {
+   "id": "n_version_consistent",
+   "title": "Version 0.3.0 consistent across harness, pyproject and CHANGELOG",
+   "mandatory": true,
+   "status": "pass",
+   "checks": [
+    {
+     "label": "versions",
+     "type": "version_consistent",
+     "ok": true,
+     "findings": [],
+     "evidence": {}
+    }
+   ]
+  },
+  {
+   "id": "x_dependency_lock",
+   "title": "Dependency lock file present and fully pinned",
+   "mandatory": false,
+   "status": "pass",
+   "checks": [
+    {
+     "label": "requirements.lock",
+     "type": "lockfile",
+     "ok": true,
+     "findings": [],
+     "evidence": {
+      "pins": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "y_ci_matrix",
+   "title": "CI matrix covers Windows/macOS/Linux x 3.11/3.12/3.13 and uploads logs",
+   "mandatory": false,
+   "status": "pass",
+   "checks": [
+    {
+     "label": "ci.yml",
+     "type": "ci_matrix",
+     "ok": true,
+     "findings": [],
+     "evidence": {
+      "os": [
+       "macos-latest",
+       "ubuntu-latest",
+       "windows-latest"
+      ],
+      "python": [
+       "3.11",
+       "3.12",
+       "3.13"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "z_cross_platform_runs",
+   "title": "Archived CI logs from Windows, macOS and Linux runs",
+   "mandatory": false,
+   "status": "fail",
+   "checks": [
+    {
+     "label": "linux",
+     "type": "test_log",
+     "ok": false,
+     "findings": [
+      "missing log reports/v030-completion/release/ci/linux.log"
+     ],
+     "evidence": {}
+    },
+    {
+     "label": "macos",
+     "type": "test_log",
+     "ok": false,
+     "findings": [
+      "missing log reports/v030-completion/release/ci/macos.log"
+     ],
+     "evidence": {}
+    },
+    {
+     "label": "windows",
+     "type": "test_log",
+     "ok": false,
+     "findings": [
+      "missing log reports/v030-completion/release/ci/windows.log"
+     ],
+     "evidence": {}
+    }
+   ]
+  }
+ ]
+}

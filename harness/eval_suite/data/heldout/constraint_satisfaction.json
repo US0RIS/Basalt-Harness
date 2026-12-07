@@ -1,0 +1,65 @@
+[
+ {
+  "category": "constraint_satisfaction",
+  "constraints": [],
+  "grader": {
+   "name": "latin",
+   "params": {
+    "givens": [
+     [
+      2,
+      0,
+      4
+     ],
+     [
+      3,
+      4,
+      2
+     ],
+     [
+      3,
+      1,
+      3
+     ],
+     [
+      3,
+      2,
+      5
+     ],
+     [
+      4,
+      0,
+      2
+     ],
+     [
+      2,
+      2,
+      3
+     ],
+     [
+      0,
+      3,
+      1
+     ],
+     [
+      0,
+      1,
+      5
+     ],
+     [
+      4,
+      3,
+      5
+     ]
+    ],
+    "n": 5
+   },
+   "type": "validator"
+  },
+  "id": "constraint_satisfaction.h4",
+  "prompt": "Fill the 5x5 grid with digits 1-5 so every row and every column contains each digit exactly once. Given cells are fixed ('.' = empty):\n. 5 . 1 .\n. . . . .\n4 . 3 . .\n. 3 5 . 2\n2 . . 5 .\n Give the final result as a JSON value in a ```json block. Use a list of 5 lists of 5 integers.",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]

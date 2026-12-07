@@ -1,0 +1,3852 @@
+{
+  "profile": "generation",
+  "seed": 2026,
+  "allow_behavior_changes": false,
+  "skipped_options": [],
+  "candidates": {
+    "default": {
+      "options": {
+        "max-context": 65536
+      },
+      "labels": {
+        "max-context": "required by workloads"
+      },
+      "argv": [
+        "C:\\Basalt\\engine\\bin\\basalt.exe",
+        "serve",
+        "--python",
+        "C:\\Basalt\\.venv\\Scripts\\python.exe",
+        "--model",
+        "C:\\Basalt\\models\\Qwen4-35B-A3B-NVFP4.basalt",
+        "--host",
+        "127.0.0.1",
+        "--max-context",
+        "65536",
+        "--port",
+        "8080"
+      ],
+      "startup_s": 17.5,
+      "server": {
+        "version": "0.6.2",
+        "max_context": 65536,
+        "features": {
+          "speculative_decoding": {
+            "spec": 8,
+            "mtp_max": 8,
+            "lookup": 3
+          },
+          "expert_cache": {
+            "slots": 1312,
+            "mib": 2214,
+            "total_experts": 10240
+          },
+          "kv": "fp16",
+          "total_slots": 64
+        }
+      },
+      "rows": [
+        {
+          "kind": "conversation",
+          "id": "conv-capital",
+          "rep": 0,
+          "correct": true,
+          "seconds": 0.24550570000428706,
+          "ttft_s": 0.21551239999826066,
+          "prompt_tokens": 35,
+          "completion_tokens": 3,
+          "prefill_tps": 241.4,
+          "decode_tps": 74.3,
+          "finish_reason": "stop",
+          "output_sha256": "29b1b5fa2b8bbf93",
+          "output_preview": "Canberra",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 4,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 3,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.75,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "conversation",
+          "id": "conv-arith",
+          "rep": 0,
+          "correct": true,
+          "seconds": 0.25263730000006035,
+          "ttft_s": 0.21721329999854788,
+          "prompt_tokens": 38,
+          "completion_tokens": 4,
+          "prefill_tps": 291.4,
+          "decode_tps": 91.3,
+          "finish_reason": "stop",
+          "output_sha256": "c7f4d7e32565b106",
+          "output_preview": "391",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 7,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 4,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.5714285714285714,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "conversation",
+          "id": "conv-memory",
+          "rep": 0,
+          "correct": true,
+          "seconds": 0.3369327999826055,
+          "ttft_s": 0.3159299000108149,
+          "prompt_tokens": 63,
+          "completion_tokens": 3,
+          "prefill_tps": 318.8,
+          "decode_tps": 60.0,
+          "finish_reason": "stop",
+          "output_sha256": "405f87ad0c315c39",
+          "output_preview": "Priya",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 11,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 1,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.09090909090909091,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 1.5,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "prose",
+          "id": "prose-lighthouse",
+          "rep": 0,
+          "correct": true,
+          "seconds": 2.5441135999863036,
+          "ttft_s": 0.2416252999973949,
+          "prompt_tokens": 46,
+          "completion_tokens": 336,
+          "prefill_tps": 294.9,
+          "decode_tps": 145.5,
+          "finish_reason": "stop",
+          "output_sha256": "16aaeb54067a8ac8",
+          "output_preview": "The light still burns when he opens his eyes, though the sun has already won the sky. He lies a moment listening to the lamp's low mechanical hum and the wind p",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 143,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 95,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.6643356643356644,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 1.3941908713692945,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-person-0",
+          "rep": 0,
+          "correct": true,
+          "seconds": 0.5224655000201892,
+          "ttft_s": 0.31681989997741766,
+          "prompt_tokens": 44,
+          "completion_tokens": 32,
+          "prefill_tps": 198.8,
+          "decode_tps": 145.2,
+          "finish_reason": "stop",
+          "output_sha256": "2455d449d3e85fa2",
+          "output_preview": "{\n  \"name\": \"Maria Gonzalez\",\n  \"age\": 34,\n  \"city\": \"Lisbon\"\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 31,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 27,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.8709677419354839,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 6.4,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-person-1",
+          "rep": 0,
+          "correct": true,
+          "seconds": 0.39906980001251213,
+          "ttft_s": 0.27036710001993924,
+          "prompt_tokens": 44,
+          "completion_tokens": 32,
+          "prefill_tps": 251.4,
+          "decode_tps": 232.4,
+          "finish_reason": "stop",
+          "output_sha256": "77ecb7374a85c2ff",
+          "output_preview": "{\n  \"name\": \"Chen Wei\",\n  \"age\": 52,\n  \"city\": \"Osaka\"\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 31,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 26,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.8387096774193549,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 5.333333333333333,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-numbers",
+          "rep": 0,
+          "correct": true,
+          "seconds": 0.7533809000160545,
+          "ttft_s": 0.5525444000086281,
+          "prompt_tokens": 73,
+          "completion_tokens": 42,
+          "prefill_tps": 160.5,
+          "decode_tps": 201.8,
+          "finish_reason": "stop",
+          "output_sha256": "02ea837c5b9c8a1d",
+          "output_preview": "{\n  \"values\": [25, 50, 74, 75, 92, 23],\n  \"total\": 339\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 36,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 35,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.9722222222222222,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 6.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "long_context",
+          "id": "long-needle",
+          "rep": 0,
+          "correct": true,
+          "seconds": 2.8158044000156224,
+          "ttft_s": 2.774597299983725,
+          "prompt_tokens": 24234,
+          "completion_tokens": 8,
+          "prefill_tps": 9055.0,
+          "decode_tps": 164.3,
+          "finish_reason": "stop",
+          "output_sha256": "7c7ac14c4362de21",
+          "output_preview": "harbor-7891",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 7,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 7,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 1.0,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 8.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "tool_calling",
+          "id": "tool-weather",
+          "rep": 0,
+          "correct": true,
+          "seconds": 0.6418959000147879,
+          "ttft_s": null,
+          "prompt_tokens": 271,
+          "completion_tokens": 40,
+          "prefill_tps": 1066.5,
+          "decode_tps": 128.5,
+          "finish_reason": "tool_calls",
+          "output_sha256": "b4ed4938e259e026",
+          "output_preview": "[[\"get_weather\", {\"city\": \"Oslo\", \"unit\": \"celsius\"}]]",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 61,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 26,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.4262295081967213,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 2.857142857142857,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "tool_calling",
+          "id": "tool-add",
+          "rep": 0,
+          "correct": true,
+          "seconds": 0.6341636999859475,
+          "ttft_s": null,
+          "prompt_tokens": 271,
+          "completion_tokens": 41,
+          "prefill_tps": 1096.3,
+          "decode_tps": 137.1,
+          "finish_reason": "tool_calls",
+          "output_sha256": "7e18cdeabe21c9ab",
+          "output_preview": "[[\"add\", {\"a\": 1234, \"b\": 5678}]]",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 54,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 24,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.4444444444444444,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 2.411764705882353,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "conversation",
+          "id": "conv-capital",
+          "rep": 1,
+          "correct": true,
+          "seconds": 0.24716630001785234,
+          "ttft_s": 0.2253756999853067,
+          "prompt_tokens": 35,
+          "completion_tokens": 3,
+          "prefill_tps": 269.9,
+          "decode_tps": 100.0,
+          "finish_reason": "stop",
+          "output_sha256": "29b1b5fa2b8bbf93",
+          "output_preview": "Canberra",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 4,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 3,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.75,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "conversation",
+          "id": "conv-arith",
+          "rep": 1,
+          "correct": true,
+          "seconds": 0.22407150000799447,
+          "ttft_s": 0.2017370999965351,
+          "prompt_tokens": 38,
+          "completion_tokens": 4,
+          "prefill_tps": 316.7,
+          "decode_tps": 134.7,
+          "finish_reason": "stop",
+          "output_sha256": "c7f4d7e32565b106",
+          "output_preview": "391",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 5,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 4,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.8,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "conversation",
+          "id": "conv-memory",
+          "rep": 1,
+          "correct": true,
+          "seconds": 0.2960832999960985,
+          "ttft_s": 0.27720789998420514,
+          "prompt_tokens": 63,
+          "completion_tokens": 3,
+          "prefill_tps": 301.4,
+          "decode_tps": 86.7,
+          "finish_reason": "stop",
+          "output_sha256": "405f87ad0c315c39",
+          "output_preview": "Priya",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 6,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 1,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.16666666666666666,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 1.5,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "prose",
+          "id": "prose-lighthouse",
+          "rep": 1,
+          "correct": true,
+          "seconds": 2.288229500001762,
+          "ttft_s": 0.2536434000066947,
+          "prompt_tokens": 46,
+          "completion_tokens": 315,
+          "prefill_tps": 282.9,
+          "decode_tps": 154.2,
+          "finish_reason": "stop",
+          "output_sha256": "d3635257f014f7a6",
+          "output_preview": "The alarm never wakes him anymore. It is the light itself\u2014a slow, mechanical sweep that drags sleep from him like a tide pulling shells from sand. Elias opens h",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 159,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 99,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.6226415094339622,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 1.4583333333333333,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-person-0",
+          "rep": 1,
+          "correct": true,
+          "seconds": 0.5099954000033904,
+          "ttft_s": 0.30868360001477413,
+          "prompt_tokens": 44,
+          "completion_tokens": 32,
+          "prefill_tps": 205.2,
+          "decode_tps": 149.3,
+          "finish_reason": "stop",
+          "output_sha256": "2455d449d3e85fa2",
+          "output_preview": "{\n  \"name\": \"Maria Gonzalez\",\n  \"age\": 34,\n  \"city\": \"Lisbon\"\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 32,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 27,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.84375,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 6.4,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-person-1",
+          "rep": 1,
+          "correct": true,
+          "seconds": 0.39047179999761283,
+          "ttft_s": 0.2682904000103008,
+          "prompt_tokens": 44,
+          "completion_tokens": 32,
+          "prefill_tps": 250.6,
+          "decode_tps": 245.0,
+          "finish_reason": "stop",
+          "output_sha256": "77ecb7374a85c2ff",
+          "output_preview": "{\n  \"name\": \"Chen Wei\",\n  \"age\": 52,\n  \"city\": \"Osaka\"\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 31,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 26,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.8387096774193549,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 5.333333333333333,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-numbers",
+          "rep": 1,
+          "correct": true,
+          "seconds": 0.460703899996588,
+          "ttft_s": 0.28422249999130145,
+          "prompt_tokens": 73,
+          "completion_tokens": 42,
+          "prefill_tps": 374.7,
+          "decode_tps": 228.4,
+          "finish_reason": "stop",
+          "output_sha256": "181412e2786294f0",
+          "output_preview": "{\n  \"values\": [62, 26, 23, 60, 82, 81],\n  \"total\": 334\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 36,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 36,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 1.0,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 7.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "long_context",
+          "id": "long-needle",
+          "rep": 1,
+          "correct": true,
+          "seconds": 2.684367799985921,
+          "ttft_s": 2.6333913000125904,
+          "prompt_tokens": 24200,
+          "completion_tokens": 8,
+          "prefill_tps": 9571.6,
+          "decode_tps": 134.5,
+          "finish_reason": "stop",
+          "output_sha256": "2cfd52f62edb6efb",
+          "output_preview": "willow-4078",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 6,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 6,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 1.0,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 4.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "tool_calling",
+          "id": "tool-weather",
+          "rep": 1,
+          "correct": true,
+          "seconds": 0.6563134000170976,
+          "ttft_s": null,
+          "prompt_tokens": 271,
+          "completion_tokens": 40,
+          "prefill_tps": 1065.3,
+          "decode_tps": 127.7,
+          "finish_reason": "tool_calls",
+          "output_sha256": "b4ed4938e259e026",
+          "output_preview": "[[\"get_weather\", {\"city\": \"Oslo\", \"unit\": \"celsius\"}]]",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 55,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 25,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.45454545454545453,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 2.6666666666666665,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "tool_calling",
+          "id": "tool-add",
+          "rep": 1,
+          "correct": true,
+          "seconds": 0.6250651000009384,
+          "ttft_s": null,
+          "prompt_tokens": 271,
+          "completion_tokens": 41,
+          "prefill_tps": 1143.5,
+          "decode_tps": 134.4,
+          "finish_reason": "tool_calls",
+          "output_sha256": "7e18cdeabe21c9ab",
+          "output_preview": "[[\"add\", {\"a\": 1234, \"b\": 5678}]]",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 57,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 25,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.43859649122807015,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 2.5625,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "conversation",
+          "id": "conv-capital",
+          "rep": 2,
+          "correct": true,
+          "seconds": 0.23749999998835847,
+          "ttft_s": 0.21644370001740754,
+          "prompt_tokens": 35,
+          "completion_tokens": 3,
+          "prefill_tps": 268.2,
+          "decode_tps": 101.0,
+          "finish_reason": "stop",
+          "output_sha256": "29b1b5fa2b8bbf93",
+          "output_preview": "Canberra",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 3,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 3,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 1.0,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "conversation",
+          "id": "conv-arith",
+          "rep": 2,
+          "correct": true,
+          "seconds": 0.2469750999880489,
+          "ttft_s": 0.22598280000966042,
+          "prompt_tokens": 38,
+          "completion_tokens": 4,
+          "prefill_tps": 291.0,
+          "decode_tps": 139.9,
+          "finish_reason": "stop",
+          "output_sha256": "c7f4d7e32565b106",
+          "output_preview": "391",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 5,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 4,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.8,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "conversation",
+          "id": "conv-memory",
+          "rep": 2,
+          "correct": true,
+          "seconds": 0.3463564999983646,
+          "ttft_s": 0.3248114000016358,
+          "prompt_tokens": 63,
+          "completion_tokens": 3,
+          "prefill_tps": 293.4,
+          "decode_tps": 72.8,
+          "finish_reason": "stop",
+          "output_sha256": "405f87ad0c315c39",
+          "output_preview": "Priya",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 7,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 1,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.14285714285714285,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 1.5,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "prose",
+          "id": "prose-lighthouse",
+          "rep": 2,
+          "correct": true,
+          "seconds": 2.598023300000932,
+          "ttft_s": 0.24026880000019446,
+          "prompt_tokens": 46,
+          "completion_tokens": 349,
+          "prefill_tps": 283.6,
+          "decode_tps": 147.5,
+          "finish_reason": "stop",
+          "output_sha256": "3c2d1420b2c0928b",
+          "output_preview": "The light goes out before he wakes, as it always does, surrendering its long rotation to the pale creeping edge of dawn. Elias rises to the sound of the buoy be",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 160,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 108,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.675,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 1.4481327800829875,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-person-0",
+          "rep": 2,
+          "correct": true,
+          "seconds": 0.4909738999849651,
+          "ttft_s": 0.30290410001180135,
+          "prompt_tokens": 44,
+          "completion_tokens": 32,
+          "prefill_tps": 214.6,
+          "decode_tps": 156.9,
+          "finish_reason": "stop",
+          "output_sha256": "2455d449d3e85fa2",
+          "output_preview": "{\n  \"name\": \"Maria Gonzalez\",\n  \"age\": 34,\n  \"city\": \"Lisbon\"\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 28,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 27,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.9642857142857143,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 6.4,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-person-1",
+          "rep": 2,
+          "correct": true,
+          "seconds": 0.3560533999989275,
+          "ttft_s": 0.2337011000199709,
+          "prompt_tokens": 44,
+          "completion_tokens": 32,
+          "prefill_tps": 262.2,
+          "decode_tps": 245.4,
+          "finish_reason": "stop",
+          "output_sha256": "77ecb7374a85c2ff",
+          "output_preview": "{\n  \"name\": \"Chen Wei\",\n  \"age\": 52,\n  \"city\": \"Osaka\"\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 31,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 26,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.8387096774193549,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 5.333333333333333,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-numbers",
+          "rep": 2,
+          "correct": true,
+          "seconds": 0.45918600002187304,
+          "ttft_s": 0.2694208000029903,
+          "prompt_tokens": 73,
+          "completion_tokens": 42,
+          "prefill_tps": 390.8,
+          "decode_tps": 213.5,
+          "finish_reason": "stop",
+          "output_sha256": "b683587cfd03e212",
+          "output_preview": "{\n  \"values\": [58, 81, 52, 83, 73, 72],\n  \"total\": 419\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 37,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 35,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.9459459459459459,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 6.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "long_context",
+          "id": "long-needle",
+          "rep": 2,
+          "correct": true,
+          "seconds": 2.681877600000007,
+          "ttft_s": 2.6135049000149593,
+          "prompt_tokens": 24333,
+          "completion_tokens": 8,
+          "prefill_tps": 9687.5,
+          "decode_tps": 105.3,
+          "finish_reason": "stop",
+          "output_sha256": "1372af92de9684cf",
+          "output_preview": "nectar-9368",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 7,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 5,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.7142857142857143,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 2.6666666666666665,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "tool_calling",
+          "id": "tool-weather",
+          "rep": 2,
+          "correct": true,
+          "seconds": 0.6465563999954611,
+          "ttft_s": null,
+          "prompt_tokens": 271,
+          "completion_tokens": 40,
+          "prefill_tps": 1117.1,
+          "decode_tps": 126.3,
+          "finish_reason": "tool_calls",
+          "output_sha256": "b4ed4938e259e026",
+          "output_preview": "[[\"get_weather\", {\"city\": \"Oslo\", \"unit\": \"celsius\"}]]",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 59,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 25,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.423728813559322,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 2.6666666666666665,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "tool_calling",
+          "id": "tool-add",
+          "rep": 2,
+          "correct": true,
+          "seconds": 0.7642764000047464,
+          "ttft_s": 0.3392214000050444,
+          "prompt_tokens": 271,
+          "completion_tokens": 62,
+          "prefill_tps": 1066.1,
+          "decode_tps": 143.5,
+          "finish_reason": "tool_calls",
+          "output_sha256": "7749d5eb86031d9b",
+          "output_preview": "I'll help you add 1234 and 5678 using the add tool.",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 69,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 39,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.5652173913043478,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 2.6956521739130435,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "overall": {
+          "n": 30,
+          "accuracy": 1.0,
+          "median_seconds": 0.5004846499941777,
+          "median_ttft_s": 0.27036710001993924,
+          "median_decode_tps": 138.5,
+          "median_prefill_tps": 294.15,
+          "errors": 0
+        },
+        "by_kind": {
+          "conversation": {
+            "n": 9,
+            "accuracy": 1.0,
+            "median_seconds": 0.24716630001785234,
+            "median_ttft_s": 0.2253756999853067,
+            "median_decode_tps": 91.3,
+            "median_prefill_tps": 291.4,
+            "errors": 0
+          },
+          "long_context": {
+            "n": 3,
+            "accuracy": 1.0,
+            "median_seconds": 2.684367799985921,
+            "median_ttft_s": 2.6333913000125904,
+            "median_decode_tps": 134.5,
+            "median_prefill_tps": 9571.6,
+            "errors": 0
+          },
+          "prose": {
+            "n": 3,
+            "accuracy": 1.0,
+            "median_seconds": 2.5441135999863036,
+            "median_ttft_s": 0.2416252999973949,
+            "median_decode_tps": 147.5,
+            "median_prefill_tps": 283.6,
+            "errors": 0
+          },
+          "structured": {
+            "n": 9,
+            "accuracy": 1.0,
+            "median_seconds": 0.460703899996588,
+            "median_ttft_s": 0.28422249999130145,
+            "median_decode_tps": 213.5,
+            "median_prefill_tps": 250.6,
+            "errors": 0
+          },
+          "tool_calling": {
+            "n": 6,
+            "accuracy": 1.0,
+            "median_seconds": 0.6442261500051245,
+            "median_ttft_s": 0.3392214000050444,
+            "median_decode_tps": 131.45,
+            "median_prefill_tps": 1081.4,
+            "errors": 0
+          }
+        }
+      },
+      "resources": {
+        "samples": 25,
+        "sampled_peak_ram_gb": 53.64,
+        "sampled_peak_cpu_pct": 66.9,
+        "gpus": [
+          {
+            "name": "NVIDIA GeForce RTX 5080",
+            "sampled_peak_vram_mb": 12758.0,
+            "sampled_peak_util_pct": 100.0
+          }
+        ],
+        "interval_s": 1.0,
+        "sensor_error": null,
+        "scope": "whole system; sampled peaks, not per-process exact maxima"
+      },
+      "snapshot": {
+        "kv_total_tokens": 306376,
+        "kv_free_tokens": 229320,
+        "slots_total": 64,
+        "slots_busy": 0,
+        "max_context": 65536,
+        "vram_used_mb": 12653.0,
+        "vram_total_mb": 16303.0,
+        "kv_idle_held_tokens": 77056,
+        "kv_held_tokens": 77056,
+        "queued": 0,
+        "preempted": 0,
+        "running": 0,
+        "loaded": true,
+        "engine": "0.6.2",
+        "ram_used_gb": 53.6,
+        "source": {
+          "max_context": "measured:/v1/status.context.native",
+          "slots_total": "measured:/v1/status.concurrency.serving",
+          "kv_total_tokens": "measured:/v1/status.context.elastic_kv_ceiling",
+          "kv_free_tokens": "derived:elastic_kv_ceiling minus sum(/slots[].ctx_used); parked/idle conversations count as used (see kv_idle_held_tokens, reclaimable)",
+          "slots_busy": "measured:/slots[].is_processing",
+          "vram_used_mb": "measured:/v1/status.machine.gpu (whole GPU, all processes)",
+          "vram_total_mb": "measured:/v1/status.machine.gpu (whole GPU, all processes)",
+          "kv_idle_held_tokens": "measured:/slots[].ctx_used",
+          "kv_held_tokens": "measured:/slots[].ctx_used",
+          "queued": "measured:/v1/status.concurrency",
+          "preempted": "measured:/v1/status.concurrency",
+          "running": "measured:/v1/status.concurrency"
+        },
+        "ts": 1796547587.6175356
+      },
+      "process": {
+        "pids": [
+          27068,
+          8688,
+          22804,
+          17004,
+          7068
+        ],
+        "rss_mb": 28968.6,
+        "cpu_pct": 0.0,
+        "source": {
+          "rss_mb": "measured:psutil",
+          "cpu_pct": "measured:psutil"
+        }
+      },
+      "native_metrics": {
+        "basalt_requests_running": {
+          "value": 0.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_requests_waiting": {
+          "value": 0.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_prompt_tokens_total": {
+          "value": 75448.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_generation_tokens_total": {
+          "value": 1639.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_prefix_cache_hit_tokens_total": {
+          "value": 0.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_prefix_cache_query_tokens_total": {
+          "value": 75448.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_draft_tokens_total": {
+          "value": 1185.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_draft_tokens_accepted_total": {
+          "value": 775.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_decode_tokens_per_second": {
+          "value": 0.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_prefill_tokens_per_second": {
+          "value": 0.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_max_context_tokens": {
+          "value": 65536.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_experts": {
+          "value": 10240.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_ram_used_bytes": {
+          "value": 57583300608.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_ram_total_bytes": {
+          "value": 66158129152.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_gpu_memory_used_bytes": {
+          "value": 13377011712.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_gpu_memory_total_bytes": {
+          "value": 17094934528.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_gpu_utilization_ratio": {
+          "value": 0.95,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "prefix_cache_hit_ratio": {
+          "value": 0.0,
+          "kind": "derived",
+          "source": "prefix_cache_hit_tokens / prefix_cache_query_tokens"
+        },
+        "draft_acceptance_rate": {
+          "value": 0.6540084388185654,
+          "kind": "derived",
+          "source": "draft_tokens_accepted / draft_tokens"
+        },
+        "engine.expert_slots": {
+          "value": 1312,
+          "kind": "measured",
+          "source": "/metrics (json) engine.expert_slots"
+        },
+        "engine.expert_cache_mib": {
+          "value": 2214,
+          "kind": "measured",
+          "source": "/metrics (json) engine.expert_cache_mib"
+        },
+        "engine.expert_total": {
+          "value": 10240,
+          "kind": "measured",
+          "source": "/metrics (json) engine.expert_total"
+        },
+        "engine.ram_experts_mib": {
+          "value": 17969,
+          "kind": "measured",
+          "source": "/metrics (json) engine.ram_experts_mib"
+        },
+        "engine.vram_free_mib": {
+          "value": 7811,
+          "kind": "measured",
+          "source": "/metrics (json) engine.vram_free_mib"
+        },
+        "engine.kv": {
+          "value": "fp16",
+          "kind": "measured",
+          "source": "/metrics (json) engine.kv"
+        },
+        "engine.spec": {
+          "value": 8,
+          "kind": "measured",
+          "source": "/metrics (json) engine.spec"
+        },
+        "experts_sampled_by_tier": {
+          "value": {
+            "vram": 70,
+            "ram": 570
+          },
+          "kind": "measured",
+          "source": "/metrics experts_map.tier over 640 sampled of 10240 experts"
+        },
+        "vram_parts_bytes": {
+          "value": {
+            "experts": 2323644416,
+            "kv": 4880072704,
+            "other": 6173294592
+          },
+          "kind": "measured",
+          "source": "/metrics hardware.gpus[0].vram_parts (engine accounting: experts/kv/other)"
+        },
+        "expert_slots_now": {
+          "value": 1312,
+          "kind": "measured",
+          "source": "/metrics hardware.gpus[0].expert_slots"
+        },
+        "expert_lookup_hit_split": {
+          "value": [
+            {
+              "vram": 0.457,
+              "peer": 0.0,
+              "cpu": 0.543,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.523,
+              "peer": 0.0,
+              "cpu": 0.477,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.546,
+              "peer": 0.0,
+              "cpu": 0.454,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.749,
+              "peer": 0.0,
+              "cpu": 0.251,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.206,
+              "peer": 0.0,
+              "cpu": 0.794,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.622,
+              "peer": 0.0,
+              "cpu": 0.378,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.425,
+              "peer": 0.0,
+              "cpu": 0.575,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.517,
+              "peer": 0.0,
+              "cpu": 0.482,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.606,
+              "peer": 0.0,
+              "cpu": 0.394,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.634,
+              "peer": 0.0,
+              "cpu": 0.366,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.556,
+              "peer": 0.0,
+              "cpu": 0.444,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.632,
+              "peer": 0.0,
+              "cpu": 0.368,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.549,
+              "peer": 0.0,
+              "cpu": 0.451,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.751,
+              "peer": 0.0,
+              "cpu": 0.249,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.197,
+              "peer": 0.0,
+              "cpu": 0.803,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.62,
+              "peer": 0.0,
+              "cpu": 0.38,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.42,
+              "peer": 0.0,
+              "cpu": 0.58,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.52,
+              "peer": 0.0,
+              "cpu": 0.48,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.606,
+              "peer": 0.0,
+              "cpu": 0.394,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.637,
+              "peer": 0.0,
+              "cpu": 0.363,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.562,
+              "peer": 0.0,
+              "cpu": 0.438,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.656,
+              "peer": 0.0,
+              "cpu": 0.344,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.533,
+              "peer": 0.0,
+              "cpu": 0.467,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.737,
+              "peer": 0.0,
+              "cpu": 0.263,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.22,
+              "peer": 0.0,
+              "cpu": 0.78,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.608,
+              "peer": 0.0,
+              "cpu": 0.392,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.431,
+              "peer": 0.0,
+              "cpu": 0.569,
+              "lookups_s": 0,
+              "peer_s": 0,
+              "ram_s": 0
+            },
+            {
+              "vram": 0.473,
+              "peer": 0.0,
+              "cpu": 0.527,
+              "lookups_s": null,
+              "peer_s": null,
+              "ram_s": null
+            },
+            {
+              "vram": 0.605,
+              "peer": 0.0,
+              "cpu": 0.395,
+              "lookups_s": 43378,
+              "peer_s": 0,
+              "ram_s": 17151
+            },
+            {
+              "vram": 0.595,
+              "peer": 0.0,
+              "cpu": 0.405,
+              "lookups_s": 43800,
+              "peer_s": 0,
+              "ram_s": 17740
+            }
+          ],
+          "kind": "measured",
+          "source": "/slots[].hit (vram/peer/cpu lookups of last window; per slot)"
+        }
+      },
+      "gpu": {
+        "gpus": [
+          {
+            "vendor": "nvidia",
+            "name": "NVIDIA GeForce RTX 5080",
+            "vram_total_mb": 16303.0,
+            "vram_used_mb": 12758.0,
+            "util_pct": 0.0,
+            "temp_c": 38.0,
+            "power_w": 103.95,
+            "driver": "610.88",
+            "compute_capability": "12.0"
+          }
+        ],
+        "source": "measured:nvidia-smi"
+      },
+      "stop": {
+        "stopped": true,
+        "pids": [
+          27068,
+          8688,
+          22804,
+          17004
+        ],
+        "unload": true
+      }
+    },
+    "tuned:generation": {
+      "options": {
+        "max-context": 65536,
+        "max-running": 1
+      },
+      "labels": {
+        "max-running": "output-preserving"
+      },
+      "argv": [
+        "C:\\Basalt\\engine\\bin\\basalt.exe",
+        "serve",
+        "--python",
+        "C:\\Basalt\\.venv\\Scripts\\python.exe",
+        "--model",
+        "C:\\Basalt\\models\\Qwen4-35B-A3B-NVFP4.basalt",
+        "--host",
+        "127.0.0.1",
+        "--max-context",
+        "65536",
+        "--max-running",
+        "1",
+        "--port",
+        "8080"
+      ],
+      "startup_s": 14.8,
+      "server": {
+        "version": "0.6.2",
+        "max_context": 65536,
+        "features": {
+          "speculative_decoding": {
+            "spec": 8,
+            "mtp_max": 8,
+            "lookup": 3
+          },
+          "expert_cache": {
+            "slots": 6368,
+            "mib": 10747,
+            "total_experts": 10240
+          },
+          "kv": "fp16",
+          "total_slots": 1
+        }
+      },
+      "rows": [
+        {
+          "kind": "conversation",
+          "id": "conv-capital",
+          "rep": 0,
+          "correct": true,
+          "seconds": 0.1321172000025399,
+          "ttft_s": 0.11445109997293912,
+          "prompt_tokens": 35,
+          "completion_tokens": 3,
+          "prefill_tps": 635.2,
+          "decode_tps": 176.5,
+          "finish_reason": "stop",
+          "output_sha256": "29b1b5fa2b8bbf93",
+          "output_preview": "Canberra",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 2,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 2,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 1.0,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 3.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "conversation",
+          "id": "conv-arith",
+          "rep": 0,
+          "correct": true,
+          "seconds": 0.15304189999005757,
+          "ttft_s": 0.129979799996363,
+          "prompt_tokens": 38,
+          "completion_tokens": 4,
+          "prefill_tps": 611.9,
+          "decode_tps": 181.0,
+          "finish_reason": "stop",
+          "output_sha256": "c7f4d7e32565b106",
+          "output_preview": "391",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 4,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 3,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.75,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 4.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "conversation",
+          "id": "conv-memory",
+          "rep": 0,
+          "correct": true,
+          "seconds": 0.15532169997459278,
+          "ttft_s": 0.13741299998946488,
+          "prompt_tokens": 63,
+          "completion_tokens": 3,
+          "prefill_tps": 750.0,
+          "decode_tps": 180.7,
+          "finish_reason": "stop",
+          "output_sha256": "405f87ad0c315c39",
+          "output_preview": "Priya",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 4,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 1.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "prose",
+          "id": "prose-lighthouse",
+          "rep": 0,
+          "correct": true,
+          "seconds": 1.7903980999835767,
+          "ttft_s": 0.14855280000483617,
+          "prompt_tokens": 46,
+          "completion_tokens": 343,
+          "prefill_tps": 707.7,
+          "decode_tps": 209.0,
+          "finish_reason": "stop",
+          "output_sha256": "ec4e1a33818924e2",
+          "output_preview": "The light goes out before he's fully awake, though he never means it to. He sleeps in his clothes again, flannel shirt soft as an old letter at the elbows, and ",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 205,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 126,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.6146341463414634,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 1.5806451612903225,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-person-0",
+          "rep": 0,
+          "correct": true,
+          "seconds": 0.21951880000415258,
+          "ttft_s": 0.13926150000770576,
+          "prompt_tokens": 44,
+          "completion_tokens": 32,
+          "prefill_tps": 727.3,
+          "decode_tps": 403.0,
+          "finish_reason": "stop",
+          "output_sha256": "2455d449d3e85fa2",
+          "output_preview": "{\n  \"name\": \"Maria Gonzalez\",\n  \"age\": 34,\n  \"city\": \"Lisbon\"\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 29,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 27,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.9310344827586207,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 6.4,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-person-1",
+          "rep": 0,
+          "correct": true,
+          "seconds": 0.3695931000111159,
+          "ttft_s": 0.11732600000686944,
+          "prompt_tokens": 44,
+          "completion_tokens": 32,
+          "prefill_tps": 780.1,
+          "decode_tps": 127.3,
+          "finish_reason": "stop",
+          "output_sha256": "77ecb7374a85c2ff",
+          "output_preview": "{\n  \"name\": \"Chen Wei\",\n  \"age\": 52,\n  \"city\": \"Osaka\"\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 26,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 26,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 1.0,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 5.333333333333333,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-numbers",
+          "rep": 0,
+          "correct": true,
+          "seconds": 0.4100243999855593,
+          "ttft_s": 0.31747639999957755,
+          "prompt_tokens": 73,
+          "completion_tokens": 42,
+          "prefill_tps": 306.7,
+          "decode_tps": 457.0,
+          "finish_reason": "stop",
+          "output_sha256": "02ea837c5b9c8a1d",
+          "output_preview": "{\n  \"values\": [25, 50, 74, 75, 92, 23],\n  \"total\": 339\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 37,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 35,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.9459459459459459,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 6.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "long_context",
+          "id": "long-needle",
+          "rep": 0,
+          "correct": true,
+          "seconds": 3.032439100003103,
+          "ttft_s": 2.9988092000130564,
+          "prompt_tokens": 24234,
+          "completion_tokens": 8,
+          "prefill_tps": 8462.5,
+          "decode_tps": 262.3,
+          "finish_reason": "stop",
+          "output_sha256": "7c7ac14c4362de21",
+          "output_preview": "harbor-7891",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 6,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 6,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 1.0,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 4.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "tool_calling",
+          "id": "tool-weather",
+          "rep": 0,
+          "correct": true,
+          "seconds": 0.48381450001033954,
+          "ttft_s": null,
+          "prompt_tokens": 271,
+          "completion_tokens": 40,
+          "prefill_tps": 1097.2,
+          "decode_tps": 270.5,
+          "finish_reason": "tool_calls",
+          "output_sha256": "b4ed4938e259e026",
+          "output_preview": "[[\"get_weather\", {\"city\": \"Oslo\", \"unit\": \"celsius\"}]]",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 58,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 26,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.4482758620689655,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 2.857142857142857,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "tool_calling",
+          "id": "tool-add",
+          "rep": 0,
+          "correct": true,
+          "seconds": 0.4890958000032697,
+          "ttft_s": 0.2757929000072181,
+          "prompt_tokens": 271,
+          "completion_tokens": 62,
+          "prefill_tps": 1415.9,
+          "decode_tps": 291.8,
+          "finish_reason": "tool_calls",
+          "output_sha256": "7749d5eb86031d9b",
+          "output_preview": "I'll help you add 1234 and 5678 using the add tool.",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 61,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 39,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.639344262295082,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 2.6956521739130435,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "conversation",
+          "id": "conv-capital",
+          "rep": 1,
+          "correct": true,
+          "seconds": 0.11658349999925122,
+          "ttft_s": 0.10204890000750311,
+          "prompt_tokens": 35,
+          "completion_tokens": 3,
+          "prefill_tps": 814.0,
+          "decode_tps": 217.4,
+          "finish_reason": "stop",
+          "output_sha256": "29b1b5fa2b8bbf93",
+          "output_preview": "Canberra",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 2,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 2,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 1.0,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 3.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "conversation",
+          "id": "conv-arith",
+          "rep": 1,
+          "correct": true,
+          "seconds": 0.14552799999364652,
+          "ttft_s": 0.1301400999946054,
+          "prompt_tokens": 38,
+          "completion_tokens": 4,
+          "prefill_tps": 783.5,
+          "decode_tps": 270.3,
+          "finish_reason": "stop",
+          "output_sha256": "c7f4d7e32565b106",
+          "output_preview": "391",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 4,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 3,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.75,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 4.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "conversation",
+          "id": "conv-memory",
+          "rep": 1,
+          "correct": true,
+          "seconds": 0.16840460000094026,
+          "ttft_s": 0.15366069998708554,
+          "prompt_tokens": 63,
+          "completion_tokens": 3,
+          "prefill_tps": 808.7,
+          "decode_tps": 211.3,
+          "finish_reason": "stop",
+          "output_sha256": "405f87ad0c315c39",
+          "output_preview": "Priya",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 3,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 1.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "prose",
+          "id": "prose-lighthouse",
+          "rep": 1,
+          "correct": true,
+          "seconds": 1.6822699999902397,
+          "ttft_s": 0.12839239998720586,
+          "prompt_tokens": 46,
+          "completion_tokens": 309,
+          "prefill_tps": 694.9,
+          "decode_tps": 199.0,
+          "finish_reason": "stop",
+          "output_sha256": "83edf3bbcc66c0af",
+          "output_preview": "The alarm never worked anymore. Elias woke with the gulls, as he had for thirty-one years, at the precise moment their cries shifted from the frantic chatter of",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 174,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 103,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.5919540229885057,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 1.5,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-person-0",
+          "rep": 1,
+          "correct": true,
+          "seconds": 0.18260440000449307,
+          "ttft_s": 0.11349170000175945,
+          "prompt_tokens": 44,
+          "completion_tokens": 32,
+          "prefill_tps": 780.1,
+          "decode_tps": 470.6,
+          "finish_reason": "stop",
+          "output_sha256": "2455d449d3e85fa2",
+          "output_preview": "{\n  \"name\": \"Maria Gonzalez\",\n  \"age\": 34,\n  \"city\": \"Lisbon\"\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 28,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 26,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.9285714285714286,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 5.333333333333333,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-person-1",
+          "rep": 1,
+          "correct": true,
+          "seconds": 0.2042700000165496,
+          "ttft_s": 0.12916070001665503,
+          "prompt_tokens": 44,
+          "completion_tokens": 32,
+          "prefill_tps": 836.5,
+          "decode_tps": 430.1,
+          "finish_reason": "stop",
+          "output_sha256": "77ecb7374a85c2ff",
+          "output_preview": "{\n  \"name\": \"Chen Wei\",\n  \"age\": 52,\n  \"city\": \"Osaka\"\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 30,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 25,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.8333333333333334,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 4.571428571428571,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-numbers",
+          "rep": 1,
+          "correct": true,
+          "seconds": 0.31057739999960177,
+          "ttft_s": 0.22651939999195747,
+          "prompt_tokens": 73,
+          "completion_tokens": 42,
+          "prefill_tps": 534.8,
+          "decode_tps": 504.8,
+          "finish_reason": "stop",
+          "output_sha256": "181412e2786294f0",
+          "output_preview": "{\n  \"values\": [62, 26, 23, 60, 82, 81],\n  \"total\": 334\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 35,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 35,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 1.0,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 6.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "long_context",
+          "id": "long-needle",
+          "rep": 1,
+          "correct": true,
+          "seconds": 2.7732369999866933,
+          "ttft_s": 2.7421628999873064,
+          "prompt_tokens": 24200,
+          "completion_tokens": 8,
+          "prefill_tps": 9277.4,
+          "decode_tps": 283.7,
+          "finish_reason": "stop",
+          "output_sha256": "2cfd52f62edb6efb",
+          "output_preview": "willow-4078",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 7,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 6,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.8571428571428571,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 4.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "tool_calling",
+          "id": "tool-weather",
+          "rep": 1,
+          "correct": true,
+          "seconds": 0.4385432999988552,
+          "ttft_s": null,
+          "prompt_tokens": 271,
+          "completion_tokens": 40,
+          "prefill_tps": 1198.1,
+          "decode_tps": 276.6,
+          "finish_reason": "tool_calls",
+          "output_sha256": "b4ed4938e259e026",
+          "output_preview": "[[\"get_weather\", {\"city\": \"Oslo\", \"unit\": \"celsius\"}]]",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 56,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 25,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.44642857142857145,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 2.6666666666666665,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "tool_calling",
+          "id": "tool-add",
+          "rep": 1,
+          "correct": true,
+          "seconds": 0.40149360001669265,
+          "ttft_s": null,
+          "prompt_tokens": 271,
+          "completion_tokens": 41,
+          "prefill_tps": 1455.4,
+          "decode_tps": 271.5,
+          "finish_reason": "tool_calls",
+          "output_sha256": "7e18cdeabe21c9ab",
+          "output_preview": "[[\"add\", {\"a\": 1234, \"b\": 5678}]]",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 51,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 24,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.47058823529411764,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 2.411764705882353,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "conversation",
+          "id": "conv-capital",
+          "rep": 2,
+          "correct": true,
+          "seconds": 0.10608529997989535,
+          "ttft_s": 0.09177870000712574,
+          "prompt_tokens": 35,
+          "completion_tokens": 3,
+          "prefill_tps": 812.1,
+          "decode_tps": 220.6,
+          "finish_reason": "stop",
+          "output_sha256": "29b1b5fa2b8bbf93",
+          "output_preview": "Canberra",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 2,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 2,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 1.0,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 3.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "conversation",
+          "id": "conv-arith",
+          "rep": 2,
+          "correct": true,
+          "seconds": 0.14658550001331605,
+          "ttft_s": 0.13138219999382272,
+          "prompt_tokens": 38,
+          "completion_tokens": 4,
+          "prefill_tps": 760.0,
+          "decode_tps": 274.0,
+          "finish_reason": "stop",
+          "output_sha256": "c7f4d7e32565b106",
+          "output_preview": "391",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 4,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 3,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.75,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 4.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "conversation",
+          "id": "conv-memory",
+          "rep": 2,
+          "correct": true,
+          "seconds": 0.1669992999813985,
+          "ttft_s": 0.15174909998313524,
+          "prompt_tokens": 63,
+          "completion_tokens": 3,
+          "prefill_tps": 812.9,
+          "decode_tps": 204.1,
+          "finish_reason": "stop",
+          "output_sha256": "405f87ad0c315c39",
+          "output_preview": "Priya",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 4,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 1.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "prose",
+          "id": "prose-lighthouse",
+          "rep": 2,
+          "correct": true,
+          "seconds": 1.7575446999981068,
+          "ttft_s": 0.13952990001416765,
+          "prompt_tokens": 46,
+          "completion_tokens": 316,
+          "prefill_tps": 740.7,
+          "decode_tps": 195.4,
+          "finish_reason": "stop",
+          "output_sha256": "cd18d6c52fdf3748",
+          "output_preview": "## The Keeper's Dawn\n\nHe woke before the light did, as he always had, as his father before him had, their bodies keeping time with the dark sea more faithfully ",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 170,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 96,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.5647058823529412,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 1.4363636363636363,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-person-0",
+          "rep": 2,
+          "correct": true,
+          "seconds": 0.20934569998644292,
+          "ttft_s": 0.13499079999746755,
+          "prompt_tokens": 44,
+          "completion_tokens": 32,
+          "prefill_tps": 749.6,
+          "decode_tps": 436.0,
+          "finish_reason": "stop",
+          "output_sha256": "2455d449d3e85fa2",
+          "output_preview": "{\n  \"name\": \"Maria Gonzalez\",\n  \"age\": 34,\n  \"city\": \"Lisbon\"\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 29,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 27,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.9310344827586207,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 6.4,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-person-1",
+          "rep": 2,
+          "correct": true,
+          "seconds": 0.21168659999966621,
+          "ttft_s": 0.13750169999548234,
+          "prompt_tokens": 44,
+          "completion_tokens": 32,
+          "prefill_tps": 824.0,
+          "decode_tps": 436.6,
+          "finish_reason": "stop",
+          "output_sha256": "77ecb7374a85c2ff",
+          "output_preview": "{\n  \"name\": \"Chen Wei\",\n  \"age\": 52,\n  \"city\": \"Osaka\"\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 30,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 25,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.8333333333333334,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 4.571428571428571,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "structured",
+          "id": "struct-numbers",
+          "rep": 2,
+          "correct": true,
+          "seconds": 0.2977093000081368,
+          "ttft_s": 0.20847680000588298,
+          "prompt_tokens": 73,
+          "completion_tokens": 42,
+          "prefill_tps": 545.6,
+          "decode_tps": 474.0,
+          "finish_reason": "stop",
+          "output_sha256": "b683587cfd03e212",
+          "output_preview": "{\n  \"values\": [58, 81, 52, 83, 73, 72],\n  \"total\": 419\n}",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 37,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 35,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.9459459459459459,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 6.0,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "long_context",
+          "id": "long-needle",
+          "rep": 2,
+          "correct": true,
+          "seconds": 2.7679816000163555,
+          "ttft_s": 2.7315325000090525,
+          "prompt_tokens": 24333,
+          "completion_tokens": 8,
+          "prefill_tps": 9388.1,
+          "decode_tps": 236.0,
+          "finish_reason": "stop",
+          "output_sha256": "1372af92de9684cf",
+          "output_preview": "nectar-9368",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 6,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 5,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.8333333333333334,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 2.6666666666666665,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "tool_calling",
+          "id": "tool-weather",
+          "rep": 2,
+          "correct": true,
+          "seconds": 0.44562640000367537,
+          "ttft_s": null,
+          "prompt_tokens": 271,
+          "completion_tokens": 40,
+          "prefill_tps": 1155.7,
+          "decode_tps": 255.4,
+          "finish_reason": "tool_calls",
+          "output_sha256": "b4ed4938e259e026",
+          "output_preview": "[[\"get_weather\", {\"city\": \"Oslo\", \"unit\": \"celsius\"}]]",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 57,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 24,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.42105263157894735,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 2.5,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        },
+        {
+          "kind": "tool_calling",
+          "id": "tool-add",
+          "rep": 2,
+          "correct": true,
+          "seconds": 0.4120212999987416,
+          "ttft_s": null,
+          "prompt_tokens": 271,
+          "completion_tokens": 41,
+          "prefill_tps": 1457.0,
+          "decode_tps": 272.4,
+          "finish_reason": "tool_calls",
+          "output_sha256": "7e18cdeabe21c9ab",
+          "output_preview": "[[\"add\", {\"a\": 1234, \"b\": 5678}]]",
+          "telemetry": {
+            "cache_n": {
+              "value": 0,
+              "kind": "measured",
+              "source": "response.timings.cache_n"
+            },
+            "draft_n": {
+              "value": 51,
+              "kind": "measured",
+              "source": "response.timings.draft_n"
+            },
+            "draft_n_accepted": {
+              "value": 24,
+              "kind": "measured",
+              "source": "response.timings.draft_n_accepted"
+            },
+            "draft_acceptance_rate": {
+              "value": 0.47058823529411764,
+              "kind": "derived",
+              "source": "draft_n_accepted / draft_n (both measured)"
+            },
+            "avg_accepted_length": {
+              "value": 2.411764705882353,
+              "kind": "estimated",
+              "source": "tokens per verification round = predicted_n / (predicted_n - draft_n_accepted); assumes one bonus token per round"
+            },
+            "prefix_cache_hit_ratio": {
+              "value": 0.0,
+              "kind": "derived",
+              "source": "cache_n / (cache_n + prompt_n)"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "overall": {
+          "n": 30,
+          "accuracy": 1.0,
+          "median_seconds": 0.3041433500038693,
+          "median_ttft_s": 0.13750169999548234,
+          "median_decode_tps": 270.4,
+          "median_prefill_tps": 796.1,
+          "errors": 0
+        },
+        "by_kind": {
+          "conversation": {
+            "n": 9,
+            "accuracy": 1.0,
+            "median_seconds": 0.14658550001331605,
+            "median_ttft_s": 0.1301400999946054,
+            "median_decode_tps": 211.3,
+            "median_prefill_tps": 783.5,
+            "errors": 0
+          },
+          "long_context": {
+            "n": 3,
+            "accuracy": 1.0,
+            "median_seconds": 2.7732369999866933,
+            "median_ttft_s": 2.7421628999873064,
+            "median_decode_tps": 262.3,
+            "median_prefill_tps": 9277.4,
+            "errors": 0
+          },
+          "prose": {
+            "n": 3,
+            "accuracy": 1.0,
+            "median_seconds": 1.7575446999981068,
+            "median_ttft_s": 0.13952990001416765,
+            "median_decode_tps": 199.0,
+            "median_prefill_tps": 707.7,
+            "errors": 0
+          },
+          "structured": {
+            "n": 9,
+            "accuracy": 1.0,
+            "median_seconds": 0.21951880000415258,
+            "median_ttft_s": 0.13750169999548234,
+            "median_decode_tps": 436.6,
+            "median_prefill_tps": 749.6,
+            "errors": 0
+          },
+          "tool_calling": {
+            "n": 6,
+            "accuracy": 1.0,
+            "median_seconds": 0.4420848500012653,
+            "median_ttft_s": 0.2757929000072181,
+            "median_decode_tps": 271.95,
+            "median_prefill_tps": 1307.0,
+            "errors": 0
+          }
+        }
+      },
+      "resources": {
+        "samples": 20,
+        "sampled_peak_ram_gb": 48.29,
+        "sampled_peak_cpu_pct": 67.2,
+        "gpus": [
+          {
+            "name": "NVIDIA GeForce RTX 5080",
+            "sampled_peak_vram_mb": 15219.0,
+            "sampled_peak_util_pct": 100.0
+          }
+        ],
+        "interval_s": 1.0,
+        "sensor_error": null,
+        "scope": "whole system; sampled peaks, not per-process exact maxima"
+      },
+      "snapshot": {
+        "kv_total_tokens": 65536,
+        "kv_free_tokens": 65225,
+        "slots_total": 1,
+        "slots_busy": 0,
+        "max_context": 65536,
+        "vram_used_mb": 15165.0,
+        "vram_total_mb": 16303.0,
+        "kv_idle_held_tokens": 311,
+        "kv_held_tokens": 311,
+        "queued": 0,
+        "preempted": 0,
+        "running": 0,
+        "loaded": true,
+        "engine": "0.6.2",
+        "ram_used_gb": 48.3,
+        "source": {
+          "max_context": "measured:/v1/status.context.native",
+          "slots_total": "measured:/v1/status.concurrency.serving",
+          "kv_total_tokens": "measured:/v1/status.context.elastic_kv_ceiling",
+          "kv_free_tokens": "derived:elastic_kv_ceiling minus sum(/slots[].ctx_used); parked/idle conversations count as used (see kv_idle_held_tokens, reclaimable)",
+          "slots_busy": "measured:/slots[].is_processing",
+          "vram_used_mb": "measured:/v1/status.machine.gpu (whole GPU, all processes)",
+          "vram_total_mb": "measured:/v1/status.machine.gpu (whole GPU, all processes)",
+          "kv_idle_held_tokens": "measured:/slots[].ctx_used",
+          "kv_held_tokens": "measured:/slots[].ctx_used",
+          "queued": "measured:/v1/status.concurrency",
+          "preempted": "measured:/v1/status.concurrency",
+          "running": "measured:/v1/status.concurrency"
+        },
+        "ts": 1796547626.3209674
+      },
+      "process": {
+        "pids": [
+          17360,
+          38992,
+          13892,
+          23840,
+          636
+        ],
+        "rss_mb": 23115.3,
+        "cpu_pct": 0.0,
+        "source": {
+          "rss_mb": "measured:psutil",
+          "cpu_pct": "measured:psutil"
+        }
+      },
+      "native_metrics": {
+        "basalt_requests_running": {
+          "value": 0.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_requests_waiting": {
+          "value": 0.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_prompt_tokens_total": {
+          "value": 75448.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_generation_tokens_total": {
+          "value": 1607.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_prefix_cache_hit_tokens_total": {
+          "value": 0.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_prefix_cache_query_tokens_total": {
+          "value": 75448.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_draft_tokens_total": {
+          "value": 1212.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_draft_tokens_accepted_total": {
+          "value": 780.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_decode_tokens_per_second": {
+          "value": 0.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_prefill_tokens_per_second": {
+          "value": 0.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_max_context_tokens": {
+          "value": 65536.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_experts": {
+          "value": 10240.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_ram_used_bytes": {
+          "value": 51827453952.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_ram_total_bytes": {
+          "value": 66158129152.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_gpu_memory_used_bytes": {
+          "value": 15901630464.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_gpu_memory_total_bytes": {
+          "value": 17094934528.0,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "basalt_gpu_utilization_ratio": {
+          "value": 0.7,
+          "kind": "measured",
+          "source": "/metrics (prometheus)"
+        },
+        "prefix_cache_hit_ratio": {
+          "value": 0.0,
+          "kind": "derived",
+          "source": "prefix_cache_hit_tokens / prefix_cache_query_tokens"
+        },
+        "draft_acceptance_rate": {
+          "value": 0.6435643564356436,
+          "kind": "derived",
+          "source": "draft_tokens_accepted / draft_tokens"
+        },
+        "engine.expert_slots": {
+          "value": 6332,
+          "kind": "measured",
+          "source": "/metrics (json) engine.expert_slots"
+        },
+        "engine.expert_cache_mib": {
+          "value": 10747,
+          "kind": "measured",
+          "source": "/metrics (json) engine.expert_cache_mib"
+        },
+        "engine.expert_total": {
+          "value": 10240,
+          "kind": "measured",
+          "source": "/metrics (json) engine.expert_total"
+        },
+        "engine.ram_experts_mib": {
+          "value": 17643,
+          "kind": "measured",
+          "source": "/metrics (json) engine.ram_experts_mib"
+        },
+        "engine.vram_free_mib": {
+          "value": 792,
+          "kind": "measured",
+          "source": "/metrics (json) engine.vram_free_mib"
+        },
+        "engine.kv": {
+          "value": "fp16",
+          "kind": "measured",
+          "source": "/metrics (json) engine.kv"
+        },
+        "engine.spec": {
+          "value": 8,
+          "kind": "measured",
+          "source": "/metrics (json) engine.spec"
+        },
+        "experts_sampled_by_tier": {
+          "value": {
+            "vram": 394,
+            "ram": 246
+          },
+          "kind": "measured",
+          "source": "/metrics experts_map.tier over 640 sampled of 10240 experts"
+        },
+        "vram_parts_bytes": {
+          "value": {
+            "experts": 11207180288,
+            "kv": 109051904,
+            "other": 4585398272
+          },
+          "kind": "measured",
+          "source": "/metrics hardware.gpus[0].vram_parts (engine accounting: experts/kv/other)"
+        },
+        "expert_slots_now": {
+          "value": 6332,
+          "kind": "measured",
+          "source": "/metrics hardware.gpus[0].expert_slots"
+        },
+        "expert_lookup_hit_split": {
+          "value": [
+            {
+              "vram": 0.968,
+              "peer": 0.0,
+              "cpu": 0.032,
+              "lookups_s": 55502,
+              "peer_s": 0,
+              "ram_s": 2690
+            }
+          ],
+          "kind": "measured",
+          "source": "/slots[].hit (vram/peer/cpu lookups of last window; per slot)"
+        }
+      },
+      "gpu": {
+        "gpus": [
+          {
+            "vendor": "nvidia",
+            "name": "NVIDIA GeForce RTX 5080",
+            "vram_total_mb": 16303.0,
+            "vram_used_mb": 15165.0,
+            "util_pct": 0.0,
+            "temp_c": 41.0,
+            "power_w": 149.02,
+            "driver": "610.88",
+            "compute_capability": "12.0"
+          }
+        ],
+        "source": "measured:nvidia-smi"
+      },
+      "stop": {
+        "stopped": true,
+        "pids": [
+          17360,
+          38992,
+          13892,
+          23840
+        ],
+        "unload": true
+      }
+    }
+  },
+  "comparison": {
+    "identical_output_fraction": 0.8333333333333334,
+    "accuracy": {
+      "default": 1.0,
+      "tuned": 1.0
+    },
+    "median_decode_tps": {
+      "conversation": {
+        "default": 91.3,
+        "tuned": 211.3
+      },
+      "long_context": {
+        "default": 134.5,
+        "tuned": 262.3
+      },
+      "prose": {
+        "default": 147.5,
+        "tuned": 199.0
+      },
+      "structured": {
+        "default": 213.5,
+        "tuned": 436.6
+      },
+      "tool_calling": {
+        "default": 131.45,
+        "tuned": 271.95
+      }
+    },
+    "median_ttft_s": {
+      "conversation": {
+        "default": 0.2253756999853067,
+        "tuned": 0.1301400999946054
+      },
+      "long_context": {
+        "default": 2.6333913000125904,
+        "tuned": 2.7421628999873064
+      },
+      "prose": {
+        "default": 0.2416252999973949,
+        "tuned": 0.13952990001416765
+      },
+      "structured": {
+        "default": 0.28422249999130145,
+        "tuned": 0.13750169999548234
+      },
+      "tool_calling": {
+        "default": 0.3392214000050444,
+        "tuned": 0.2757929000072181
+      }
+    },
+    "median_prefill_tps": {
+      "conversation": {
+        "default": 291.4,
+        "tuned": 783.5
+      },
+      "long_context": {
+        "default": 9571.6,
+        "tuned": 9277.4
+      },
+      "prose": {
+        "default": 283.6,
+        "tuned": 707.7
+      },
+      "structured": {
+        "default": 250.6,
+        "tuned": 749.6
+      },
+      "tool_calling": {
+        "default": 1081.4,
+        "tuned": 1307.0
+      }
+    },
+    "median_seconds": {
+      "conversation": {
+        "default": 0.24716630001785234,
+        "tuned": 0.14658550001331605
+      },
+      "long_context": {
+        "default": 2.684367799985921,
+        "tuned": 2.7732369999866933
+      },
+      "prose": {
+        "default": 2.5441135999863036,
+        "tuned": 1.7575446999981068
+      },
+      "structured": {
+        "default": 0.460703899996588,
+        "tuned": 0.21951880000415258
+      },
+      "tool_calling": {
+        "default": 0.6442261500051245,
+        "tuned": 0.4420848500012653
+      }
+    },
+    "sampled_peak_vram_mb": {
+      "default": 12758.0,
+      "tuned": 15219.0
+    },
+    "sampled_peak_ram_gb": {
+      "default": 53.64,
+      "tuned": 48.29
+    }
+  },
+  "wall_clock_s": 87.1,
+  "note": "Small screening A/B on one machine: not a statistical proof. VRAM/RAM peaks are whole-system nvidia-smi/psutil samples (measured, not per-process). Quality = deterministic answer checks, temperature 0. Default = engine defaults plus only the context size the workloads need."
+}

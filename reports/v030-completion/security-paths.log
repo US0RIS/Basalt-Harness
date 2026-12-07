@@ -1,0 +1,14 @@
+C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-ac9d7e6c87d4ac5f9\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=888, family=2, type=1, proto=0, laddr=('192.168.1.19', 64155), raddr=('192.168.1.19', 64156)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-ac9d7e6c87d4ac5f9\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=684, family=2, type=1, proto=0, laddr=('192.168.1.19', 50984), raddr=('192.168.1.19', 50985)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................................C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-ac9d7e6c87d4ac5f9\tests\test_security_paths.py:410: ResourceWarning: unclosed file <_io.BufferedReader name=4>
+  with DevServer(BASE, argv=[sys.executable, "-c", code], allow_command=True, ready_timeout=15):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.
+----------------------------------------------------------------------
+Ran 39 tests in 116.144s
+
+OK

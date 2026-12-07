@@ -1,0 +1,73 @@
+[
+ {
+  "category": "autonomous_app_development",
+  "constraints": [
+   {
+    "id": "single_file",
+    "kind": "no_regex",
+    "text": "no external resources",
+    "value": "<script[^>]+src=|<link[^>]+href=\\\"http"
+   }
+  ],
+  "grader": {
+   "spec": {
+    "steps": [
+     {
+      "do": "type",
+      "selector": "#value",
+      "text": "10"
+     },
+     {
+      "do": "select",
+      "selector": "#from",
+      "value": "km"
+     },
+     {
+      "do": "select",
+      "selector": "#to",
+      "value": "mi"
+     },
+     {
+      "expect_text": [
+       "#result",
+       "6.214"
+      ]
+     },
+     {
+      "do": "select",
+      "selector": "#from",
+      "value": "ft"
+     },
+     {
+      "do": "select",
+      "selector": "#to",
+      "value": "m"
+     },
+     {
+      "expect_text": [
+       "#result",
+       "3.048"
+      ]
+     }
+    ]
+   },
+   "static": [
+    "id=[\"\\']value[\"\\']",
+    "id=[\"\\']from[\"\\']",
+    "id=[\"\\']to[\"\\']",
+    "id=[\"\\']result[\"\\']"
+   ],
+   "type": "visual"
+  },
+  "id": "autonomous_app_development.h4",
+  "prompt": "Build a unit converter as a single self-contained `index.html` (inline CSS and JavaScript, no external resources). Inputs `#value` (number), selects `#from` and `#to` each with options `km`, `mi`, `m`, `ft`, and an element `#result` showing the converted value rounded to 3 decimals, updating live. (1 mi = 1609.344 m, 1 ft = 0.3048 m.) If you have file tools, create index.html in the workspace and check that it works. Otherwise reply with the full HTML in one ```html block.",
+  "requires": {
+   "tools": false
+  },
+  "split": "heldout",
+  "tags": [
+   "app"
+  ],
+  "version": "1"
+ }
+]

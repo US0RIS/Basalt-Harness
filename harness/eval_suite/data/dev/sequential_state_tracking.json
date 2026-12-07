@@ -1,0 +1,52 @@
+[
+ {
+  "category": "sequential_state_tracking",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "bolts": 13,
+    "gears": 7,
+    "springs": 32
+   },
+   "type": "json"
+  },
+  "id": "sequential_state_tracking.d1",
+  "prompt": "Start: 6 bolts, 12 gears, 20 springs. Add 7 gears. Swap the counts of gears and springs. Remove 2 gears. Add 7 springs. Add 9 bolts. Add 2 springs. Swap the counts of springs and bolts. Double the springs. Remove 1 bolts. Remove 1 springs. Halve the gears, rounding down. Halve the bolts, rounding down. Add 3 springs. Remove 2 gears. Report the final counts. Give the final result as a JSON value in a ```json block. Use keys bolts, gears, springs.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "sequential_state_tracking",
+  "constraints": [],
+  "grader": {
+   "expected": [
+    0,
+    0
+   ],
+   "type": "json"
+  },
+  "id": "sequential_state_tracking.d2",
+  "prompt": "A stack machine starts empty. Instructions: PUSH n pushes n; POP discards the top; DUP duplicates the top; SWAP exchanges the top two; OVER pushes a copy of the second-from-top; ADD/MUL/SUB pop b then a and push a+b, a*b, a-b respectively. Run: PUSH 7; DUP; PUSH -3; POP; SWAP; DUP; ADD; SWAP; MUL; POP; PUSH 0; DUP; DUP; DUP; POP; SUB; MUL; PUSH 0. Give the final stack from bottom to top as a JSON list. Give the final result as a JSON value in a ```json block.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "sequential_state_tracking",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "X": 17,
+    "Y": 18,
+    "Z": 68
+   },
+   "type": "json"
+  },
+  "id": "sequential_state_tracking.d3",
+  "prompt": "Accounts start at X=26, Y=25, Z=52. Process these in order. A transfer that would make the source negative is rejected entirely (no effect). 'reverse Tk' undoes transaction Tk (moving the amount back) only if Tk was actually applied and not already reversed, and only if the account that must pay it back has enough funds; otherwise it has no effect. T1: transfer 6 from Z to X. T2: transfer 6 from Y to Z. T3: transfer 21 from Y to X. T4: transfer 44 from Y to X. T5: transfer 16 from X to Z. T6: transfer 10 from X to Y. T7: transfer 38 from X to Z. R8: reverse T1. T9: transfer 34 from X to Y. T10: transfer 17 from Y to X. R11: reverse T2. T12: transfer 36 from X to Y. Report final balances. Give the final result as a JSON value in a ```json block. Use keys X, Y, Z.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

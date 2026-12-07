@@ -1,0 +1,15 @@
+[
+ {
+  "category": "visual_reasoning",
+  "constraints": [],
+  "grader": {
+   "expected": 12,
+   "type": "numeric"
+  },
+  "id": "visual_reasoning.h4",
+  "prompt": "Picture A (8x8):\n#...#...\n..##.###\n#.##.###\n.#.#..#.\n#####...\n##.##..#\n.###.#..\n#.....#.\nPicture B (8x8):\n........\n.##.....\n##.##...\n#..##...\n.#.#..#.\n#.#####.\n#.##.##.\n#...#..#\nFlip picture A upside down (reverse the order of its rows). How many cells then differ between the flipped A and B? End your reply with a line of the form `Answer: <value>`.",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]

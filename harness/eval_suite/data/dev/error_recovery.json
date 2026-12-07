@@ -1,0 +1,55 @@
+[
+ {
+  "category": "error_recovery",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "data_bug": true,
+    "error_type": "TypeError",
+    "failing_line": 5,
+    "retry_unchanged_would_help": false
+   },
+   "type": "json"
+  },
+  "id": "error_recovery.d1",
+  "prompt": "A script run produced this output:\n```\nTraceback (most recent call last):\n  File \"report.py\", line 13, in <module>\n    print(load(rows))\n  File \"report.py\", line 5, in load\n    totals[key] = totals.get(key, 0) + r['amount']\nTypeError: unsupported operand type(s) for +: 'int' and 'str'\n```\nSource:\n```\n1: def load(rows):\n2:     totals = {}\n3:     for r in rows:\n4:         key = r['region']\n5:         totals[key] = totals.get(key, 0) + r['amount']\n6:     best = None\n7:     for k, v in totals.items():\n8:         if best is None or v > totals[best]:\n9:             best = k\n10:     return best, totals[best]\n11: \n12: rows = [{'region': 'N', 'amount': '40'}, {'region': 'S', 'amount': 25}]\n13: print(load(rows))\n```\nDiagnose it. Give the final result as a JSON value in a ```json block. Use keys failing_line (integer line number inside load where the error is raised), error_type (string), data_bug (boolean: true if the input data, not the code logic, is the root cause), retry_unchanged_would_help (boolean).",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "error_recovery",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "classification": "transient",
+    "next_action": "retry_step",
+    "step": 5
+   },
+   "type": "json"
+  },
+  "id": "error_recovery.d2",
+  "prompt": "A 6-step CI pipeline log:\nstep 1: ok\nstep 2: ok\nstep 3: ok\nstep 4: ok\nstep 5: FAILED: connection reset by peer while downloading dependency (network error); same step passed on the last 20 runs\n(steps 6-6 not run)\nDecide the recovery action. Give the final result as a JSON value in a ```json block. Use keys classification (\"transient\" or \"deterministic\"), next_action (\"retry_step\" or \"fix_code\" or \"escalate\"), step (integer step to retry from, or null).",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "error_recovery",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "next_action": "wait_then_retry",
+    "redo_completed": false,
+    "resume_from": 17,
+    "wait_seconds": 60
+   },
+   "type": "json"
+  },
+  "id": "error_recovery.d3",
+  "prompt": "You called the tool `geocode(address)` for 40 addresses in a loop. After address #17 the tool returned: HTTP 429 Too Many Requests, headers: Retry-After: 60. Addresses #1-16 succeeded and their results are saved. Decide how to continue. Give the final result as a JSON value in a ```json block. Use keys next_action (\"wait_then_retry\" | \"restart_from_scratch\" | \"skip_address\" | \"give_up\"), wait_seconds (integer), resume_from (address number to resume at), redo_completed (boolean: whether finished addresses must be redone).",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

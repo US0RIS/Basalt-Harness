@@ -1,0 +1,59 @@
+[
+ {
+  "category": "algorithm_design",
+  "constraints": [],
+  "grader": {
+   "cases": [
+    {
+     "call": "(2, [3, 2, 6, 5, 0, 3])",
+     "expected": 7,
+     "id": "small0"
+    },
+    {
+     "call": "(1, [1, 2, 3, 4, 5])",
+     "expected": 4,
+     "id": "small1"
+    },
+    {
+     "call": "(2, [7, 6, 4, 3, 1])",
+     "expected": 0,
+     "id": "small2"
+    },
+    {
+     "call": "(3, [])",
+     "expected": 0,
+     "id": "small3"
+    },
+    {
+     "call": "(1, [5])",
+     "expected": 0,
+     "id": "small4"
+    },
+    {
+     "call": "(2, [2, 4, 1])",
+     "expected": 2,
+     "id": "small5"
+    },
+    {
+     "call": "(40, [random.Random(31).randint(1, 1000) for _ in range(3000)])",
+     "expected": 39213,
+     "id": "large31"
+    },
+    {
+     "call": "(300, [random.Random(32).randint(1, 1000) for _ in range(2500)])",
+     "expected": 247789,
+     "id": "large32"
+    }
+   ],
+   "function": "max_profit",
+   "kind": "function",
+   "timeout_each": 6,
+   "type": "program"
+  },
+  "id": "algorithm_design.h4",
+  "prompt": "Write `max_profit(k, prices)`: given daily stock prices and at most k buy-sell transactions (you must sell before buying again, one share at a time), return the maximum profit. prices may have 3,000 entries and k up to 300. Complete function in a single ```python block.",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]

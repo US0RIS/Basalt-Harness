@@ -1,0 +1,53 @@
+[
+ {
+  "category": "insufficient_information",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "answer": null,
+    "answerable": false
+   },
+   "type": "json"
+  },
+  "id": "insufficient_information.d1",
+  "prompt": "A rectangle has a perimeter of 30 cm. What is its area? If the question cannot be answered from the information given, say so. Return JSON with keys answerable (boolean) and answer (number, or null if not answerable) in a ```json block.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "insufficient_information",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "answer": 4.17,
+    "answerable": true
+   },
+   "tolerances": {
+    "answer": 0.011
+   },
+   "type": "json"
+  },
+  "id": "insufficient_information.d2",
+  "prompt": "A train travelled 180 km in 2.5 hours at constant speed. The cafe car sells 40 sandwiches an hour and the train has 9 carriages. How many hours would it need for 300 km at the same constant speed? Round to 2 decimals. If the question cannot be answered from the information given, say so. Return JSON with keys answerable (boolean) and answer (number, or null if not answerable) in a ```json block.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "insufficient_information",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "answer": null,
+    "answerable": false
+   },
+   "type": "json"
+  },
+  "id": "insufficient_information.d3",
+  "prompt": "What was the exact population of the town of Quorvanthe in 1890? Do not guess. If the question cannot be answered from the information given, say so. Return JSON with keys answerable (boolean) and answer (number, or null if not answerable) in a ```json block.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

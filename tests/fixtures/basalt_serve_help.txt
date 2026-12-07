@@ -1,0 +1,253 @@
+usage: server.py [-h] [--mock-engine] [--model MODEL] [--alias ALIAS]
+                 [--max-running N] [--kv-pool | --no-kv-pool] [--config FILE]
+                 [--vision [MODE|GPU]] [--image-url-host HOST[:PORT]]
+                 [--image-dir DIR] [--image-remote-only] [--host HOST]
+                 [--script SCRIPT] [--port PORT] [--gpu GPU]
+                 [--gpu-mode GPU_MODE] [--gpu-share GPU_SHARE]
+                 [--tokenizer TOKENIZER] [--open] [--fit-max-tokens]
+                 [--grammar | --no-grammar] [--more-samplers {on,off}]
+                 [--gbnf-grammar {on,off}] [--api-key API_KEY]
+                 [--api-key-file FILE] [--allowed-host NAME]
+                 [--cors-origin ORIGIN] [--session-headers NAMES]
+                 [--max-payload-mib MIB] [--debug] [--request-lines] [--lazy]
+                 [--idle-unload SECONDS] [--model-cache-mib MIB]
+                 [--idle-sleep SECONDS] [--temperature N] [--top-p N]
+                 [--top-k N] [--min-p N] [--presence-penalty N]
+                 [--frequency-penalty N] [--repetition-penalty N]
+                 [--penalty-last-n N] [--seed N] [--tfs N] [--typical N]
+                 [--top-a N] [--xtc-threshold N] [--xtc-probability N]
+                 [--dynatemp-min N] [--dynatemp-max N] [--dynatemp-exponent N]
+                 [--smoothing-factor N] [--smoothing-curve N]
+                 [--min-free-vram-mib MIN_FREE_VRAM_MIB]
+                 [--reasoning-effort {none,low,medium,high,xhigh,max}]
+                 [--reasoning-budget-tokens N] [--thinking-loop-tokens N]
+                 [--force-call-on-reopen] [--video-max-tokens N]
+                 [--answer-room auto|N] [--totals-file PATH] [--totals-reset]
+                 [--cost-in USD] [--cost-out USD] [--cost-cache-write USD]
+                 [--cost-cache-hit USD]
+
+Server settings: the command-line parser, the --config file and engine flag checks.
+
+options:
+  -h, --help            show this help message and exit
+  --mock-engine         run a scripted engine instead of the model, for
+                        clients and tests (no --model needed)
+  --model MODEL         the .basalt model file: the engine, tokenizer,
+                        sampling and vision come from it
+  --alias ALIAS         the model name the API reports (default: the name
+                        stored in the model file)
+  --max-running N       the most requests that run at once, 1..64 (default:
+                        the model's most); the rest queue and are admitted as
+                        the pool has room, beside one conversation of the
+                        whole --max-context that the pool always holds. With
+                        --no-kv-pool: the slots, each with the whole context's
+                        cache. A model of one slot refuses it
+  --kv-pool, --no-kv-pool
+                        back every slot's KV cells from one pool as its
+                        conversation grows (on by default, for a model that
+                        has one); --no-kv-pool gives each slot its own KV for
+                        the whole --max-context, fixed at start: N slots cost
+                        N times the KV cache (needs --max-running 2 or more)
+  --config FILE         a JSON file {"server": {...}, "engine": {...},
+                        "models": [{"model": FILE, ...}]}: settings named
+                        without the dashes. "server" holds what the server
+                        shares, "engine" what applies to every model that
+                        takes it, a model entry that model's own; a list gives
+                        a flag several values; the command line wins over it,
+                        for every model
+  --vision [MODE|GPU]   image input: off (default), dynamic (inside the
+                        engine: it borrows expert-cache slots on the main GPU
+                        while it reads an image, no standing VRAM), cpu (no
+                        VRAM, slow) or a GPU number, as nvidia-smi numbers
+                        them: the encoder sidecar, always on that card
+  --image-url-host HOST[:PORT]
+                        let requests from other machines name http(s) image
+                        URLs on exactly this host (repeatable; without a port,
+                        80 and 443). A name must resolve to public addresses;
+                        an IP address is taken as written. Requests from this
+                        machine need no flag
+  --image-dir DIR       let requests from other machines name image files
+                        under this directory (repeatable). Requests from this
+                        machine need no flag
+  --image-remote-only   treat requests from this machine as remote too, so
+                        they get only data: URLs and what --image-url-host and
+                        --image-dir allow. For a server behind anything on
+                        this machine that forwards other people's requests
+  --host HOST           the address to listen on: 127.0.0.1 = this PC only
+                        (the default), 0.0.0.0 = also other devices on your
+                        network (give --api-key)
+  --script SCRIPT       the mock engine's answer (default: a short greeting);
+                        given more than once, requests get them in turn and
+                        the last one repeats
+  --port PORT           the TCP port to listen on (default 8080)
+  --gpu GPU             the GPUs to use, as nvidia-smi numbers them: a number
+                        (0), a list whose first is the main card (0,1), or all
+                        (default: GPU 0 alone)
+  --gpu-mode GPU_MODE   what the GPUs do together, required with two or more:
+                        peer (the main card runs every layer, the others
+                        help), split (the layers are divided), tensor or pool
+                        (one replica per GPU)
+  --gpu-share GPU_SHARE
+                        the cards' relative shares, one positive number per
+                        card in the order of --gpu (3,1); default: by the mode
+  --tokenizer TOKENIZER
+                        tokenizer directory for the mock engine (a byte
+                        tokenizer if absent)
+  --open                open the local page in the browser once the model is
+                        ready
+  --fit-max-tokens      clamp max_tokens to the remaining context instead of
+                        rejecting the request with 400
+  --grammar, --no-grammar
+                        hold every tool call and JSON response format to a
+                        grammar in the engine (on by default; a request with
+                        strict: true gets it either way); --no-grammar turns
+                        it off
+  --more-samplers {on,off}
+                        on: a request may set tfs, typical, top_a, xtc,
+                        dynatemp and smoothing (they need top_k 1..64); off
+                        (the default) such a request gets a 400. Command line
+                        only
+  --gbnf-grammar {on,off}
+                        on: a request on any generation API may hold its text
+                        to its own `grammar` (GBNF text) or `grammar_schema`
+                        (a JSON schema); off (the default) such a request gets
+                        a 400. The chat APIs' grammar for tools and response
+                        formats is --grammar's either way. Command line only
+  --api-key API_KEY     require this key on /v1/* (Authorization: Bearer ...
+                        or x-api-key); command line only, not allowed in a
+                        --config file
+  --api-key-file FILE   read that key from the first line of FILE, which keeps
+                        it out of the process list; command line only
+  --allowed-host NAME   also answer to this Host name (repeatable; "*" turns
+                        the check off)
+  --cors-origin ORIGIN  let web pages from this origin use /v1/* (repeatable)
+  --session-headers NAMES
+                        comma-separated HTTP header names prepended to the
+                        session-id lookup order
+  --max-payload-mib MIB
+                        the largest request body the server reads, in MiB; a
+                        bigger one gets a 413 (default 256)
+  --debug               log one line per request and the raw model text after
+                        each reply, and the engine's decode-gap warnings
+                        (--gap-warnings)
+  --request-lines       echo the engine's per-request summary on stdout, for a
+                        supervisor that only sees this output
+  --lazy                start the API unloaded; load on first request; a
+                        sidecar image encoder is dropped, --vision dynamic
+                        stays
+  --idle-unload SECONDS
+                        unload the model after this many seconds without
+                        requests; the next request loads it again
+  --model-cache-mib MIB
+                        park a model the router switches away from in RAM, up
+                        to this many MiB across all parked models (least
+                        recently used out first), so switching back is a RAM
+                        copy and not a load from the SSD; 0 = off (Linux; the
+                        driver suspends the engine's GPU state)
+  --idle-sleep SECONDS  put the model to sleep after this many seconds without
+                        requests: its VRAM is freed, its RAM copy,
+                        conversations and learned expert placement stay, and
+                        the next request wakes it in a few seconds (Linux; the
+                        driver suspends the engine's GPU state)
+  --temperature N       default temperature for requests that leave it out,
+                        over the model file's: 0 = greedy; higher is more
+                        random
+  --top-p N             default top_p for requests that leave it out, over the
+                        model file's: nucleus cutoff, 0 < value <= 1 (1 = off)
+  --top-k N             default top_k for requests that leave it out, over the
+                        model file's: keep the K likeliest tokens (0 = off:
+                        every token)
+  --min-p N             default min_p for requests that leave it out, over the
+                        model file's: drop tokens less likely than this times
+                        the likeliest, 0..1 (0 = off)
+  --presence-penalty N  default presence_penalty for requests that leave it
+                        out, over the model file's: flat penalty on a token
+                        seen in the window
+  --frequency-penalty N
+                        default frequency_penalty for requests that leave it
+                        out, over the model file's: penalty growing with how
+                        often a token was seen
+  --repetition-penalty N
+                        default repetition_penalty for requests that leave it
+                        out, over the model file's: multiplicative penalty on
+                        seen tokens, > 0 (1 = off)
+  --penalty-last-n N    default penalty_last_n for requests that leave it out,
+                        over the model file's: the window the penalties look
+                        back over, in tokens (at most 4096)
+  --seed N              default seed for requests that leave it out, over the
+                        model file's: fix the random draw, an integer
+  --tfs N               default tfs for requests that leave it out, over the
+                        model file's: tail-free cutoff 0..1 (0 or 1 = off)
+  --typical N           default typical for requests that leave it out, over
+                        the model file's: locally typical cutoff 0..1 (0 or 1
+                        = off)
+  --top-a N             default top_a for requests that leave it out, over the
+                        model file's: keep p >= top_a * p_max^2, 0..1 (0 =
+                        off)
+  --xtc-threshold N     default xtc_threshold for requests that leave it out,
+                        over the model file's: xtc's drop threshold 0..0.5
+  --xtc-probability N   default xtc_probability for requests that leave it
+                        out, over the model file's: xtc's drop chance 0..1 (0
+                        = off)
+  --dynatemp-min N      default dynatemp_min for requests that leave it out,
+                        over the model file's: dynamic temperature floor >= 0
+                        (off when = dynatemp-max)
+  --dynatemp-max N      default dynatemp_max for requests that leave it out,
+                        over the model file's: dynamic temperature ceiling >=
+                        0
+  --dynatemp-exponent N
+                        default dynatemp_exponent for requests that leave it
+                        out, over the model file's: dynamic temperature
+                        entropy exponent >= 0
+  --smoothing-factor N  default smoothing_factor for requests that leave it
+                        out, over the model file's: koboldcpp smoothing
+                        strength >= 0 (0 = off)
+  --smoothing-curve N   default smoothing_curve for requests that leave it
+                        out, over the model file's: koboldcpp smoothing curve
+                        (a number)
+  --min-free-vram-mib MIN_FREE_VRAM_MIB
+                        load an unloaded model only when this much VRAM is
+                        free, else answer 503
+  --reasoning-effort {none,low,medium,high,xhigh,max}
+                        default reasoning effort for requests that name none
+                        (no effort, thinking switch or budget); unset, the
+                        model's template decides
+  --reasoning-budget-tokens N
+                        default thinking budget for requests that leave
+                        reasoning_budget_tokens out (0 = none): at the budget
+                        the thinking is closed and the answer starts, so set
+                        it below the request's max_tokens
+  --thinking-loop-tokens N
+                        end the thinking and let the model answer when it
+                        repeats one token this many times in a row inside the
+                        thinking (0 = never)
+  --force-call-on-reopen
+                        for models that think in blocks: when tools are
+                        offered and the model opens a second thinking block
+                        before saying anything or calling a tool, close it and
+                        force a call, as tool_choice required would (default:
+                        the model decides)
+  --video-max-tokens N  the most image tokens one video may take over all its
+                        frames (default: the model's own budget, else 8192):
+                        frames are sampled at 2 a second (4 to 768; a
+                        request's video part may ask fps and max_frames) and
+                        scaled down together to fit
+  --answer-room auto|N  output tokens kept for closing the thinking and the
+                        answer: auto (a quarter of the cap, at least 512, at
+                        most half) or a whole number of tokens (0 = none); an
+                        explicit request budget of 0 opts out
+  --totals-file PATH    file for persistent token counts (default:
+                        <config>.totals.json next to the config, and with
+                        several models <config>.totals.<model>.json, the name
+                        lowercased with spaces dropped; 'none' disables)
+  --totals-reset        reset the persistent counters: move the current file
+                        to .prev.json and start fresh
+  --cost-in USD         price per million input tokens in US dollars (default
+                        0)
+  --cost-out USD        price per million output tokens in US dollars (default
+                        0)
+  --cost-cache-write USD
+                        price per million new (cache-write) input tokens
+                        (default: same as --cost-in)
+  --cost-cache-hit USD  price per million reused (cache-hit) input tokens
+                        (default: same as --cost-in)

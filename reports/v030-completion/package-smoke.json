@@ -1,0 +1,98 @@
+{
+ "zip": "basalt-harness-0.3.0.zip",
+ "zip_sha256": "ed1bf26d3aaf5d579d7335012d38ef44ce2686a1769a84d6555e436f268aa25f",
+ "python_host": "3.14.5",
+ "platform": "win32",
+ "fresh_venv": true,
+ "started_unix": 1796583104,
+ "steps": [
+  {
+   "name": "verify-manifest",
+   "argv": [],
+   "returncode": 0,
+   "seconds": 0,
+   "output_tail": ""
+  },
+  {
+   "name": "create-venv",
+   "argv": [
+    "python.exe",
+    "-m",
+    "venv",
+    "C:\\Users\\emmet\\AppData\\Local\\Temp\\basalt-smoke-d0tf5p9s\\venv"
+   ],
+   "returncode": 0,
+   "seconds": 5.39,
+   "output_tail": ""
+  },
+  {
+   "name": "pip-install .",
+   "argv": [
+    "python.exe",
+    "-m",
+    "pip",
+    "install",
+    "--disable-pip-version-check",
+    "-q",
+    "."
+   ],
+   "returncode": 0,
+   "seconds": 8.78,
+   "output_tail": ""
+  },
+  {
+   "name": "basalt-harness version",
+   "argv": [
+    "basalt-harness.exe",
+    "version"
+   ],
+   "returncode": 0,
+   "seconds": 0.18,
+   "output_tail": "0.3.0 (prompts qwen4-a3b-prompts-0.3.0)\n"
+  },
+  {
+   "name": "import-location",
+   "argv": [
+    "python.exe",
+    "-c",
+    "import harness,sys;print(harness.__file__)"
+   ],
+   "returncode": 0,
+   "seconds": 0.04,
+   "output_tail": "C:\\Users\\emmet\\AppData\\Local\\Temp\\basalt-smoke-d0tf5p9s\\venv\\Lib\\site-packages\\harness\\__init__.py\n"
+  },
+  {
+   "name": "doctor --offline",
+   "argv": [
+    "python.exe",
+    "-m",
+    "harness",
+    "doctor",
+    "--offline",
+    "--json"
+   ],
+   "returncode": 0,
+   "seconds": 4.39,
+   "output_tail": "est)\",\n      \"remedy\": \"\"\n    },\n    {\n      \"id\": \"sandbox:native\",\n      \"status\": \"pass\",\n      \"detail\": \"available level=none [filesystem=unavailable, network=unavailable, process=unavailable, resources=unavailable, secrets=unavailable] (unverified; use --self-test)\",\n      \"remedy\": \"\"\n    },\n    {\n      \"id\": \"sandbox:strong\",\n      \"status\": \"warn\",\n      \"detail\": \"verified strong isolation: none (self-test not run)\",\n      \"remedy\": \"Without strong isolation, code execution asks for approval each time. Install Docker or run with --self-test.\"\n    },\n    {\n      \"id\": \"backend\",\n      \"status\": \"warn\",\n      \"detail\": \"skipped (--offline); configured ollama at http://127.0.0.1:11434\",\n      \"remedy\": \"Re-run without --offline.\"\n    },\n    {\n      \"id\": \"basalt_install\",\n      \"status\": \"pass\",\n      \"detail\": \"engine dir C:\\\\Basalt\\\\engine; 1 .basalt model package(s) in C:\\\\Basalt\\\\models\",\n      \"remedy\": \"\"\n    },\n    {\n      \"id\": \"browser\",\n      \"status\": \"warn\",\n      \"detail\": \"playwright not installed\",\n      \"remedy\": \"pip install playwright && python -m playwright install chromium\"\n    },\n    {\n      \"id\": \"docker\",\n      \"status\": \"warn\",\n      \"detail\": \"docker CLI at C:\\\\Users\\\\emmet\\\\AppData\\\\Local\\\\Programs\\\\DockerDesktop\\\\resources\\\\bin\\\\docker.EXE; daemon not probed (--offline)\",\n      \"remedy\": \"\"\n    },\n    {\n      \"id\": \"wsl\",\n      \"status\": \"warn\",\n      \"detail\": \"wsl.exe present; distros not probed (--offline)\",\n      \"remedy\": \"\"\n    }\n  ]\n}\n"
+  },
+  {
+   "name": "unit-subset",
+   "argv": [
+    "python.exe",
+    "-m",
+    "unittest",
+    "-q",
+    "tests.test_release",
+    "tests.test_stats",
+    "tests.test_resources"
+   ],
+   "returncode": 0,
+   "seconds": 20.8,
+   "output_tail": "e next time Git touches it\nwarning: in the working copy of '.env', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'harness.example.json', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'harness.json', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'harness/__init__.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'run.bat', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/leak.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of '.env', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'harness.example.json', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'harness.json', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'harness/__init__.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'run.bat', LF will be replaced by CRLF the next time Git touches it\n----------------------------------------------------------------------\nRan 96 tests in 20.223s\n\nOK (skipped=2)\n"
+  }
+ ],
+ "version_output": "0.3.0 (prompts qwen4-a3b-prompts-0.3.0)",
+ "installed_from": "C:\\Users\\emmet\\AppData\\Local\\Temp\\basalt-smoke-d0tf5p9s\\venv\\Lib\\site-packages\\harness\\__init__.py",
+ "ok": true,
+ "finished_unix": 1796583143
+}

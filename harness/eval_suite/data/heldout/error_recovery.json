@@ -1,0 +1,20 @@
+[
+ {
+  "category": "error_recovery",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "next_action": "free_space_then_resume",
+    "redo_completed": false,
+    "resume_from": 3,
+    "retry_immediately_would_help": false
+   },
+   "type": "json"
+  },
+  "id": "error_recovery.h4",
+  "prompt": "A tool call `write_files` was asked to write 5 files and returned: wrote 2 of 5; file #3 failed with ENOSPC (disk quota exceeded); files #4-5 were not attempted. Files 1-2 are intact. Decide the recovery plan. Give the final result as a JSON value in a ```json block. Use keys next_action (\"free_space_then_resume\" | \"rewrite_all\" | \"retry_immediately\" | \"ignore\"), resume_from (file number to resume at), redo_completed (boolean), retry_immediately_would_help (boolean).",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]

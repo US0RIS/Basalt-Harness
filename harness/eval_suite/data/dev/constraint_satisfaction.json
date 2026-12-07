@@ -1,0 +1,179 @@
+[
+ {
+  "category": "constraint_satisfaction",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "x": 3,
+    "y": 2,
+    "z": 8
+   },
+   "type": "json"
+  },
+  "id": "constraint_satisfaction.d1",
+  "prompt": "Find integers x, y, z, each between 0 and 20 inclusive, with x + y + z = 13, 3x - y = 7, x < z, and x*y NOT leaving remainder 1 when divided by 3. The solution is unique. Give the final result as a JSON value in a ```json block. Use an object with keys x, y, z.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "constraint_satisfaction",
+  "constraints": [],
+  "grader": {
+   "name": "seating",
+   "params": {
+    "people": [
+     "Ana",
+     "Bo",
+     "Cy",
+     "Di",
+     "Ed",
+     "Flo"
+    ],
+    "rules": [
+     {
+      "a": "Cy",
+      "i": 5,
+      "t": "position"
+     },
+     {
+      "a": "Ana",
+      "t": "not_end"
+     },
+     {
+      "a": "Di",
+      "b": "Flo",
+      "t": "not_adjacent"
+     },
+     {
+      "a": "Di",
+      "b": "Ed",
+      "t": "not_adjacent"
+     },
+     {
+      "a": "Ana",
+      "b": "Bo",
+      "t": "left_of"
+     },
+     {
+      "a": "Ana",
+      "b": "Cy",
+      "t": "not_adjacent"
+     },
+     {
+      "a": "Di",
+      "t": "not_end"
+     },
+     {
+      "a": "Di",
+      "b": "Cy",
+      "t": "adjacent"
+     }
+    ]
+   },
+   "type": "validator"
+  },
+  "id": "constraint_satisfaction.d2",
+  "prompt": "Six people sit in a row of six seats: Ana, Bo, Cy, Di, Ed, Flo. Constraints: Cy sits at the far right end; Ana is not at either end of the row; Di does not sit next to Flo; Di does not sit next to Ed; Ana sits somewhere to the left of Bo; Ana does not sit next to Cy; Di is not at either end of the row; Di sits immediately next to Cy. Give a seating order from left to right that satisfies every constraint. Give the final result as a JSON value in a ```json block. Use a list of names.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "constraint_satisfaction",
+  "constraints": [],
+  "grader": {
+   "name": "coloring",
+   "params": {
+    "colors": [
+     "R",
+     "G",
+     "B"
+    ],
+    "edges": [
+     [
+      "A",
+      "F"
+     ],
+     [
+      "A",
+      "G"
+     ],
+     [
+      "A",
+      "I"
+     ],
+     [
+      "B",
+      "G"
+     ],
+     [
+      "B",
+      "I"
+     ],
+     [
+      "C",
+      "D"
+     ],
+     [
+      "C",
+      "F"
+     ],
+     [
+      "C",
+      "I"
+     ],
+     [
+      "D",
+      "F"
+     ],
+     [
+      "D",
+      "I"
+     ],
+     [
+      "E",
+      "F"
+     ],
+     [
+      "E",
+      "G"
+     ],
+     [
+      "E",
+      "I"
+     ],
+     [
+      "F",
+      "G"
+     ],
+     [
+      "G",
+      "I"
+     ],
+     [
+      "H",
+      "I"
+     ]
+    ],
+    "nodes": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G",
+     "H",
+     "I"
+    ]
+   },
+   "type": "validator"
+  },
+  "id": "constraint_satisfaction.d3",
+  "prompt": "Colour the nodes of this undirected graph with colours R, G, B so that no edge joins two nodes of the same colour. Edges: A-F, A-G, A-I, B-G, B-I, C-D, C-F, C-I, D-F, D-I, E-F, E-G, E-I, F-G, G-I, H-I. Give the final result as a JSON value in a ```json block. Use an object mapping every node to a colour.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

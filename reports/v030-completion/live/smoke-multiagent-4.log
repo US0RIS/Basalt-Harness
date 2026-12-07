@@ -1,0 +1,78 @@
+[2m[route] multi_agent · profile high · difficulty 0.66 · override: explicit user override[0m
+
+# Summary
+
+All objectives have been completed. Here's what was built:
+
+## Files Created
+
+### Package Structure
+| File | Purpose |
+|------|---------|
+| `textstats/__init__.py` | Package docstring only; no eager submodule imports |
+| `textstats/tokenize.py` | Tokenizer module with `words()` function |
+| `textstats/stats.py` | Statistics module with `top_n()` function |
+| `tests/__init__.py` | Empty file to make `tests/` a package |
+| `tests/test_textstats.py` | 13 unittest tests covering both modules |
+| `REPORT.md` | Documentation with API contracts and test instructions |
+
+## API Contracts
+
+### `textstats.tokenize.words(text: str) -> list[str]`
+- Returns lowercase maximal runs of ASCII letters (`[A-Za-z]+`) in order of appearance
+- Duplicates preserved; digits/underscores/punctuation/whitespace are separators
+- Empty or letter-free text → `[]`
+- Non-`str` text → `TypeError`
+
+### `textstats.stats.top_n(text: str, n: int) -> list[tuple[str, int]]`
+- Returns `(word, count)` pairs from `tokenize.words`, sorted by **count descending, then word ascending** (tie-breaking)
+- Truncated to `n` entries
+- Empty text or `n <= 0` → `[]`
+- `n` larger than distinct-word count → all pairs (no error)
+- Non-`int` `n` → `TypeError`
+
+## Test Results
+
+All **13 tests pass** on Python 3.12.14:
+
+```
+$ python -m unittest discover -s tests -t . -v
+
+test_basic_frequency_ordering (tests.test_textstats.TestTopN) ... ok
+test_empty_input_returns_empty_list (tests.test_textstats.TestTopN) ... ok
+test_n_larger_than_distinct_words_returns_all (tests.test_textstats.TestTopN) ... ok
+test_n_nonpositive_returns_empty_list (tests.test_textstats.TestTopN) ... ok
+test_non_int_n_raises_type_error (tests.test_textstats.TestTopN) ... ok
+test_result_type_is_list_of_word_count_tuples_with_int_counts ... ok
+test_tie_breaking_count_desc_then_word_asc (tests.test_textstats.TestTopN) ... ok
+test_top_n_uses_the_tokenizer (tests.test_textstats.TestTopN) ... ok
+test_basic_sentence_mixed_case_and_punctuation (tests.test_textstats.TestWords) ... ok
+test_duplicates_and_order_preserved (tests.test_textstats.TestWords) ... ok
+test_empty_input (tests.test_textstats.TestWords) ... ok
+test_lowercasing (tests.test_textstats.TestWords) ... ok
+test_non_string_input_raises_type_error (tests.test_textstats.TestWords) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.001s
+
+OK
+```
+
+## Unresolved Items
+
+None. All acceptance criteria are met:
+- ✅ `textstats/tokenize.py` with `words(text)` returning lowercase alphabetic words
+- ✅ `textstats/stats.py` with `top_n(text, n)` returning n most frequent words sorted by count desc, then word asc
+- ✅ `tests/test_textstats.py` with unittest tests covering both modules including ties and empty input
+- ✅ All tests pass
+
+---
+Verification: Verification failed
+Note: independent verification: fail (evidence: executed) All acceptance criteria verified with independently-run commands and checks: package imports, 13 unittest tests pass (rc 0), every words()/top_n() acceptance case returns the expected value, stats.py uses a genuine relative import of the project tokenizer, and adversarial probes (ASCII-only, separators, type errors, random consistency) all hold. The only non-deliverable file is REPORT.md, a documentation file, not a source file.
+Note: agent lead-1 (6ad6d8688466): completed
+Note: agent verifier (02f2c8331587): completed
+Status: failed_verification · mode multi_agent · profile high
+
+real	14m26.482s
+user	0m0.046s
+sys	0m0.000s

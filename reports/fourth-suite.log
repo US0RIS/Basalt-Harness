@@ -1,0 +1,166 @@
+test_git_is_read_only (tests.test_capabilities.TestCoding.test_git_is_read_only) ... ok
+test_index_and_symbols (tests.test_capabilities.TestCoding.test_index_and_symbols) ... ok
+test_patch_applies_and_rollback (tests.test_capabilities.TestCoding.test_patch_applies_and_rollback) ... ok
+test_patch_transactional_and_read_before_write (tests.test_capabilities.TestCoding.test_patch_transactional_and_read_before_write) ... ok
+test_test_weakening_needs_approval (tests.test_capabilities.TestCoding.test_test_weakening_needs_approval) ... ok
+test_context_bench_runs (tests.test_capabilities.TestEvals.test_context_bench_runs) ... ok
+test_run_eval_end_to_end (tests.test_capabilities.TestEvals.test_run_eval_end_to_end) ... ok
+test_stats (tests.test_capabilities.TestEvals.test_stats) ... ok
+test_tasks_hide_answers_and_are_seeded (tests.test_capabilities.TestEvals.test_tasks_hide_answers_and_are_seeded) ... ok
+test_browser_render_with_ssrf_guard (tests.test_capabilities.TestExtensions.test_browser_render_with_ssrf_guard) ... skipped 'browser binary unavailable or blocked by environment administrator'
+test_documents_created_and_validated (tests.test_capabilities.TestExtensions.test_documents_created_and_validated) ... ok
+test_status_catalog_is_honest (tests.test_capabilities.TestExtensions.test_status_catalog_is_honest) ... ok
+test_mcp_client_and_harness_integration (tests.test_capabilities.TestInterop.test_mcp_client_and_harness_integration) ... ok
+test_openapi_and_cli_tools_and_plugins (tests.test_capabilities.TestInterop.test_openapi_and_cli_tools_and_plugins) ... ok
+test_tool_selection_and_search (tests.test_capabilities.TestInterop.test_tool_selection_and_search) ... ok
+test_chunking_offsets_and_hybrid_search (tests.test_capabilities.TestRetrievalMemory.test_chunking_offsets_and_hybrid_search) ... ok
+test_memory_supersession_and_typed_stores (tests.test_capabilities.TestRetrievalMemory.test_memory_supersession_and_typed_stores) ... ok
+test_relevance_ranked_history_summary_and_pinned_facts (tests.test_capabilities.TestRetrievalMemory.test_relevance_ranked_history_summary_and_pinned_facts) ... ok
+test_session_fork_and_snapshot (tests.test_capabilities.TestRetrievalMemory.test_session_fork_and_snapshot) ... ok
+test_extraction_and_injection_flags (tests.test_capabilities.TestWeb.test_extraction_and_injection_flags) ... ok
+test_ssrf_guards (tests.test_capabilities.TestWeb.test_ssrf_guards) ... ok
+test_web_fetch_tool_creates_citable_evidence_and_taints (tests.test_capabilities.TestWeb.test_web_fetch_tool_creates_citable_evidence_and_taints) ... ok
+test_budget_and_unavailable_usage (tests.test_continuation.Compute.test_budget_and_unavailable_usage) ... ok
+test_tune_quality_score (tests.test_continuation.Compute.test_tune_quality_score) ... ok
+test_real_http_routes_and_scopes (tests.test_continuation.Dashboard.test_real_http_routes_and_scopes) ... ok
+test_documented_endpoints_and_session_header_over_http (tests.test_continuation.NativeProtocol.test_documented_endpoints_and_session_header_over_http) ... ok
+test_abrupt_process_exit_preserves_checkpoint (tests.test_continuation.RecoveryAndAdmission.test_abrupt_process_exit_preserves_checkpoint) ... ok
+test_browser_container_unavailable_fails_closed (tests.test_continuation.RecoveryAndAdmission.test_browser_container_unavailable_fails_closed) ... ok
+test_cancelled_admission_does_not_leak_slot (tests.test_continuation.RecoveryAndAdmission.test_cancelled_admission_does_not_leak_slot) ... ok
+test_nonpublic_and_transition_networks_denied (tests.test_continuation.RecoveryAndAdmission.test_nonpublic_and_transition_networks_denied) ... ok
+test_offline_project_and_escape (tests.test_continuation.Visual.test_offline_project_and_escape) ... ERROR
+test_pixel_diff_masks_and_crop (tests.test_continuation.Visual.test_pixel_diff_masks_and_crop) ... ok
+test_ollama (tests.test_harness.TestAdaptersHTTP.test_ollama) ... ok
+test_openai (tests.test_harness.TestAdaptersHTTP.test_openai) ... ok
+test_unreachable (tests.test_harness.TestAdaptersHTTP.test_unreachable) ... ok
+test_exact (tests.test_harness.TestCalculator.test_exact) ... ok
+test_rejects_code (tests.test_harness.TestCalculator.test_rejects_code) ... ok
+test_overflow_raises (tests.test_harness.TestContext.test_overflow_raises) ... ok
+test_required_never_dropped (tests.test_harness.TestContext.test_required_never_dropped) ... ok
+test_budget_stops (tests.test_harness.TestOrchestrator.test_budget_stops) ... ok
+test_direct_route_streams (tests.test_harness.TestOrchestrator.test_direct_route_streams) ... ok
+test_false_claim_triggers_repair (tests.test_harness.TestOrchestrator.test_false_claim_triggers_repair) ... ok
+test_interrupted_marked (tests.test_harness.TestOrchestrator.test_interrupted_marked) ... ok
+test_overwrite_needs_approval_and_dedup (tests.test_harness.TestOrchestrator.test_overwrite_needs_approval_and_dedup) ... ok
+test_path_escape_is_error (tests.test_harness.TestOrchestrator.test_path_escape_is_error) ... FAIL
+test_python_exec_and_artifact_check (tests.test_harness.TestOrchestrator.test_python_exec_and_artifact_check) ... ok
+test_taint_escalates_exec (tests.test_harness.TestOrchestrator.test_taint_escalates_exec) ... ok
+test_text_tool_protocol (tests.test_harness.TestOrchestrator.test_text_tool_protocol) ... ok
+test_tool_loop (tests.test_harness.TestOrchestrator.test_tool_loop) ... ok
+test_unfixable_reports_failure (tests.test_harness.TestOrchestrator.test_unfixable_reports_failure) ... ok
+test_text_tool_calls (tests.test_harness.TestParsing.test_text_tool_calls) ... ok
+test_think_split (tests.test_harness.TestParsing.test_think_split) ... ok
+test_routes (tests.test_harness.TestRouter.test_routes) ... ok
+test_path_traversal (tests.test_harness.TestSafety.test_path_traversal) ... ok
+test_schema (tests.test_harness.TestSafety.test_schema) ... ok
+test_openai_endpoint (tests.test_harness.TestServer.test_openai_endpoint) ... ok
+test_arith (tests.test_harness.TestVerify.test_arith) ... ok
+test_claims (tests.test_harness.TestVerify.test_claims) ... ok
+test_code_blocks (tests.test_harness.TestVerify.test_code_blocks) ... ok
+test_coin (tests.test_harness.TestVerify.test_coin) ... ok
+test_grounding (tests.test_harness.TestVerify.test_grounding) ... ok
+test_profiles_scale (tests.test_orchestration_durability.TestBudget.test_profiles_scale) ... ok
+test_stagnation_signals (tests.test_orchestration_durability.TestBudget.test_stagnation_signals) ... ok
+test_cancel_then_resume_without_repeating_side_effects (tests.test_orchestration_durability.TestCheckpointResume.test_cancel_then_resume_without_repeating_side_effects) ... ok
+test_crash_recovery_and_stale_state (tests.test_orchestration_durability.TestCheckpointResume.test_crash_recovery_and_stale_state) ... ok
+test_dag_cycle_detection (tests.test_orchestration_durability.TestJobs.test_dag_cycle_detection) ... ok
+test_dag_failure_blocks_dependents (tests.test_orchestration_durability.TestJobs.test_dag_failure_blocks_dependents) ... ok
+test_dag_parallel_dynamic_and_integration (tests.test_orchestration_durability.TestJobs.test_dag_parallel_dynamic_and_integration) ... ok
+test_expired_lease_is_recovered (tests.test_orchestration_durability.TestJobs.test_expired_lease_is_recovered) ... ok
+test_pause_resume_cancel_restart (tests.test_orchestration_durability.TestJobs.test_pause_resume_cancel_restart) ... ok
+test_retry_backoff_then_fail (tests.test_orchestration_durability.TestJobs.test_retry_backoff_then_fail) ... ok
+test_worker_runs_job_and_schedule_requeues (tests.test_orchestration_durability.TestJobs.test_worker_runs_job_and_schedule_requeues) ... ok
+test_blind_review_finds_defect_and_drives_repair (tests.test_orchestration_durability.TestReviewer.test_blind_review_finds_defect_and_drives_repair) ... ok
+test_roles_can_use_separate_backends (tests.test_orchestration_durability.TestReviewer.test_roles_can_use_separate_backends) ... ok
+test_followup_and_risk (tests.test_orchestration_durability.TestRouting.test_followup_and_risk) ... ok
+test_model_classifier_only_when_inconclusive (tests.test_orchestration_durability.TestRouting.test_model_classifier_only_when_inconclusive) ... ok
+test_overrides (tests.test_orchestration_durability.TestRouting.test_overrides) ... ok
+test_short_hard_and_long_easy (tests.test_orchestration_durability.TestRouting.test_short_hard_and_long_easy) ... ok
+test_concurrent_tasks (tests.test_orchestration_durability.TestStoreIntegrity.test_concurrent_tasks) ... ok
+test_corrupted_database_is_quarantined (tests.test_orchestration_durability.TestStoreIntegrity.test_corrupted_database_is_quarantined) ... ok
+test_migration_from_v1 (tests.test_orchestration_durability.TestStoreIntegrity.test_migration_from_v1) ... ok
+test_strategy_escalation_and_best_of_n (tests.test_orchestration_durability.TestStrategies.test_strategy_escalation_and_best_of_n) ... ok
+test_allowlist_does_not_exempt_rebinding_hostname (tests.test_release_completion.ReleaseCompletion.test_allowlist_does_not_exempt_rebinding_hostname) ... ok
+test_broker_real_http_and_origin_boundary (tests.test_release_completion.ReleaseCompletion.test_broker_real_http_and_origin_boundary) ... ok
+test_eval_manager_real_trial_and_persistence (tests.test_release_completion.ReleaseCompletion.test_eval_manager_real_trial_and_persistence) ... ok
+test_explicit_budgets_are_ceilings (tests.test_release_completion.ReleaseCompletion.test_explicit_budgets_are_ceilings) ... ok
+test_native_launch_validates_installed_flags (tests.test_release_completion.ReleaseCompletion.test_native_launch_validates_installed_flags) ... ok
+test_operator_acceptance_frozen_and_hidden (tests.test_release_completion.ReleaseCompletion.test_operator_acceptance_frozen_and_hidden) ... ok
+test_separate_frozen_plans (tests.test_release_completion.ReleaseCompletion.test_separate_frozen_plans) ... ok
+test_verifier_file_escape_rejected (tests.test_release_completion.ReleaseCompletion.test_verifier_file_escape_rejected) ... ok
+test_vram_guard_fails_closed_and_releases_slot (tests.test_release_completion.ReleaseCompletion.test_vram_guard_fails_closed_and_releases_slot) ... ok
+test_weak_shell_requires_explicit_execution_permission (tests.test_release_completion.ReleaseCompletion.test_weak_shell_requires_explicit_execution_permission) ... ok
+test_keys_and_scopes (tests.test_sandbox_security.TestAuthAndRedaction.test_keys_and_scopes) ... ok
+test_local_trusted_defenses (tests.test_sandbox_security.TestAuthAndRedaction.test_local_trusted_defenses) ... ok
+test_rate_limit (tests.test_sandbox_security.TestAuthAndRedaction.test_rate_limit) ... ok
+test_redaction_everywhere (tests.test_sandbox_security.TestAuthAndRedaction.test_redaction_everywhere) ... ok
+test_sandboxed_exec_allowed_and_isolation_recorded (tests.test_sandbox_security.TestExecPolicy.test_sandboxed_exec_allowed_and_isolation_recorded) ... skipped 'needs strong sandbox'
+test_unsandboxed_exec_requires_approval (tests.test_sandbox_security.TestExecPolicy.test_unsandboxed_exec_requires_approval) ... ok
+test_cancel (tests.test_sandbox_security.TestLandlock.test_cancel) ... skipped 'Landlock + namespaces not available on this host'
+test_escape_attempts_blocked (tests.test_sandbox_security.TestLandlock.test_escape_attempts_blocked) ... skipped 'Landlock + namespaces not available on this host'
+test_memory_limit (tests.test_sandbox_security.TestLandlock.test_memory_limit) ... skipped 'Landlock + namespaces not available on this host'
+test_output_cap (tests.test_sandbox_security.TestLandlock.test_output_cap) ... skipped 'Landlock + namespaces not available on this host'
+test_selftest_and_manager (tests.test_sandbox_security.TestLandlock.test_selftest_and_manager) ... skipped 'Landlock + namespaces not available on this host'
+test_shell_command_confined (tests.test_sandbox_security.TestLandlock.test_shell_command_confined) ... skipped 'Landlock + namespaces not available on this host'
+test_timeout_kills_process_tree (tests.test_sandbox_security.TestLandlock.test_timeout_kills_process_tree) ... skipped 'Landlock + namespaces not available on this host'
+test_workspace_writable_only_when_authorized (tests.test_sandbox_security.TestLandlock.test_workspace_writable_only_when_authorized) ... skipped 'Landlock + namespaces not available on this host'
+test_event_stream (tests.test_sandbox_security.TestServerAuth.test_event_stream) ... ok
+test_remote_bind_refused (tests.test_sandbox_security.TestServerAuth.test_remote_bind_refused) ... ok
+test_required_mode_enforced_on_every_sensitive_endpoint (tests.test_sandbox_security.TestServerAuth.test_required_mode_enforced_on_every_sensitive_endpoint) ... ok
+test_docker_isolation (tests.test_sandbox_security.TestWeakProviders.test_docker_isolation) ... skipped 'UNVERIFIED HERE: needs a running Docker/Podman daemon with python:3.12-slim pulled'
+test_manager_never_overstates (tests.test_sandbox_security.TestWeakProviders.test_manager_never_overstates) ... ok
+test_native_is_not_sandboxed (tests.test_sandbox_security.TestWeakProviders.test_native_is_not_sandboxed) ... ok
+test_restricted_guard_blocks_common_escapes_but_is_labelled (tests.test_sandbox_security.TestWeakProviders.test_restricted_guard_blocks_common_escapes_but_is_labelled) ... ok
+test_windows_job_object_limits (tests.test_sandbox_security.TestWeakProviders.test_windows_job_object_limits) ... skipped 'UNVERIFIED HERE: Windows Job Object path runs only on Windows'
+test_basalt_inventory (tests.test_v030.V030.test_basalt_inventory) ... ok
+test_evaluation_never_executes_without_isolation (tests.test_v030.V030.test_evaluation_never_executes_without_isolation) ... ok
+test_generated_verification_requires_strong (tests.test_v030.V030.test_generated_verification_requires_strong) ... ok
+test_screenshot_native_payload_and_tamper (tests.test_v030.V030.test_screenshot_native_payload_and_tamper) ... ok
+test_coin_regression_detected_by_general_engine (tests.test_verification.TestEngine.test_coin_regression_detected_by_general_engine) ... ok
+test_plan_validation_rejects_bad_checks (tests.test_verification.TestEngine.test_plan_validation_rejects_bad_checks) ... ok
+test_weak_verifier_not_counted_as_proof (tests.test_verification.TestEngine.test_weak_verifier_not_counted_as_proof) ... ok
+test_coin_regression_end_to_end_requires_repair (tests.test_verification.TestOrchestratorVerification.test_coin_regression_end_to_end_requires_repair) ... ok
+test_frozen_plan_cannot_be_altered (tests.test_verification.TestOrchestratorVerification.test_frozen_plan_cannot_be_altered) ... ok
+test_missing_structured_solution_prompted_then_extracted (tests.test_verification.TestOrchestratorVerification.test_missing_structured_solution_prompted_then_extracted) ... ok
+test_prose_contradicting_solution_fails (tests.test_verification.TestOrchestratorVerification.test_prose_contradicting_solution_fails) ... ok
+test_unrepaired_failure_is_reported_not_hidden (tests.test_verification.TestOrchestratorVerification.test_unrepaired_failure_is_reported_not_hidden) ... ok
+test_citations (tests.test_verification.TestProviders.test_citations) ... ok
+test_code_from_answer_block (tests.test_verification.TestProviders.test_code_from_answer_block) ... ok
+test_code_tests_functional (tests.test_verification.TestProviders.test_code_tests_functional) ... ok
+test_constraint_optimality_and_uniqueness (tests.test_verification.TestProviders.test_constraint_optimality_and_uniqueness) ... ok
+test_exact_answer (tests.test_verification.TestProviders.test_exact_answer) ... ok
+test_graph_path (tests.test_verification.TestProviders.test_graph_path) ... ok
+test_json_schema (tests.test_verification.TestProviders.test_json_schema) ... ok
+test_mutations_change_solution (tests.test_verification.TestProviders.test_mutations_change_solution) ... ok
+test_property_and_differential (tests.test_verification.TestProviders.test_property_and_differential) ... ok
+test_reconcile_symbolic_acceptance_dynamic_enumeration (tests.test_verification.TestProviders.test_reconcile_symbolic_acceptance_dynamic_enumeration) ... ok
+test_schedule (tests.test_verification.TestProviders.test_schedule) ... ok
+test_verifier_code_is_sandboxed_not_trusted (tests.test_verification.TestProviders.test_verifier_code_is_sandboxed_not_trusted) ... ok
+
+======================================================================
+ERROR: test_offline_project_and_escape (tests.test_continuation.Visual.test_offline_project_and_escape)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/finish/basalt-harness/tests/test_continuation.py", line 49, in test_offline_project_and_escape
+    with self.assertRaises(ValueError):preview_resource(root,'https://basalt-preview.invalid/escape.json','GET')
+                                       ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/finish/basalt-harness/harness/visual.py", line 28, in preview_resource
+    data = bounded_read(root,p,MAX_ASSET)
+  File "/mnt/data/finish/basalt-harness/harness/secure_fs.py", line 92, in read_bytes
+    fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=parent)
+OSError: [Errno 40] Too many levels of symbolic links: 'escape.json'
+
+======================================================================
+FAIL: test_path_escape_is_error (tests.test_harness.TestOrchestrator.test_path_escape_is_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/finish/basalt-harness/tests/test_harness.py", line 225, in test_path_escape_is_error
+    self.assertIn("escapes the workspace", tool_msgs[0])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'escapes the workspace' not found in 'status: error | 0.00s\ninvalid arguments: invalid workspace path: ../../etc/passwd'
+
+----------------------------------------------------------------------
+Ran 138 tests in 55.938s
+
+FAILED (failures=1, errors=1, skipped=12)
+[31mrefusing to bind 0.0.0.0: set auth.allow_remote=true to expose the harness beyond this machine (and use auth.mode=required with keys).[0m

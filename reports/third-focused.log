@@ -1,0 +1,16 @@
+test_context_bench_runs (tests.test_capabilities.TestEvals.test_context_bench_runs) ... ok
+test_run_eval_end_to_end (tests.test_capabilities.TestEvals.test_run_eval_end_to_end) ... ok
+test_stats (tests.test_capabilities.TestEvals.test_stats) ... ok
+test_tasks_hide_answers_and_are_seeded (tests.test_capabilities.TestEvals.test_tasks_hide_answers_and_are_seeded) ... ok
+test_browser_render_with_ssrf_guard (tests.test_capabilities.TestExtensions.test_browser_render_with_ssrf_guard) ... skipped 'browser binary unavailable or blocked by environment administrator'
+test_budget_and_unavailable_usage (tests.test_continuation.Compute.test_budget_and_unavailable_usage) ... ok
+test_tune_quality_score (tests.test_continuation.Compute.test_tune_quality_score) ... ok
+test_abrupt_process_exit_preserves_checkpoint (tests.test_continuation.RecoveryAndAdmission.test_abrupt_process_exit_preserves_checkpoint) ... ok
+test_browser_container_unavailable_fails_closed (tests.test_continuation.RecoveryAndAdmission.test_browser_container_unavailable_fails_closed) ... ok
+test_cancelled_admission_does_not_leak_slot (tests.test_continuation.RecoveryAndAdmission.test_cancelled_admission_does_not_leak_slot) ... ok
+test_nonpublic_and_transition_networks_denied (tests.test_continuation.RecoveryAndAdmission.test_nonpublic_and_transition_networks_denied) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 2.123s
+
+OK (skipped=1)

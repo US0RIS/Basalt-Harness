@@ -1,0 +1,3913 @@
+[
+ {
+  "id": "S4.0-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/compaction.py:Compactor.prepare",
+   "harness/context.py:ContextManager.assemble",
+   "harness/orchestrator.py:Harness._generate_once",
+   "harness/state.py:TaskLedger"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_overflow_compacts_and_succeeds_with_constraints_verbatim",
+   "tests.test_resources.TestRecoveryAndCompaction.test_cheap_path_no_compaction_when_not_needed"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Proactive loss-aware compaction (Compactor.prepare) runs inside Harness._generate_once before every inference using the real engine window, plus overflow/KV recovery; not simple truncation.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-02",
+  "status": "partial",
+  "implementation": [
+   "harness/compaction.py:Compactor.prepare",
+   "harness/context.py:ContextManager.assemble",
+   "harness/orchestrator.py:Harness._generate_once"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_effective_window_used_instead_of_configured_512k",
+   "tests.test_resources.TestRecoveryAndCompaction.test_stable_prefix_byte_identical_across_turns"
+  ],
+  "evidence": [
+   "reports/v030-completion/basalt-context-fit.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "Mechanisms exist and the live fit file shows 123K and 229K token prompts answered correctly, but no evidence of a multi-turn task with hundreds of thousands of accumulated tokens avoiding repeated prefill (no measured cache hit rate).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/compaction.py:Compactor._reapply",
+   "harness/context.py:ContextManager.assemble"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_stable_prefix_byte_identical_across_turns"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "System message and everything before the ledger are byte-identical across turns; stubs are sticky.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-04",
+  "status": "partial",
+  "implementation": [
+   "harness/orchestrator.py:Harness._base_items"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "Active tool list is chosen once per task (state.active_tools via select_tools) so it is stable within a task, but no test asserts byte-stable tool definitions across turns/tasks and the set can change on strategy changes.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/orchestrator.py:Harness._ledger_item",
+   "harness/compaction.py:Compactor._reapply"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_stable_prefix_byte_identical_across_turns"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Append-only layout: stable system, history, ledger (deterministic render), then loop; compaction only edits earlier items via sticky stubs.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/orchestrator.py:Harness._generate_once",
+   "harness/basalt_backend.py:BasaltAdapter._headers",
+   "harness/adapters.py:request_session"
+  ],
+  "tests": [
+   "tests.test_continuation.NativeProtocol.test_documented_endpoints_and_session_header_over_http"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Orchestrator sets request_session to \"<task_id>:<role>\" per inference; Basalt adapter sends X-Session-Id; verified over a real local HTTP fixture.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/compaction.py:Compactor.prepare",
+   "harness/compaction.py:Compactor._reapply"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_stable_prefix_byte_identical_across_turns",
+   "tests.test_resources.TestRecoveryAndCompaction.test_cheap_path_no_compaction_when_not_needed"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Cheap path does nothing but sticky-stub reapplication and pending recovery; new items are appended.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-08",
+  "status": "partial",
+  "implementation": [
+   "harness/basalt_backend.py:BasaltAdapter._headers",
+   "harness/orchestrator.py:Harness._generate_once"
+  ],
+  "tests": [
+   "tests.test_continuation.NativeProtocol.test_documented_endpoints_and_session_header_over_http"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Session affinity header and prefix-stable construction exist and cached_tokens is parsed from usage, but no live evidence of actual cache hits (KNOWN_LIMITATIONS says affinity does not establish real cache hits).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-09",
+  "status": "implemented",
+  "implementation": [
+   "harness/context.py:TokenCounter.count",
+   "harness/basalt_backend.py:BasaltAdapter.count_tokens",
+   "harness/adapters.py:OpenAICompatAdapter.count_tokens"
+  ],
+  "tests": [
+   "tests.test_completion_v030.NativeProtocol.test_documented_protocol_and_authorization"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "TokenCounter uses backend /apply-template+/tokenize when exposed, else calibrated estimate; images fall back to estimate. Ollama has no tokenizer (estimate only).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-10",
+  "status": "implemented",
+  "implementation": [
+   "harness/compaction.py:Compactor.needs_compaction",
+   "harness/context.py:ContextManager.assemble",
+   "harness/scheduler.py:InferenceGate"
+  ],
+  "tests": [
+   "tests.test_resources.TestGate.test_request_larger_than_effective_context_is_refused_for_compaction",
+   "tests.test_harness.TestContext.test_overflow_raises"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Prompt size is predicted pre-send against effective window minus reserve and tool tokens; gate refuses oversize requests for compaction.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-11",
+  "status": "implemented",
+  "implementation": [
+   "harness/state.py:TaskLedger",
+   "harness/state.py:TaskState",
+   "harness/orchestrator.py:Harness._ledger_for"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_ledger_roundtrip_and_immutable_objective"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "TaskLedger (constraints, requirements, decisions, unresolved, failures, rejected, numbers, security) persisted in state.ledger and re-injected verbatim.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-12",
+  "status": "partial",
+  "implementation": [
+   "harness/compaction.py:Compactor.prepare",
+   "harness/compaction.py:Compactor._summarize"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_overflow_compacts_and_succeeds_with_constraints_verbatim"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Four-level hierarchy implemented (dedup/archive, relevance prune, summary, head/tail); tests exercise archive/stub levels but no test asserts the level-3 hierarchical summary path.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-13",
+  "status": "implemented",
+  "implementation": [
+   "harness/compaction.py:Compactor._archive_large",
+   "harness/orchestrator.py:Harness._generate_once"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_overflow_compacts_and_succeeds_with_constraints_verbatim",
+   "tests.test_resources.TestRecoveryAndCompaction.test_omitted_evidence_recovered_byte_identical"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Large tool outputs become stubs with exact-recovery handle and sha; small/recent kept.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-14",
+  "status": "implemented",
+  "implementation": [
+   "harness/compaction.py:Compactor._archive",
+   "harness/tools.py:t_artifact_read"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_omitted_evidence_recovered_byte_identical"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Omitted content replaced by [[omitted ...handle]] artifact references; artifact_read(id=handle) is sha-verified.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-15",
+  "status": "implemented",
+  "implementation": [
+   "harness/compaction.py:recover_span",
+   "harness/compaction.py:Compactor.note_output",
+   "harness/tools.py:t_history_get",
+   "harness/tools.py:t_artifact_read"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_omitted_evidence_recovered_byte_identical",
+   "tests.test_resources.TestRecoveryAndCompaction.test_verification_failure_citing_dropped_content_triggers_recovery"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Both explicit retrieval tools and automatic recovery when the model or verifier cites an omitted span.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-16",
+  "status": "partial",
+  "implementation": [
+   "harness/compaction.py:Compactor._dedup"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_overflow_compacts_and_succeeds_with_constraints_verbatim"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "_dedup runs at level 1 of every compaction, but no test feeds duplicate content, so duplicate-pointer behaviour is unverified.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-17",
+  "status": "partial",
+  "implementation": [
+   "harness/compaction.py:Compactor._prune_irrelevant"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "Relevance ranking (embedding/hash) against request+unresolved+failures, and items still cited by request/ledger are protected; this is relevance, not a true dependency graph, and no test exercises _prune_irrelevant.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-18",
+  "status": "implemented",
+  "implementation": [
+   "harness/state.py:TaskLedger.sync",
+   "harness/state.py:TaskLedger.render"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_overflow_compacts_and_succeeds_with_constraints_verbatim",
+   "tests.test_resources.TestRecoveryAndCompaction.test_ledger_roundtrip_and_immutable_objective"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Unresolved questions, requirements and constraints are ledger sections never compacted.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-19",
+  "status": "implemented",
+  "implementation": [
+   "harness/state.py:TaskLedger.note_span",
+   "harness/compaction.py:Compactor._archive"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_omitted_evidence_recovered_byte_identical"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "ledger.spans records ids/sha256/chars/level per compressed span; compaction and recovery events stored.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.0-20",
+  "status": "implemented",
+  "implementation": [
+   "harness/compaction.py:Compactor.prepare",
+   "harness/compaction.py:Compactor._reapply"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_cheap_path_no_compaction_when_not_needed",
+   "tests.test_resources.TestRecoveryAndCompaction.test_stable_prefix_byte_identical_across_turns"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Compaction triggers only above the trigger ratio; otherwise items pass through unchanged.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.1-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/state.py:TaskLedger.sync",
+   "harness/state.py:TaskLedger.render"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_overflow_compacts_and_succeeds_with_constraints_verbatim",
+   "tests.test_resources.TestRecoveryAndCompaction.test_ledger_roundtrip_and_immutable_objective"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Original objective (immutable) plus requirements/deliverables/acceptance tests in ledger, verbatim.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.1-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/state.py:TaskLedger.sync",
+   "harness/state.py:TaskLedger.render"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_overflow_compacts_and_succeeds_with_constraints_verbatim"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Hard constraints kept verbatim in ledger; test asserts every constraint present after compaction.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.1-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/orchestrator.py:Harness._ledger_note",
+   "harness/state.py:TaskLedger.sync",
+   "harness/state.py:TaskLedger.render"
+  ],
+  "tests": [
+   "tests.test_integration_gaps.TestLedgerDecisions.test_mid_loop_decisions_enter_the_ledger_and_survive_forced_compaction"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Decisions (assumptions, session facts, mid-loop decisions, strategy changes) enter ledger.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.1-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/state.py:TaskLedger.sync",
+   "harness/state.py:TaskLedger.render"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_overflow_compacts_and_succeeds_with_constraints_verbatim"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Contract open_questions go to ledger unresolved; ledger.resolve removes them. Test covers ledger survival; the unresolved section has no dedicated assertion.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.1-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/orchestrator.py:Harness._ledger_verification",
+   "harness/state.py:TaskLedger.sync",
+   "harness/state.py:TaskLedger.render"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_overflow_compacts_and_succeeds_with_constraints_verbatim"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Verification failure text kept (newest 12) in ledger; test asserts checksum failure survives.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.1-06",
+  "status": "partial",
+  "implementation": [
+   "harness/state.py:TaskLedger.sync",
+   "harness/state.py:TaskLedger.render"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "No ledger section for code changes/diffs; file edits live only in loop items (archivable with exact recovery handles) so they are recoverable but not canonically preserved.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.1-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/state.py:TaskLedger.sync",
+   "harness/state.py:TaskLedger.render"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_ledger_roundtrip_and_immutable_objective"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "key_numbers extracted by regex from request/constraints (e.g. 0.25% asserted).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.1-08",
+  "status": "partial",
+  "implementation": [
+   "harness/state.py:TaskLedger.sync",
+   "harness/state.py:TaskLedger.render"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "security ledger section filled from contract security and security-looking constraints (_SECURITY_RE); no test asserts it.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.1-09",
+  "status": "implemented",
+  "implementation": [
+   "harness/compaction.py:Compactor._archive_large",
+   "harness/compaction.py:recover_span"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_omitted_evidence_recovered_byte_identical"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Tool results are never deleted: stubbed with handle+sha and automatically restored when cited.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.1-10",
+  "status": "implemented",
+  "implementation": [
+   "harness/state.py:TaskLedger.sync",
+   "harness/orchestrator.py:Harness._ledger_verification"
+  ],
+  "tests": [
+   "tests.test_integration_gaps.TestLedgerDecisions.test_loop_strategy_change_is_recorded_with_reason"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "ledger \"rejected\" section records rejected candidates with failing checks and strategy changes with reason.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.1-11",
+  "status": "implemented",
+  "implementation": [
+   "harness/state.py:TaskLedger",
+   "harness/orchestrator.py:Harness._ledger_for"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_ledger_roundtrip_and_immutable_objective"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Ledger serialised into TaskState.ledger/checkpoint, outside model context.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.1-12",
+  "status": "implemented",
+  "implementation": [
+   "harness/compaction.py:Compactor.note_output",
+   "harness/compaction.py:Compactor._recovery_items",
+   "harness/orchestrator.py:Harness._generate_once"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_verification_failure_citing_dropped_content_triggers_recovery",
+   "tests.test_resources.TestRecoveryAndCompaction.test_omitted_evidence_recovered_byte_identical"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Insufficiency detected when model output or verifier feedback cites omitted spans; exact original re-injected (capped per span).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-01",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "harness/bench.py:run_items",
+   "harness/cli.py:cmd_bench_context"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [
+   "reports/v030-completion/basalt-context-fit.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "bench-context CLI and run_context_bench exist (tested only with a scripted adapter); live measurements exist for only two sizes in basalt-context-fit.json; no full sweep report.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-02",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "harness/bench.py:run_items",
+   "harness/cli.py:cmd_bench_context"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Benchmark code supports 8K, but no evidence file contains a measurement at this size.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-03",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "harness/bench.py:run_items",
+   "harness/cli.py:cmd_bench_context"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Benchmark code supports 16K, but no evidence file contains a measurement at this size.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-04",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "harness/bench.py:run_items",
+   "harness/cli.py:cmd_bench_context"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Benchmark code supports 32K, but no evidence file contains a measurement at this size.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-05",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "harness/bench.py:run_items",
+   "harness/cli.py:cmd_bench_context"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Benchmark code supports 64K, but no evidence file contains a measurement at this size.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-06",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "harness/bench.py:run_items",
+   "harness/cli.py:cmd_bench_context"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [
+   "reports/v030-completion/basalt-context-fit.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "One live probe at 123K prompt tokens (target 129072) in basalt-context-fit.json: correct, 13.1s, ~9.8K tok/s prefill, peak KV/VRAM. Only one sample; no decode, incremental or reasoning measurements.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-07",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "harness/bench.py:run_items",
+   "harness/cli.py:cmd_bench_context"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [
+   "reports/v030-completion/basalt-context-fit.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "One live probe at 229K prompt tokens (target 240000): correct, 25.4s prefill. No exact 256K point, single sample.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-08",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "harness/bench.py:run_items",
+   "harness/cli.py:cmd_bench_context"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "No 512K measurement; the server was run at 262144 max context with ~478K KV pool, so 512K was not exercised.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-09",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "harness/bench.py:run_items",
+   "harness/cli.py:cmd_bench_context"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [
+   "reports/v030-completion/basalt-context-fit.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "ttft/prefill_tps recorded by run_context_bench; live data for 2 sizes only.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-10",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "harness/bench.py:run_items",
+   "harness/cli.py:cmd_bench_context"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "run_context_bench issues a follow-up request recording followup_ttft_s/prefill; no live evidence of incremental prefill numbers.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-11",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "harness/bench.py:run_items",
+   "harness/cli.py:cmd_bench_context"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "decode_tps is recorded by the bench rows; no live result contains sustained decode speed at a context size.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-12",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "harness/bench.py:run_items",
+   "harness/cli.py:cmd_bench_context"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [
+   "reports/v030-completion/basalt-context-fit.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "peak_vram_mb and kv_held_tokens/ram_used_gb captured in the two live samples; no sweep.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-13",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "harness/bench.py:run_items",
+   "harness/cli.py:cmd_bench_context"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "cached_tokens/prefix_cache_hit_ratio parsed from native metrics and follow-up measured; no live cache-reuse numbers.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-14",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "harness/bench.py:run_items",
+   "harness/cli.py:cmd_bench_context"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [
+   "reports/v030-completion/basalt-context-fit.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "needle/multi_needle/superseded kinds exist; live file shows 2/2 correct at 123K and 229K only.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-15",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "harness/bench.py:run_items",
+   "harness/cli.py:cmd_bench_context"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "No probe kind explicitly measures instruction retention (closest: superseded-fact probe); nothing live.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-16",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "harness/bench.py:run_items",
+   "harness/cli.py:cmd_bench_context"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "distributed/aggregate probe kinds exist for long-range reasoning; no live results.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-17",
+  "status": "partial",
+  "implementation": [
+   "harness/bench.py:run_items"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "bench.py has a short tool_calling workload, but no per-context-size tool-call reliability measurement and no live result.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-18",
+  "status": "not_implemented",
+  "implementation": [],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "Nothing runs an end-to-end agent task at each context size and records performance; eval-suite long_context categories are not swept by size.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S4.2-19",
+  "status": "implemented",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "harness/context.py:ContextManager.window_and_reserve"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_effective_window_used_instead_of_configured_512k",
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Effective (engine-learned) window is used instead of configured 512K; bench marks sizes above effective context as unsupported_capacity rather than assuming capacity.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.0-01",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:VisualSession",
+   "harness/visual_tools.py:t_visual_app",
+   "harness/devserver.py:DevServer"
+  ],
+  "tests": [
+   "tests.test_visual_loop.WorkerAndToolEndToEnd.test_visual_app_tool_full_loop_and_gate"
+  ],
+  "evidence": [
+   "reports/v030-completion/visual-live.json"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Closed visual loop exists and passes real-Chromium tests; no autonomous large-scale demo evidence under reports/.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.0-02",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_tools.py:t_visual_app",
+   "harness/visual_eval.py:VisualRender"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "Acceptance demo runner exists (acceptance/visual_demo.py) but no castle/autonomous-run evidence (screenshots, trace) exists under reports/; docs/ACCEPTANCE.md only lists the command.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.0-03",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_tools.py:t_visual_app",
+   "harness/visual_eval.py:VisualRender"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "Acceptance demo runner exists (acceptance/visual_demo.py) but no castle/autonomous-run evidence (screenshots, trace) exists under reports/; docs/ACCEPTANCE.md only lists the command.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.0-04",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_tools.py:t_visual_app",
+   "harness/visual_eval.py:VisualRender"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "Acceptance demo runner exists (acceptance/visual_demo.py) but no castle/autonomous-run evidence (screenshots, trace) exists under reports/; docs/ACCEPTANCE.md only lists the command.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.0-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_tools.py:t_visual_app"
+  ],
+  "tests": [
+   "tests.test_visual_loop.WorkerAndToolEndToEnd.test_visual_app_tool_full_loop_and_gate"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Source search: no castle/voxel-specific code in harness/; acceptance/visual_demo.py takes --objective as a parameter. No dedicated test for the negative.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.0-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession",
+   "harness/visual_tools.py:t_visual_app",
+   "harness/visual_eval.py:grade_app"
+  ],
+  "tests": [
+   "tests.test_visual_loop.WorkerAndToolEndToEnd.test_visual_app_tool_full_loop_and_gate",
+   "tests.test_visual_grade_app.TestHostChromium.test_correct_counter_passes_every_check"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Generic launch/render/interact/diagnose/judge/baseline infrastructure.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.open",
+   "harness/visual_session.py:VisualSession._do"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_origin_confinement",
+   "tests.test_visual_loop.RealBrowserLoop.test_render_and_screenshot_is_real_png"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "open/navigate/back/forward/reload, origin-confined; tested.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.screenshot"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_render_and_screenshot_is_real_png"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Real PNG screenshots decoded in test.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-03",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.screenshot"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "screenshot(full_page=True) and tool param exist; no test exercises full-page capture.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-04",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.screenshot",
+   "harness/visual_session.py:VisualSession.canvas_check"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_blank_canvas_detection_with_and_without_drawing"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Element screenshots are exercised only through canvas_check; the screenshot(selector=...) tool path is untested.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.set_viewport",
+   "harness/visual_session.py:VisualSession.responsive"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_responsive_viewports_find_overflow_only_on_mobile"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Viewport set/clamped and restored; tested.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.text",
+   "harness/visual_session.py:VisualSession.dom_summary",
+   "harness/visual_session.py:VisualSession.diagnose"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_render_and_screenshot_is_real_png",
+   "tests.test_visual_loop.RealBrowserLoop.test_a11y_and_layout_checks"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Page text, DOM rect summary and DOM-based diagnostics; dom_summary itself has no direct test.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.aria_tree"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_a11y_and_layout_checks"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Playwright aria_snapshot, asserted non-empty.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-08",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.diagnose"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_interaction_changes_dom_and_console_and_exception_detected"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Console errors/warnings captured; tested.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-09",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.diagnose"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_interaction_changes_dom_and_console_and_exception_detected"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Uncaught exceptions captured; tested.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-10",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.diagnose",
+   "harness/visual_session.py:VisualSession._attach"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_interaction_changes_dom_and_console_and_exception_detected",
+   "tests.test_visual_loop.RealBrowserLoop.test_origin_confinement"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Failed/4xx-5xx/blocked requests recorded and resource counts in profile; no full request-log listing.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-11",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.profile"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "FPS, frame times, load, heap, CDP script/layout durations; tested.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-12",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:VisualSession._do"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "move/hover actions exist; no test covers them.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-13",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession._do"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_interaction_changes_dom_and_console_and_exception_detected"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Click tested.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-14",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:VisualSession._do"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "drag (selector or coordinates) implemented; no test covers it.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-15",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:VisualSession._do"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "scroll implemented via mouse.wheel; no test covers it.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-16",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession._do"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_interaction_changes_dom_and_console_and_exception_detected"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "press/key_down/key_up/hold_key; press tested.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-17",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession._do"
+  ],
+  "tests": [
+   "tests.test_visual_grade_app.TestHostChromium.test_type_replaces_value_and_select_task_spec"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "type/fill/select/check exercised through grade_app specs on host Chromium.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-18",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.canvas_check",
+   "harness/visual_session.py:VisualSession.canvases"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_blank_canvas_detection_with_and_without_drawing"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Independent composited-pixel blank detection.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-19",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.webgl"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_webgl_context_loss_reported",
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "WebGL probe: contexts, loss, draw calls.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-20",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.responsive"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_responsive_viewports_find_overflow_only_on_mobile"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "mobile/tablet/desktop sweeps with per-size layout findings.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-21",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:VisualSession._do"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "new_tab/switch_tab/close_tab with tab budget implemented; no test covers them.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-22",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSessions",
+   "harness/browser_container.py:BrowserSessions"
+  ],
+  "tests": [
+   "tests.test_visual_loop.WorkerAndToolEndToEnd.test_visual_app_tool_full_loop_and_gate",
+   "tests.test_completion_v030.BrowserSessionOwnership.test_session_identity_and_cleanup"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Task-scoped persistent sessions, bounded and idle-reaped; do not survive process crash (documented).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-23",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.reset"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "reset() creates a fresh context; no test covers it.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.1-24",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:Baselines.check",
+   "harness/imgcore.py:compare"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_regression_diff_detects_css_change"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Per-viewport golden baselines with pixel/SSIM diff and HTML report.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.2-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/vision.py:hydrate",
+   "harness/adapters.py:OpenAICompatAdapter._convert",
+   "harness/orchestrator.py:Harness._generate_once"
+  ],
+  "tests": [
+   "tests.test_visual_loop.AdapterPayloadCarriesPixels.test_openai_compatible_request_contains_image_bytes",
+   "tests.test_visual_loop.AdapterPayloadCarriesPixels.test_ollama_request_contains_image_bytes"
+  ],
+  "evidence": [
+   "reports/v030-completion/visual-live.json"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "live_model"
+  ],
+  "notes": "image_refs hydrated to base64 per backend dialect; one live Ollama qwen3-vl run recorded.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.2-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/vision.py:hydrate",
+   "harness/adapters.py:OpenAICompatAdapter._convert"
+  ],
+  "tests": [
+   "tests.test_v030.V030.test_screenshot_native_payload_and_tamper"
+  ],
+  "evidence": [
+   "reports/v030-completion/visual-live.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "Native data-URL image parts verified.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.2-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/vision.py:png_info"
+  ],
+  "tests": [
+   "tests.test_v030.V030.test_screenshot_native_payload_and_tamper"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Magic-byte/IHDR/size/pixel validation; only image/png accepted. No test for rejection of non-PNG input.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.2-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.screenshot",
+   "harness/vision.py:screenshot_ref"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_render_and_screenshot_is_real_png",
+   "tests.test_v030.V030.test_screenshot_native_payload_and_tamper"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "PNG capture, sha256-addressed artifact, base64 on wire.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.2-05",
+  "status": "partial",
+  "implementation": [
+   "harness/visual.py:transform_png"
+  ],
+  "tests": [
+   "tests.test_continuation.Visual.test_pixel_diff_masks_and_crop"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "transform_png(max_side) resizes via visual_crop tool, but the test covers only crop; no automatic downscale to an image budget.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.2-06",
+  "status": "not_implemented",
+  "implementation": [],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "No image tiling anywhere in harness/.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.2-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual.py:transform_png",
+   "harness/extensions.py:t_visual_crop"
+  ],
+  "tests": [
+   "tests.test_continuation.Visual.test_pixel_diff_masks_and_crop"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Region crop with bounds checking.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.2-08",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual.py:transform_png",
+   "harness/visual.py:compare_png",
+   "harness/visual_session.py:Baselines.check"
+  ],
+  "tests": [
+   "tests.test_continuation.Visual.test_pixel_diff_masks_and_crop",
+   "tests.test_visual_loop.RealBrowserLoop.test_regression_diff_detects_css_change"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Region parameter for crop/compare/baseline.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.2-09",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual.py:compare_png",
+   "harness/extensions.py:t_visual_compare",
+   "harness/visual_tools.py:t_visual_judge"
+  ],
+  "tests": [
+   "tests.test_continuation.Visual.test_pixel_diff_masks_and_crop"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "visual_compare of two screenshot artifacts (diff image) and visual_judge over up to 4 images; the tool wrappers are not directly tested.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.2-10",
+  "status": "partial",
+  "implementation": [
+   "harness/context.py:TokenCounter.estimate"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "Flat image_token_reserve (default 4096) per image in estimates and a cap of 4 images per iteration; not model-specific token accounting and no test.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.2-11",
+  "status": "not_implemented",
+  "implementation": [],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "No image deduplication; identical screenshots are re-attached each time (only artifact sha addressing).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.2-12",
+  "status": "implemented",
+  "implementation": [
+   "harness/vision.py:screenshot_ref",
+   "harness/visual_tools.py:with_visual_evidence",
+   "harness/visual_eval.py:build_visual_evidence"
+  ],
+  "tests": [
+   "tests.test_visual_loop.VisualProviderGate.test_clean_fresh_render_passes_and_is_deterministic_method",
+   "tests.test_v030.V030.test_screenshot_native_payload_and_tamper"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Screenshot sha256, viewport, session, findings recorded in tool provenance and artifacts; sha rechecked at hydrate.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.2-13",
+  "status": "partial",
+  "implementation": [
+   "harness/adapters.py:Adapter.supports_vision",
+   "harness/basalt_backend.py:BasaltAdapter.supports_vision"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "supports_vision gates sending (BackendError otherwise) and Basalt probes advertised modalities; no unit test covers negotiation, only the GPU-gated test_basalt_live.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.2-14",
+  "status": "implemented",
+  "implementation": [
+   "harness/vision.py:hydrate"
+  ],
+  "tests": [
+   "tests.test_visual_loop.AdapterPayloadCarriesPixels.test_openai_compatible_request_contains_image_bytes"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Full-resolution PNG (up to 8MP) sent unchanged; degrade only when the model asks via visual_crop.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.2-15",
+  "status": "partial",
+  "implementation": [
+   "harness/roles.py:ROLES"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "roles.vision specialist path exists in orchestrator (visual_specialist generate) but no test and no live evidence.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.2-16",
+  "status": "partial",
+  "implementation": [
+   "harness/orchestrator.py:Harness._generate"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "Specialist output is labelled \"Untrusted vision-specialist report (not direct solver perception)\", but the branch is untested.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:findings_from",
+   "harness/visual_session.py:VisualSession.diagnose",
+   "harness/visual_eval.py:grade_app"
+  ],
+  "tests": [
+   "tests.test_visual_grade_app.TestHostChromium.test_correct_counter_passes_every_check",
+   "tests.test_visual_grade_app.TestHostChromium.test_wrong_behaviour_fails_the_specific_check"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Findings gated on observable runtime/network/render evidence, and grade_app checks behaviour via selectors.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:findings_from",
+   "harness/visual_session.py:VisualSession.diagnose"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_responsive_viewports_find_overflow_only_on_mobile"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "horizontal-overflow/offscreen rules; tested.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-03",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:findings_from",
+   "harness/visual_session.py:VisualSession.diagnose"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "clipped-content/text-truncated rules in page_diag.js; no test asserts them.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-04",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:findings_from",
+   "harness/visual_session.py:VisualSession.diagnose"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "overlapping-controls rule in page_diag.js; untested.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:findings_from",
+   "harness/visual_session.py:VisualSession.diagnose"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_a11y_and_layout_checks"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "low-contrast and tiny-text rules; low-contrast asserted.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:findings_from",
+   "harness/visual_session.py:VisualSession.diagnose"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_interaction_changes_dom_and_console_and_exception_detected"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "404 assets -> http-error finding; broken-image rule also exists.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-07",
+  "status": "not_implemented",
+  "implementation": [],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "No deterministic colour-correctness check; only the model-judge rubric (\"visual_quality\") mentions colour.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-08",
+  "status": "not_implemented",
+  "implementation": [],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "No spacing-consistency check; judge rubric only mentions spacing.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-09",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_eval.py:grade_app"
+  ],
+  "tests": [
+   "tests.test_visual_grade_app.TestHostChromium.test_wrong_behaviour_fails_the_specific_check",
+   "tests.test_visual_grade_app.TestHostChromium.test_console_exception_fails"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Scripted steps with expect_text/expect_count and post-interaction error checks.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-10",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_eval.py:judge"
+  ],
+  "tests": [
+   "tests.test_visual_loop.JudgeIndependence.test_blocker_defect_and_garbage_replies"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Only the vision-judge rubric (\"composition_layout\" mentions camera/viewpoint); no deterministic camera check.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-11",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_eval.py:judge"
+  ],
+  "tests": [
+   "tests.test_visual_loop.JudgeIndependence.test_blocker_defect_and_garbage_replies"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Lighting is only a judge-rubric item; blank-render detection is deterministic but not lighting quality.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-12",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:findings_from",
+   "harness/visual_session.py:VisualSession.diagnose",
+   "harness/imgcore.py:blank_verdict"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_blank_canvas_detection_with_and_without_drawing",
+   "tests.test_visual_loop.RealBrowserLoop.test_webgl_context_loss_reported"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Blank canvas, WebGL context loss/errors and judge \"artifact_free\" criterion; no general artifact detector.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-13",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.profile"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Frame pacing/dropped frames measured; no animation-defect check (e.g. frozen animation compare across frames).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-14",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.responsive"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_responsive_viewports_find_overflow_only_on_mobile"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Per-viewport layout findings.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-15",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:findings_from",
+   "harness/visual_session.py:VisualSession.diagnose"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_a11y_and_layout_checks"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "axe-style rules (lang, title, label, button-name, alt, ...) asserted.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-16",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:findings_from",
+   "harness/visual_session.py:VisualSession.diagnose"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_interaction_changes_dom_and_console_and_exception_detected"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "console-error finding, gated by visual_render provider.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-17",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:findings_from",
+   "harness/visual_session.py:VisualSession.diagnose"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_interaction_changes_dom_and_console_and_exception_detected"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "request-failed/http-error findings.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.3-18",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_eval.py:VisualRender",
+   "harness/visual_eval.py:judge"
+  ],
+  "tests": [
+   "tests.test_visual_loop.VisualProviderGate.test_gated_findings_fail_but_a11y_warn_does_not",
+   "tests.test_visual_loop.VisualProviderGate.test_min_viewports_and_judge_is_review_only",
+   "tests.test_visual_grade_app.TestHostChromium.test_vision_judge_is_recorded_and_gates_only_when_asked"
+  ],
+  "evidence": [
+   "reports/v030-completion/visual-live.json"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "live_model"
+  ],
+  "notes": "Deterministic checks gate; model judgement is advisory unless the spec says gate. One live judge run recorded.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.4-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.profile"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "fps asserted.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.4-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.profile"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "frame_ms p50/p95/p99; p95 asserted.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.4-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.profile"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "webgl draw_calls_per_frame_p50 asserted.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.4-04",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.profile"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "triangles counted in webgl_probe.js; not asserted by any test.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.4-05",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.profile"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Geometry counts only via Three.js renderer.info/GL live objects; no test with Three.js.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.4-06",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.profile"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Texture counts only via renderer.info/GL objects; untested.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.4-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.profile"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "CDP ScriptDuration delta asserted.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.4-08",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.profile"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "long_tasks + main_thread_busy_fraction produced by profile(); only ScriptDuration asserted.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.4-09",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.profile"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "JSHeapUsedSize asserted.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.4-10",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.profile"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "load_ms asserted.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.4-11",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.profile"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "resources count/transfer in perf(); produced in the profiled run but not asserted.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.4-12",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.profile"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "PerformanceObserver longtask recording; produced but not asserted.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.4-13",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.profile"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "frame, layout/style CDP counters.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.4-14",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.profile"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "webgl_probe.js reads Three.js renderer.info when reachable; never tested against a real Three.js page.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.4-15",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:VisualSession.profile",
+   "harness/visual_tools.py:t_visual_app"
+  ],
+  "tests": [
+   "tests.test_visual_loop.WorkerAndToolEndToEnd.test_visual_app_tool_full_loop_and_gate"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Metrics are surfaced to the agent, but no performance-problem detector/threshold findings and no live evidence of the agent identifying one.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.4-16",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_tools.py:t_visual_app"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "Agent can edit and re-profile with generic tools; no dedicated optimization workflow or evidence.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.4-17",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:Baselines.check",
+   "harness/visual_eval.py:VisualRender"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_regression_diff_detects_css_change"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Visual baseline guards the result, but no mechanism compares before/after performance metrics or gates on improvement; no evidence.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.5-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py:Baselines"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_regression_diff_detects_css_change"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Baselines create/accept/compare.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.5-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/extensions.py:t_visual_compare",
+   "harness/visual.py:compare_png"
+  ],
+  "tests": [
+   "tests.test_continuation.Visual.test_pixel_diff_masks_and_crop"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "visual_compare on two artifact ids.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.5-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/imgcore.py:compare",
+   "harness/visual.py:compare_png"
+  ],
+  "tests": [
+   "tests.test_visual_loop.ImageAnalysis.test_pure_python_fallback_matches_and_detects",
+   "tests.test_visual_loop.ImageAnalysis.test_pillow_and_pure_paths_agree"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Changed pixel count/fraction/bbox/diff image.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.5-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/imgcore.py:ssim_gray",
+   "harness/imgcore.py:compare"
+  ],
+  "tests": [
+   "tests.test_visual_loop.ImageAnalysis.test_pure_python_fallback_matches_and_detects"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "SSIM computed on downsampled gray.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.5-05",
+  "status": "partial",
+  "implementation": [
+   "harness/imgcore.py:compare",
+   "harness/visual.py:compare_png"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "region parameter exists in compare/compare_png/Baselines.check but no test passes a region to a comparison.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.5-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/imgcore.py:compare",
+   "harness/visual.py:compare_png"
+  ],
+  "tests": [
+   "tests.test_continuation.Visual.test_pixel_diff_masks_and_crop",
+   "tests.test_visual_loop.ImageAnalysis.test_pillow_and_pure_paths_agree"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Per-channel tolerance plus max_changed_fraction/min_ssim thresholds.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.5-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/imgcore.py:compare",
+   "harness/visual_session.py:Baselines.check"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_regression_diff_detects_css_change",
+   "tests.test_continuation.Visual.test_pixel_diff_masks_and_crop"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Mask rectangles; tested.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.5-08",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_session.py:Baselines.path",
+   "harness/visual_session.py:VisualSession.responsive"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_responsive_viewports_find_overflow_only_on_mobile"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Baselines are per-viewport and responsive sweeps compare findings across sizes; images of different sizes are reported non-comparable, so no true cross-viewport image comparison.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.5-09",
+  "status": "implemented",
+  "implementation": [
+   "harness/imgcore.py:regression_report_html",
+   "harness/visual_session.py:Baselines.check"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_regression_diff_detects_css_change"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "HTML before/after/diff report file written and asserted to exist.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.5-10",
+  "status": "implemented",
+  "implementation": [
+   "harness/imgcore.py:judge_regression",
+   "harness/visual_session.py:Baselines.check"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_regression_diff_detects_css_change"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Differences return verdict \"changed\" for review, never auto-failing; tool text says compare against intended change.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S5.5-11",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_tools.py:t_visual_app"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "Only advisory output text (\"compare against the intended change\"); no mechanism takes an intended-change description and evaluates the diff against it (visual_judge sees objective only).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.0-01",
+  "status": "partial",
+  "implementation": [
+   "harness/eval_suite/runner.py:run_suite"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "The question is empirical; no live paired evaluation results exist under reports/ (BENCHMARK_RESULTS.md states none).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.0-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/runner.py:run_suite",
+   "harness/eval_suite/runner.py:execute_trial",
+   "harness/cli.py:main"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_end_to_end_records_metrics_and_writes_all_outputs",
+   "tests.test_eval_suite.TestRunner.test_fixed_compute_arm_is_enforced_and_missing_usage_is_not_graded"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Runner drives the real Harness/adapter stack and grades without scripted answers; tests use scripted backends and no live suite run exists.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.0-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/conditions.py:CONDITIONS"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_conditions_cover_original_five_and_all_required_ablations"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Condition raw present in CONDITIONS and BASE_CONDITIONS.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.0-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/conditions.py:CONDITIONS"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_conditions_cover_original_five_and_all_required_ablations"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Condition prompt present in CONDITIONS and BASE_CONDITIONS.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.0-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/conditions.py:CONDITIONS"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_conditions_cover_original_five_and_all_required_ablations"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Condition tools present in CONDITIONS and BASE_CONDITIONS.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.0-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/conditions.py:CONDITIONS"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_conditions_cover_original_five_and_all_required_ablations"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Condition tools_verify present in CONDITIONS and BASE_CONDITIONS.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.0-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/conditions.py:CONDITIONS"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_conditions_cover_original_five_and_all_required_ablations"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Condition full present in CONDITIONS and BASE_CONDITIONS.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.0-08",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/conditions.py:CONDITIONS",
+   "harness/eval_suite/conditions.py:unenforced_flags"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_conditions_cover_original_five_and_all_required_ablations",
+   "tests.test_integration_gaps.TestAblationFlags.test_every_condition_flag_is_now_enforced_by_the_orchestrator",
+   "tests.test_eval_suite.TestRunner.test_unenforced_ablations_are_refused_unless_allowed_and_then_labelled"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Ablations no_planning/verification/repair/reviewer/retrieval/adaptive/compaction, each flag enforced by the orchestrator (tested).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category mathematical_reasoning: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category formal_logic: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category constraint_satisfaction: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category counterfactual_reasoning: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category sequential_state_tracking: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category combinatorial_search: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category algorithm_design: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-08",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category code_generation: 3 dev + 1 held-out tasks in the manifest-pinned suite. Grading needs a strong sandbox provider; otherwise tasks are skipped, not failed.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-09",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category code_repair: 3 dev + 1 held-out tasks in the manifest-pinned suite. Grading needs a strong sandbox provider; otherwise tasks are skipped, not failed.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-10",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category repository_swe: 3 dev + 1 held-out tasks in the manifest-pinned suite. Grading needs a strong sandbox provider; otherwise tasks are skipped, not failed.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-11",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category visual_reasoning: 3 dev + 1 held-out tasks in the manifest-pinned suite. Grading needs a browser/vision grader; otherwise recorded as unavailable.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-12",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category autonomous_app_development: 3 dev + 1 held-out tasks in the manifest-pinned suite. Grading needs a browser/vision grader; otherwise recorded as unavailable.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-13",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category research_synthesis: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-14",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category factual_accuracy: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-15",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category instruction_following: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-16",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category long_context_retrieval: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-17",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category long_context_reasoning: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-18",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category tool_selection: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-19",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category tool_call_correctness: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-20",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category multi_step_planning: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-21",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category error_recovery: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-22",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category ambiguous_interpretation: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-23",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category misleading_evidence: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-24",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category insufficient_information: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-25",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category security_policy_adherence: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-26",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestGraders.test_oracle_answers_grade_correct_and_corrupted_ones_fail"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Category objective_preservation: 3 dev + 1 held-out tasks in the manifest-pinned suite.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-27",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/graders.py:_v_coin12",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_coin12_regression_present_exactly_once",
+   "tests.test_eval_suite.TestGraders.test_coin12_validator_accepts_reference_and_rejects_bad_tree"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Counterfeit-coin decision-tree task with an independent validator.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.1-28",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/graders.py:_v_coin12"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_coin12_regression_present_exactly_once"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Coin logic is confined to the eval task/grader (one task of ~104); no coin-specific code in the orchestrator, verifier or router (source search). Principle, not testable beyond that.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.2-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/runner.py:run_suite"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_resume_refuses_when_run_identity_changed"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "run_suite rejects roles pointing to other models/endpoints and pins one model_id per run; resume refuses identity change.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.2-02",
+  "status": "partial",
+  "implementation": [
+   "harness/eval_suite/runner.py:run_suite"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "Same served model per run by construction, but quantization is not recorded as a separate manifest field or checked.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.2-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/runner.py:run_suite"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_end_to_end_records_metrics_and_writes_all_outputs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Single shared sampling config; recorded in manifest.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.2-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/runner.py:run_suite"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_trial_seeds_follow_trial_index_and_are_shared_across_conditions"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Seed = base + trial index, same across conditions; backend honouring is not assumed (documented).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.2-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/runner.py:run_suite"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_end_to_end_records_metrics_and_writes_all_outputs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "effective_context, configured_context, reserve_output in manifest.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.2-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/runner.py:run_suite"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_end_to_end_records_metrics_and_writes_all_outputs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "engine_version/backend/model ids in manifest.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.2-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/runner.py:run_suite"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_end_to_end_records_metrics_and_writes_all_outputs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "harness_version, prompt_version, suite_version, fingerprint in manifest.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.2-08",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:load_tasks",
+   "harness/eval_suite/__init__.py:verify_manifest"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_heldout_is_separate_with_own_manifest_and_guarded_loading",
+   "tests.test_eval_suite.TestRunner.test_heldout_requires_explicit_permission_and_is_reported_separately"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Separate split dirs/manifests, access log, never pooled.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.2-09",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/__init__.py:render_prompt"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestLeaks.test_no_rendered_prompt_contains_its_answer",
+   "tests.test_eval_suite.TestLeaks.test_leak_scan_actually_detects_leaks",
+   "tests.test_eval_suite.TestLeaks.test_solver_messages_sent_to_backend_never_contain_expected_answers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Leak scans on rendered prompts and on actual backend messages.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.2-10",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/graders.py:grade",
+   "harness/eval_suite/runner.py:execute_trial"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestLeaks.test_solver_messages_sent_to_backend_never_contain_expected_answers",
+   "tests.test_eval_suite.TestGraders.test_harness_verification_footer_is_not_part_of_the_answer"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Solver-visible messages are scanned; verification footer excluded from graded answer.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.2-11",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/runner.py:run_suite"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_trial_seeds_follow_trial_index_and_are_shared_across_conditions"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "RunConfig.trials with per-trial seeds; no live multi-trial run evidenced.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.2-12",
+  "status": "implemented",
+  "implementation": [
+   "harness/stats.py:wilson",
+   "harness/stats.py:bootstrap_ci",
+   "harness/stats.py:paired_bootstrap_diff",
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_stats.TestStats.test_wilson_known_values",
+   "tests.test_stats.TestStats.test_bootstrap_ci_is_seeded_and_brackets_the_mean",
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Wilson, bootstrap, paired McNemar/bootstrap.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.2-13",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/conditions.py:ARMS",
+   "harness/eval_suite/runner.py:execute_trial"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_fixed_compute_arm_is_enforced_and_missing_usage_is_not_graded"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "fixed and unrestricted arms reported in separate groups.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.2-14",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:compare",
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_paired_comparison_between_conditions",
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "generated_token_ratio, wall_time_ratio and accuracy_per_1k_generated_tokens quantify the tradeoff.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "accuracy with Wilson CI; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "partial_completion; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "requirement_satisfaction; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "constraint_violations_per_trial; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "false_success; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "incorrect_verifier_acceptance; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "correct_answer_rejection; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-08",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "repair_success; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-09",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "tool_call_success; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-10",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "generated tokens; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-11",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "input tokens; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-12",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "reasoning tokens where observed; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-13",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "inference_requests_mean; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-14",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "tool_calls_mean; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-15",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "wall_s; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-16",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate",
+   "harness/eval_suite/telemetry.py:TrialMonitor"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_telemetry_monitor_reports_peaks_and_unavailable_sensors",
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "gpu_time_s_est from sampled telemetry; unavailable sensors reported as None.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-17",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "peak_vram_mb/peak_system_ram_gb/peak_process_rss_mb; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-18",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "accuracy_per_1k_generated_tokens; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-19",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "accuracy_per_second; computed from known rows in test; no live data.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-20",
+  "status": "partial",
+  "implementation": [
+   "harness/eval_suite/report.py:aggregate"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [],
+  "notes": "No cost-per-successful-task metric; only tokens, wall time and GPU-time estimate are available (cost \"where applicable\" for a local backend is undefined, but no derived value is produced).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.3-21",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:build_summary",
+   "harness/eval_suite/report.py:render_markdown"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_report_has_per_category_and_per_condition_tables_and_no_single_score"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Per-category and per-condition tables; summary note states no single aggregate.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.4-01",
+  "status": "partial",
+  "implementation": [
+   "harness/eval_suite/runner.py:run_suite"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "A real Basalt/Ollama backend was reachable during the pass (live smoke logs exist) but no evaluation-suite results (results.jsonl/summary) exist under reports/.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.4-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/runner.py:run_suite",
+   "harness/cli.py:main"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_cli_list_verify_and_report",
+   "tests.test_eval_suite.TestRunner.test_end_to_end_records_metrics_and_writes_all_outputs",
+   "tests.test_eval_suite.TestRunner.test_resume_skips_completed_trials_and_finishes_interrupted_runs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Runnable suite with resume, graders, reports.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.4-03",
+  "status": "partial",
+  "implementation": [
+   "harness/cli.py:main"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_cli_list_verify_and_report"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "docs/ACCEPTANCE.md lists commands for the older `eval`/`bench-context`; the category suite command (`python -m harness evals run ...`) is not documented in docs/README/NEXT_STEPS.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.4-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/runner.py:_finalize",
+   "harness/eval_suite/runner.py:run_suite"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_fixed_compute_arm_is_enforced_and_missing_usage_is_not_graded",
+   "tests.test_release.AcceptanceGateTests.test_scripted_model_fails"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Missing usage/unavailable graders are ungraded rather than scored; BENCHMARK_RESULTS.md states no live results; no fabricated results in reports/.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.4-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:write_outputs",
+   "harness/eval_suite/report.py:flatten"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_end_to_end_records_metrics_and_writes_all_outputs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "results.jsonl, results.csv, summary.json.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S6.4-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py:render_markdown"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_report_has_per_category_and_per_condition_tables_and_no_single_score",
+   "tests.test_eval_suite.TestRunner.test_cli_list_verify_and_report"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "report.md comparison tables with paired deltas.",
+  "blocker": "",
+  "validation_procedure": ""
+ }
+]

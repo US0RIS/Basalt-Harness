@@ -1,0 +1,33 @@
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 302: 'inference endpoint redirects are refused'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 401: 'Unauthorized'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 403: 'Forbidden'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 404: 'Not Found'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 500: 'Internal Server Error'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 413: 'Content Too Large'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-ac9d7e6c87d4ac5f9\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=1356, family=2, type=1, proto=0, laddr=('192.168.1.19', 60680), raddr=('192.168.1.19', 60681)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-ac9d7e6c87d4ac5f9\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=1944, family=2, type=1, proto=0, laddr=('192.168.1.19', 61764), raddr=('192.168.1.19', 61765)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-ac9d7e6c87d4ac5f9\tests\test_security_paths.py:410: ResourceWarning: unclosed file <_io.BufferedReader name=4>
+  with DevServer(BASE, argv=[sys.executable, "-c", code], allow_command=True, ready_timeout=15):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:615: ResourceWarning: unclosed file <_io.BufferedReader name=4>
+  result = method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\traceback.py:271: ResourceWarning: unclosed file <_io.BufferedReader name=4>
+  tb.tb_frame.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+----------------------------------------------------------------------
+Ran 284 tests in 340.284s
+
+OK (skipped=13)
+[31mrefusing to bind 0.0.0.0: set auth.allow_remote=true to expose the harness beyond this machine (and use auth.mode=required with keys).[0m
+done

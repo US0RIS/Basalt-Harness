@@ -1,0 +1,23 @@
+[
+ {
+  "category": "long_context_reasoning",
+  "constraints": [],
+  "grader": {
+   "expected": 9,
+   "type": "numeric"
+  },
+  "id": "long_context_reasoning.h4",
+  "prompt": "Read the following text carefully, then answer the question at the end.\n",
+  "render": {
+   "chars": 80000,
+   "depth": 0.5,
+   "kind": "aggregate",
+   "seed": 204
+  },
+  "split": "heldout",
+  "tags": [
+   "long_context"
+  ],
+  "version": "1"
+ }
+]

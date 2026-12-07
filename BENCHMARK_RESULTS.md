@@ -1,0 +1,9 @@
+# Actual benchmark results
+
+No live model/server, GPU or native Basalt executable was available here. No measured intelligence improvement, speedup, accepted speculation length, cache hit rate, or usable context capacity. Operator short-context reference numbers (not measured here): conversation 273.2 tok/s; prose 245.8; structured output 667.7; initialization ~11s. No extrapolation.
+
+Implemented experimental controls: five original conditions, full_no_review/full_no_repair/full_fixed_profile ablations, seed and repeats, cumulative reported output-token cap, unavailable grade handling, JSON/CSV/JSONL outputs; context benchmark captures cold and repeated follow-up response with same session ID, actual reported prompt count, timings and native metrics; tuning compares stages of candidate config performance after quality screening. Missing or inaccurate model-reported usage invalidates fixed-compute claims. Cache reuse must be established from actual telemetry, not elapsed time alone. No held-out comprehensive benchmark or real trials were executed. See docs/ACCEPTANCE.md for exact commands.
+
+Additional controls: independent temporary trial workspace/database, same requested seed per repeat, shared admission, cancellation, infrastructure-error exclusion and persisted evaluation dashboard reports. A scripted-backend trial exercises exports and job persistence; it is not a live-model benchmark.
+
+The current tuner implements seven screening profiles, package SHA-256 checks for accessible files, operator authorization for unverified identities/behavior changes, randomized stage order and whole-system sampled peak resources. These are measurement mechanisms, not measured speedups. Additional seeded tasks and strict typed graders are implemented; reference code remains outside model-visible workspace, and executable grading requires actual strong container isolation.

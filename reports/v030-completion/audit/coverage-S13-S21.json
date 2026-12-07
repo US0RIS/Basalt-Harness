@@ -1,0 +1,5090 @@
+[
+ {
+  "id": "S13.0-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard.html",
+   "harness/dashboard_api.py:handle_get",
+   "harness/server.py:HarnessServer"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_page_served_and_data_requires_auth",
+   "tests.test_dashboard.TestDashboardEndpoints.test_overview_inference_sandbox",
+   "tests.test_dashboard.TestDashboardBrowser.test_02_execution_panel",
+   "tests.test_dashboard.TestDashboardBrowser.test_09_stream_reconnect_resume_and_backpressure"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/8-evaluation-suite.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Single-file dashboard served at /dashboard with 6 panels (execution, agents, inference, tools/approvals, workspace, evaluations) backed by /v1/dashboard/* and existing control APIs; Playwright browser tests (playwright+chromium present on host) drive it and wrote screenshots.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.0-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_03_agents_pause_resume_cancel",
+   "tests.test_dashboard.TestDashboardBrowser.test_04_terminate_button",
+   "tests.test_dashboard.TestDashboardBrowser.test_06_approve_pending_approval",
+   "tests.test_dashboard.TestDashboardBrowser.test_08_evaluation_panel"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/1-execution.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Principle: controls inspected call real endpoints (jobs, agents, approvals, evaluations, integrate); browser tests click several and assert backend state change. No decorative controls found, but some controls are untested (see S13.3-*).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.1-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:task_detail",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_02_execution_panel",
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/1-execution.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Task detail returns request, contract, constraints; panel shows them.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.1-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:task_detail",
+   "harness/dashboard_api.py:overview",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_02_execution_panel",
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape",
+   "tests.test_dashboard.TestDashboardEndpoints.test_overview_inference_sandbox"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/1-execution.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Tasks list with running flag (overview.running_tasks) and selected-task head.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.1-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:task_detail",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_02_execution_panel",
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/1-execution.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Mode and profile badges in task head (test asserts mode=tools).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.1-04",
+  "status": "partial",
+  "implementation": [
+   "harness/dashboard_api.py:task_detail",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_02_execution_panel",
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "task_detail returns 'dependencies' read from state keys 'dependencies'/'deps' that nothing in the code base writes, and the page never renders d.dependencies; job DAG node deps are not shown in the Jobs list. Only agent board-item deps are rendered (Agents panel).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.1-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:inference",
+   "harness/dashboard_api.py:overview",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_overview_inference_sandbox",
+   "tests.test_dashboard.TestDashboardBrowser.test_05_inference_panel"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/3-inference.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Backend & model card plus per-call model.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.1-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/streaming.py:EventHub",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_durability.TestStreaming.test_token_deltas_are_batched_and_ordered_before_state_events",
+   "tests.test_durability.TestStreaming.test_sse_ids_and_reconnect_replays_exactly_the_missed_events",
+   "tests.test_dashboard.TestDashboardBrowser.test_09_stream_reconnect_resume_and_backpressure"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "SSE token deltas feed #liveOut. Streaming transport is tested; no browser test asserts liveOut text specifically.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.1-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/streaming.py:EventHub",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_durability.TestStreaming.test_token_deltas_are_batched_and_ordered_before_state_events"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Thinking deltas are streamed on a separate kind into #liveThink (raw model reasoning text when the backend returns it; not a generated summary). No browser test asserts the reasoning pane.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.1-08",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:task_detail",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_06_approve_pending_approval",
+   "tests.test_dashboard.TestDashboardBrowser.test_02_execution_panel"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/4-tools-approvals.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Live tool events panel and per-task tool history.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.1-09",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:task_detail"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape",
+   "tests.test_dashboard.TestDashboardBrowser.test_02_execution_panel"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/1-execution.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "tool_calls[].output (capped at 4000 chars) rendered under Tool history.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.1-10",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:task_detail",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape",
+   "tests.test_dashboard.TestDashboardBrowser.test_02_execution_panel"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/1-execution.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Six-step outcome scale (#outcomeScale) + verification history.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.1-11",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:task_detail",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Error events (k-error) in the live feed and phase_events; connection errors shown as banner. No test asserts an error row render.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.1-12",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:task_detail"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "task_detail.repairs from 'repair' events; rendered in task body. Test only checks response shape.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.1-13",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:task_detail",
+   "harness/dashboard_workspace.py:read_artifact",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape",
+   "tests.test_dashboard.TestDashboardEndpoints.test_workspace_visual_and_reports",
+   "tests.test_dashboard.TestDashboardBrowser.test_07_workspace_diffs_visual_checkpoints"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Artifacts list per task + Artifacts tab.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.2-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:inference",
+   "harness/telemetry.py:ProcessTelemetry",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_overview_inference_sandbox",
+   "tests.test_dashboard.TestDashboardBrowser.test_05_inference_panel"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/3-inference.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "decode t/s sparkline + per-call column; every value labelled measured/derived/estimated (test asserts source labels).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.2-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:inference",
+   "harness/telemetry.py:ProcessTelemetry",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_overview_inference_sandbox",
+   "tests.test_dashboard.TestDashboardBrowser.test_05_inference_panel"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/3-inference.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "prefill t/s; every value labelled measured/derived/estimated (test asserts source labels).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.2-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:inference",
+   "harness/telemetry.py:ProcessTelemetry",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_overview_inference_sandbox",
+   "tests.test_dashboard.TestDashboardBrowser.test_05_inference_panel"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/3-inference.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "TTFT; every value labelled measured/derived/estimated (test asserts source labels).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.2-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:inference",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_overview_inference_sandbox",
+   "tests.test_dashboard.TestDashboardBrowser.test_05_inference_panel"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/3-inference.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "ctx used/budget column and KV snapshot card.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.2-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:inference",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_overview_inference_sandbox",
+   "tests.test_dashboard.TestDashboardBrowser.test_05_inference_panel"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/3-inference.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "prompt/gen token columns per call; task metrics.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.2-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:inference",
+   "harness/basalt_backend.py:timings_summary",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_overview_inference_sandbox",
+   "tests.test_dashboard.TestDashboardBrowser.test_05_inference_panel",
+   "tests.test_basalt_backend.AdapterFeatures.test_telemetry_labels_and_prometheus"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/3-inference.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "'cache hit' column from native prefix_cache_hit_ratio; only populated for backends that expose it (Basalt). Fake-backend test; no live dashboard screenshot with real cache values.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.2-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:inference",
+   "harness/basalt_backend.py:timings_summary",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_overview_inference_sandbox",
+   "tests.test_dashboard.TestDashboardBrowser.test_05_inference_panel",
+   "tests.test_basalt_backend.AdapterFeatures.test_telemetry_labels_and_prometheus"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/3-inference.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "'spec accept' column from native draft_acceptance_rate; Basalt-only; verified against fixtures, live values appear in autotune-ab.json telemetry but not on the dashboard.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.2-08",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:inference",
+   "harness/hardware.py:sample",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_overview_inference_sandbox",
+   "tests.test_dashboard.TestDashboardBrowser.test_05_inference_panel",
+   "tests.test_completion_v030.TraceAndResources.test_sampled_resources"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/3-inference.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "GPU util sparkline from hardware.sample ring buffer (nvidia-smi/psutil).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.2-09",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:inference",
+   "harness/hardware.py:sample",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_overview_inference_sandbox",
+   "tests.test_dashboard.TestDashboardBrowser.test_05_inference_panel",
+   "tests.test_completion_v030.TraceAndResources.test_sampled_resources"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/3-inference.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "VRAM sparkline from hardware.sample ring buffer (nvidia-smi/psutil).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.2-10",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:inference",
+   "harness/hardware.py:sample",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_overview_inference_sandbox",
+   "tests.test_dashboard.TestDashboardBrowser.test_05_inference_panel",
+   "tests.test_completion_v030.TraceAndResources.test_sampled_resources"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/3-inference.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "RAM sparkline from hardware.sample ring buffer (nvidia-smi/psutil).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.2-11",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:inference",
+   "harness/hardware.py:sample",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_overview_inference_sandbox",
+   "tests.test_dashboard.TestDashboardBrowser.test_05_inference_panel",
+   "tests.test_completion_v030.TraceAndResources.test_sampled_resources"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/3-inference.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "CPU sparkline from hardware.sample ring buffer (nvidia-smi/psutil).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.2-12",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:inference",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_overview_inference_sandbox",
+   "tests.test_dashboard.TestDashboardBrowser.test_05_inference_panel"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/3-inference.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Per-call telemetry table from runs table.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.3-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard.html",
+   "harness/server.py:HarnessServer",
+   "harness/jobs.py:JobRunner"
+  ],
+  "tests": [
+   "tests.test_orchestration_durability.TestJobs.test_worker_runs_job_and_schedule_requeues",
+   "tests.test_orchestration_durability.TestJobs.test_pause_resume_cancel_restart"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Start form posts /v1/jobs; server+JobRunner tested; no browser test clicks #jobStart.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.3-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard.html",
+   "harness/jobs.py:JobRunner",
+   "harness/agents/runtime.py:AgentRuntime.pause"
+  ],
+  "tests": [
+   "tests.test_orchestration_durability.TestJobs.test_worker_runs_job_and_schedule_requeues",
+   "tests.test_orchestration_durability.TestJobs.test_pause_resume_cancel_restart",
+   "tests.test_dashboard.TestDashboardBrowser.test_03_agents_pause_resume_cancel",
+   "tests.test_durability.TestSurvival.test_pause_parks_at_safe_point_and_resume_continues_in_place"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Job pause buttons and agent pause (browser-tested).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.3-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard.html",
+   "harness/jobs.py:JobRunner",
+   "harness/agents/runtime.py:AgentRuntime.resume"
+  ],
+  "tests": [
+   "tests.test_orchestration_durability.TestJobs.test_worker_runs_job_and_schedule_requeues",
+   "tests.test_orchestration_durability.TestJobs.test_pause_resume_cancel_restart",
+   "tests.test_dashboard.TestDashboardBrowser.test_03_agents_pause_resume_cancel"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Job/agent resume and task resume buttons.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.3-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard.html",
+   "harness/jobs.py:JobRunner",
+   "harness/agents/runtime.py:AgentRuntime.cancel"
+  ],
+  "tests": [
+   "tests.test_orchestration_durability.TestJobs.test_worker_runs_job_and_schedule_requeues",
+   "tests.test_orchestration_durability.TestJobs.test_pause_resume_cancel_restart",
+   "tests.test_dashboard.TestDashboardBrowser.test_03_agents_pause_resume_cancel"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Job/task/agent cancel.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.3-05",
+  "status": "partial",
+  "implementation": [
+   "harness/dashboard.html",
+   "harness/jobs.py:JobRunner.restart"
+  ],
+  "tests": [
+   "tests.test_orchestration_durability.TestJobs.test_worker_runs_job_and_schedule_requeues",
+   "tests.test_orchestration_durability.TestJobs.test_pause_resume_cancel_restart"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Only a job-level 'restart' (reset all nodes to pending, abandon tasks) exists; no per-task retry of a failed task in the dashboard. Failed agent workers are auto-retried by the coordinator, not by a UI action.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.3-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:checkpoints",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape",
+   "tests.test_dashboard.TestDashboardBrowser.test_07_workspace_diffs_visual_checkpoints"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/7-workspace-checkpoints.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Checkpoints tab with rollback/resume controls.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.3-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:task_detail",
+   "harness/dashboard_api.py:overview",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape",
+   "tests.test_dashboard.TestDashboardEndpoints.test_overview_inference_sandbox"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/1-execution.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Tasks list + per-task detail/event history.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.3-08",
+  "status": "partial",
+  "implementation": [
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_08_evaluation_panel"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Budgets are displayed read-only for a task; token budget can only be set at agent-spawn or evaluation-launch time. No control adjusts a running task's or job's execution budgets.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.3-09",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:approvals",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_approvals_shape_and_decision",
+   "tests.test_dashboard.TestDashboardBrowser.test_06_approve_pending_approval"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/4-tools-approvals.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Approve/deny buttons released a real blocked tool call in test.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.3-10",
+  "status": "partial",
+  "implementation": [
+   "harness/dashboard.html"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Only agent board-item deps are rendered; no view of pending job-DAG/task dependencies (see S13.1-04).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.3-11",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard.html",
+   "harness/dashboard_api.py:eval_detail"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_workspace_visual_and_reports"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Client-side 'export' of task JSON and 'export JSON' of eval reports; underlying data endpoints tested, the download click itself is not.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.4-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_workspace.py:list_workspace",
+   "harness/dashboard_workspace.py:read_workspace",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_07_workspace_diffs_visual_checkpoints",
+   "tests.test_dashboard.TestDashboardEndpoints.test_workspace_visual_and_reports"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/5-workspace-diff.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "File tree + viewer.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.4-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_workspace.py:read_artifact",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_07_workspace_diffs_visual_checkpoints"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/6-workspace-visual.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Artifact list with image/text preview.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.4-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:agent_diff",
+   "harness/dashboard_api.py:task_detail",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_07_workspace_diffs_visual_checkpoints",
+   "tests.test_dashboard.TestDashboardEndpoints.test_agent_diff_conflicts_integrate"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/5-workspace-diff.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Unified diffs of fs writes and agent workspaces + conflict view.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.4-04",
+  "status": "partial",
+  "implementation": [
+   "harness/dashboard_api.py:visual",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_07_workspace_diffs_visual_checkpoints"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Only static screenshots/baselines are displayed; no live or embedded browser preview of a running app.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.4-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:visual",
+   "harness/dashboard_api.py:visual_image",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_07_workspace_diffs_visual_checkpoints"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/6-workspace-visual.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Screenshot list and viewer.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.4-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_api.py:visual",
+   "harness/visual.py:compare_png",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_07_workspace_diffs_visual_checkpoints"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/6-workspace-visual.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Before/after pixel-diff compare via /v1/tasks/{id}/visual-compare (test selects two screenshots and clicks Compare).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.4-07",
+  "status": "partial",
+  "implementation": [
+   "harness/dashboard.html"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "'Console & tests' tab only lists shell/run_tests/python_exec/browser tool outputs; no dedicated browser console-log panel and the tab is not exercised by any browser test.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.4-08",
+  "status": "partial",
+  "implementation": [
+   "harness/dashboard.html"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Test results appear only as raw run_tests/shell tool output in the Console tab (untested); no structured pass/fail view.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.4-09",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_tools.py:t_visual_app"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Profiling (fps/long tasks/heap) is produced by visual_app but the dashboard has no performance-profile view; it is visible only as text inside tool output.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.5-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard_evals.py:EvaluationManager",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_eval_job_launch_and_cancel",
+   "tests.test_dashboard.TestDashboardBrowser.test_08_evaluation_panel",
+   "tests.test_release_completion.ReleaseCompletion.test_eval_manager_real_trial_and_persistence"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/8-evaluation-suite.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Launch/cancel evaluation jobs from the dashboard (persisted job records).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.5-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard.html",
+   "harness/eval_suite/report.py"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_08_evaluation_panel"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/8-evaluation-suite.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Eval-suite report shows per-condition accuracy with CI and paired comparison vs baseline (raw). Content shown in tests is fixture data; no real live-model report is stored under reports/.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.5-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard.html",
+   "harness/eval_suite/conditions.py:flag_enforced"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_08_evaluation_panel",
+   "tests.test_eval_suite.TestRunner.test_conditions_cover_original_five_and_all_required_ablations",
+   "tests.test_integration_gaps.TestAblationFlags.test_every_condition_flag_is_now_enforced_by_the_orchestrator"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/8-evaluation-suite.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Ablation conditions are ordinary conditions in the by-condition table; flags enforced in the orchestrator. No live ablation results.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.5-04",
+  "status": "partial",
+  "implementation": [
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_08_evaluation_panel"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Shows accuracy with Wilson/bootstrap CIs and per-category tables; no distribution view (histogram/per-trial spread).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.5-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_08_evaluation_panel"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/8-evaluation-suite.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "generated tokens/trial and generated-token ratio vs baseline columns.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.5-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_08_evaluation_panel"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/8-evaluation-suite.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "wall s/trial and wall-time ratio columns; autotune view shows ttft/decode/prefill deltas.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.5-07",
+  "status": "partial",
+  "implementation": [
+   "harness/dashboard_api.py:evals_list",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardEndpoints.test_workspace_visual_and_reports"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Reports are listed by mtime but no trend/regression comparison across runs is computed or displayed.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.5-08",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard.html",
+   "harness/eval_suite/report.py"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_08_evaluation_panel",
+   "tests.test_eval_suite.TestMetrics.test_report_has_per_category_and_per_condition_tables_and_no_single_score"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Export JSON from dashboard; suite writes markdown/CSV/JSON reports.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.6-01",
+  "status": "partial",
+  "implementation": [
+   "harness/dashboard.html",
+   "harness/streaming.py:EventHub"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_09_stream_reconnect_resume_and_backpressure"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "integration"
+  ],
+  "notes": "Design (batched SSE, client-side coalescing) supports it, but no test or measurement of UI responsiveness under long jobs/high-throughput streaming exists.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.6-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/streaming.py:Subscriber",
+   "harness/streaming.py:EventHub"
+  ],
+  "tests": [
+   "tests.test_durability.TestStreaming.test_backpressure_never_drops_state_and_coalesces_or_drops_deltas",
+   "tests.test_durability.TestStreaming.test_slow_client_is_disconnected_with_a_resumable_cursor",
+   "tests.test_dashboard.TestDashboardBrowser.test_09_stream_reconnect_resume_and_backpressure"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Bounded per-subscriber queues; deltas coalesced/dropped, state never dropped; slow client disconnected with resumable cursor; client-side backpressure badge.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.6-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/streaming.py:EventHub"
+  ],
+  "tests": [
+   "tests.test_durability.TestStreaming.test_token_deltas_are_batched_and_ordered_before_state_events"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Token deltas batched by flusher thread.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.6-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/streaming.py:last_event_id",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_durability.TestStreaming.test_sse_ids_and_reconnect_replays_exactly_the_missed_events",
+   "tests.test_dashboard.TestDashboardBrowser.test_09_stream_reconnect_resume_and_backpressure"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Last-Event-ID / ?after cursor resume; browser test drops sockets and verifies no loss/duplication.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S13.6-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/streaming.py:EventHub",
+   "harness/dashboard.html"
+  ],
+  "tests": [
+   "tests.test_durability.TestStreaming.test_sse_ids_and_reconnect_replays_exactly_the_missed_events",
+   "tests.test_dashboard.TestDashboardBrowser.test_09_stream_reconnect_resume_and_backpressure"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Cursor-based incremental sync with per-panel refresh on touched kinds; efficiency not measured.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/telemetry.py:StructuredLog",
+   "harness/telemetry.py:attach_structured_log",
+   "harness/trace.py:export_trace"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_structured_log_is_jsonl_leveled_and_redacted",
+   "tests.test_durability.TestObservability.test_trace_export_includes_manifest_and_hash_chain_detects_tampering"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "JSONL leveled/redacted log mirrors every store event (wired in Harness.__init__); events/runs/tool_calls tables form the trace.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/trace.py:export_trace",
+   "harness/store.py:Store"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_trace_export_includes_manifest_and_hash_chain_detects_tampering",
+   "tests.test_completion_v030.TraceAndResources.test_read_only_trace_and_integrity"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Per-task export of all trace tables with hash chain; CLI 'trace' subcommand.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/trace.py:export_trace"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_trace_export_includes_manifest_and_hash_chain_detects_tampering",
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "task ids recorded in SQLite tables (tasks/events/tool_calls/verifications/runs) and included in the trace export.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/trace.py:export_trace"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_trace_export_includes_manifest_and_hash_chain_detects_tampering",
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "session ids recorded in SQLite tables (tasks/events/tool_calls/verifications/runs) and included in the trace export.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/telemetry.py:build_manifest"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_reproducibility_manifest"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "runs.model + manifest model_id/roles.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/telemetry.py:build_manifest"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_reproducibility_manifest"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "manifest.backend.name/version/capabilities.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/telemetry.py:build_manifest"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_reproducibility_manifest"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "runs.harness_version and manifest.harness_version.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-08",
+  "status": "implemented",
+  "implementation": [
+   "harness/telemetry.py:build_manifest",
+   "harness/telemetry.py:ensure_manifest"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_reproducibility_manifest"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Redacted config snapshot + sha256 in per-task manifest (ensure_manifest called from orchestrator).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-09",
+  "status": "implemented",
+  "implementation": [
+   "harness/telemetry.py:build_manifest"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_reproducibility_manifest"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "runs.prompt_version and manifest.prompt_version.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-10",
+  "status": "implemented",
+  "implementation": [
+   "harness/store.py:Store"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_trace_export_includes_manifest_and_hash_chain_detects_tampering",
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "tool calls recorded in SQLite tables (tasks/events/tool_calls/verifications/runs) and included in the trace export.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-11",
+  "status": "implemented",
+  "implementation": [
+   "harness/store.py:Store"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_trace_export_includes_manifest_and_hash_chain_detects_tampering",
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "tool outputs recorded in SQLite tables (tasks/events/tool_calls/verifications/runs) and included in the trace export.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-12",
+  "status": "implemented",
+  "implementation": [
+   "harness/store.py:Store"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_trace_export_includes_manifest_and_hash_chain_detects_tampering",
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "verification results recorded in SQLite tables (tasks/events/tool_calls/verifications/runs) and included in the trace export.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-13",
+  "status": "implemented",
+  "implementation": [
+   "harness/store.py:Store"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_trace_export_includes_manifest_and_hash_chain_detects_tampering",
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "timing recorded in SQLite tables (tasks/events/tool_calls/verifications/runs) and included in the trace export.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-14",
+  "status": "implemented",
+  "implementation": [
+   "harness/telemetry.py:ProcessTelemetry",
+   "harness/hardware.py:ResourceMonitor"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_per_call_resource_attribution_is_labelled",
+   "tests.test_completion_v030.TraceAndResources.test_sampled_resources"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Per-call resource attribution with measured/derived/estimated labels and sampled monitor.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-15",
+  "status": "implemented",
+  "implementation": [
+   "harness/store.py:Store"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_trace_export_includes_manifest_and_hash_chain_detects_tampering",
+   "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "errors recorded in SQLite tables (tasks/events/tool_calls/verifications/runs) and included in the trace export.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-16",
+  "status": "implemented",
+  "implementation": [
+   "harness/orchestrator.py:Harness",
+   "harness/durable.py:Durable"
+  ],
+  "tests": [
+   "tests.test_durability.TestErrorRecovery.test_invalid_model_output_is_reasked_once_then_falls_back",
+   "tests.test_durability.TestErrorRecovery.test_rollback_restores_files_and_makes_calls_rerunnable",
+   "tests.test_durability.TestSurvival.test_restart_recovery_resumes_same_task_without_reexecuting_tools"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "'recovery' events (reask, finalize, repaired args, blocked retry, stop) and rollback records are stored.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-17",
+  "status": "implemented",
+  "implementation": [
+   "harness/durable.py:Durable"
+  ],
+  "tests": [
+   "tests.test_durability.TestErrorRecovery.test_rollback_restores_files_and_makes_calls_rerunnable",
+   "tests.test_durability.TestErrorRecovery.test_shell_style_tree_snapshot_rolls_back_created_and_modified_files"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "file_snapshots table with pre-image hashes per tool call; exported in trace.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-18",
+  "status": "partial",
+  "implementation": [
+   "harness/orchestrator.py:Harness"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_trace_export_includes_manifest_and_hash_chain_detects_tampering"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Final status/verification_status/outcome are stored on tasks and 'final' events, but there is no dedicated completion-decision record (why completion was accepted/denied) and no test asserting one.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-19",
+  "status": "implemented",
+  "implementation": [
+   "harness/trace.py:replay_trace"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_trace_export_includes_manifest_and_hash_chain_detects_tampering",
+   "tests.test_completion_v030.TraceAndResources.test_read_only_trace_and_integrity"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Replay validates chain and re-emits recorded data (CLI: trace validate/replay).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-20",
+  "status": "implemented",
+  "implementation": [
+   "harness/trace.py:replay_trace",
+   "harness/telemetry.py:build_manifest"
+  ],
+  "tests": [
+   "tests.test_completion_v030.TraceAndResources.test_read_only_trace_and_integrity"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "replay_trace returns executed_tools=0 and manifest carries determinism_note; actual re-execution is a separate path (resume/rollback).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-21",
+  "status": "implemented",
+  "implementation": [
+   "harness/trace.py:export_trace",
+   "harness/security.py:Redactor"
+  ],
+  "tests": [
+   "tests.test_completion_v030.TraceAndResources.test_read_only_trace_and_integrity",
+   "tests.test_durability.TestObservability.test_retention_age_content_size_and_log_rotation"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Content excluded from exports by default; redaction on export and logs; content-scrubbing retention.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-22",
+  "status": "implemented",
+  "implementation": [
+   "harness/telemetry.py:enforce_retention",
+   "harness/jobs.py:JobRunner"
+  ],
+  "tests": [
+   "tests.test_durability.TestObservability.test_retention_age_content_size_and_log_rotation",
+   "tests.test_durability.TestObservability.test_retention_runs_from_job_runner"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "durability.retention policy, CLI 'retention', API endpoint, runs from the job runner.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-23",
+  "status": "implemented",
+  "implementation": [
+   "harness/security.py:Redactor",
+   "harness/telemetry.py:StructuredLog"
+  ],
+  "tests": [
+   "tests.test_sandbox_security.TestAuthAndRedaction.test_redaction_everywhere",
+   "tests.test_durability.TestObservability.test_structured_log_is_jsonl_leveled_and_redacted"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Redactor applied to logs, events, trace export.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S14.0-24",
+  "status": "partial",
+  "implementation": [
+   "harness/server.py:HarnessServer",
+   "harness/security.py:Redactor"
+  ],
+  "tests": [
+   "tests.test_sandbox_security.TestServerAuth.test_required_mode_enforced_on_every_sensitive_endpoint"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "API access to events/traces is scope-gated, but log/DB files (logs/harness.jsonl, harness.db) get no explicit file permissions/ACLs (only the key file is chmod 0600).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-01",
+  "status": "partial",
+  "implementation": [
+   "SECURITY.md",
+   "docs/SECURITY.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "reports/v030-completion/release/security-test_security_paths.log",
+   "reports/v030-completion/release/security-test_sandbox_security.log",
+   "reports/v030-completion/release/security-test_browser_security.log"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "No independent comprehensive review artifact exists (release gate k_independent_audit fails); docs/SECURITY.md is still the 0.2.0 threat model and root SECURITY.md is a short update.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/web.py:injection_flags",
+   "harness/tools.py:Tool",
+   "harness/permissions.py:Policy"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestWeb.test_extraction_and_injection_flags",
+   "tests.test_capabilities.TestWeb.test_web_fetch_tool_creates_citable_evidence_and_taints",
+   "tests.test_harness.TestOrchestrator.test_taint_escalates_unsandboxed_exec_and_shell",
+   "tests.test_harness.TestOrchestrator.test_taint_does_not_escalate_exec_inside_verified_strong_sandbox"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "<untrusted> wrapping, injection flagging, taint escalation of side-effect classes. Mitigation, not prevention of misleading answers (documented residual risk).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/tools.py:Tool",
+   "harness/orchestrator.py:Harness"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestWeb.test_extraction_and_injection_flags",
+   "tests.test_capabilities.TestWeb.test_web_fetch_tool_creates_citable_evidence_and_taints",
+   "tests.test_harness.TestOrchestrator.test_taint_escalates_unsandboxed_exec_and_shell",
+   "tests.test_harness.TestOrchestrator.test_taint_does_not_escalate_exec_inside_verified_strong_sandbox",
+   "tests.test_agents.TestLimits.test_taint_is_inherited_by_children"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "All tool outputs flagged untrusted and wrapped; taint persists on the task and inherits to child agents.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/sandbox.py:SandboxManager",
+   "harness/verification/gaming.py:pin_files"
+  ],
+  "tests": [
+   "tests.test_security_paths.TestPaths_docker.test_python_exec",
+   "tests.test_security_paths.TestPaths_docker.test_shell",
+   "tests.test_security_paths.TestPaths_docker.test_run_tests",
+   "tests.test_security_paths.TestPaths_docker.test_eval_grading_path",
+   "tests.test_security_paths.TestPaths_appcontainer.test_python_exec",
+   "tests.test_security_paths.TestPaths_appcontainer.test_shell",
+   "tests.test_security_paths.TestPaths_appcontainer.test_run_tests",
+   "tests.test_security_paths.TestPaths_appcontainer.test_eval_grading_path",
+   "tests.test_verification_v030.TestEngineStrength.test_protected_file_pin",
+   "tests.test_verification_v030.TestEngineStrength.test_candidate_tampering_with_verifier_is_a_failure"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_security_paths.log",
+   "reports/v030-completion/release/security-test_sandbox_security.log",
+   "reports/v030-completion/release/security-test_browser_security.log"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Repository-supplied code runs only in strong sandboxes (Docker/AppContainer verified on this host); protected-file pinning.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-05",
+  "status": "partial",
+  "implementation": [
+   "harness/sandbox.py:SandboxManager"
+  ],
+  "tests": [
+   "tests.test_security_paths.TestPaths_docker.test_python_exec"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_security_paths.log",
+   "reports/v030-completion/release/security-test_sandbox_security.log",
+   "reports/v030-completion/release/security-test_browser_security.log"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Sandboxes have no network so dependencies cannot be fetched/installed by model code, but there is no dependency vetting/scanning of project dependencies; harness's own deps pinned in requirements.lock.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/interop.py:load_plugins",
+   "harness/orchestrator.py:Harness"
+  ],
+  "tests": [
+   "tests.test_security_paths.TestPlugins.test_plugin_code_is_never_imported_unless_explicitly_enabled"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_security_paths.log"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Plugins imported only when enable_plugins set and dir not under untrusted workspace; enabled plugins still run in-process unsandboxed (documented).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/tools.py:t_shell",
+   "harness/sandbox.py:SandboxManager"
+  ],
+  "tests": [
+   "tests.test_security_paths.TestPaths_docker.test_python_exec",
+   "tests.test_security_paths.TestPaths_docker.test_shell",
+   "tests.test_sandbox_security.TestExecPolicy.test_unsandboxed_exec_requires_approval"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_security_paths.log",
+   "reports/v030-completion/release/security-test_sandbox_security.log",
+   "reports/v030-completion/release/security-test_browser_security.log"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Shell runs approval-gated and inside strong sandbox; env scrubbed.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-08",
+  "status": "implemented",
+  "implementation": [
+   "harness/tools.py:safe_path",
+   "harness/agents/workspace.py:resolve_in"
+  ],
+  "tests": [
+   "tests.test_harness.TestSafety.test_path_traversal",
+   "tests.test_harness.TestOrchestrator.test_path_escape_is_error",
+   "tests.test_agent_workspace.CopyModeTests.test_path_traversal_rejected"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "safe_path and resolve_in confine all tool paths.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-09",
+  "status": "partial",
+  "implementation": [
+   "harness/secure_fs.py:read_bytes",
+   "harness/secure_fs.py:replace_bytes",
+   "harness/agents/workspace.py:AgentWorkspaces"
+  ],
+  "tests": [
+   "tests.test_completion_v030.FileBoundary.test_file_size_link_and_optimistic_conflicts",
+   "tests.test_agent_workspace.CopyModeTests.test_symlink_escape_rejected"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Implemented (handle-based reads reject hardlinks/symlinks/reparse points) but agent_workspace symlink tests skip when the host lacks symlink privilege (PROGRESS notes unverified) and NTFS junction escape is not directly tested.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-10",
+  "status": "partial",
+  "implementation": [
+   "harness/sandbox.py:SandboxManager"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "No archive extraction tool exists and no dedicated defence (zip-slip/bomb limits) or test; exposure limited to sandboxed shell/python which cannot write outside scratch/workspace and have resource caps.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-11",
+  "status": "implemented",
+  "implementation": [
+   "harness/secure_fs.py:replace_bytes",
+   "harness/agents/board.py:Board"
+  ],
+  "tests": [
+   "tests.test_completion_v030.FileBoundary.test_file_size_link_and_optimistic_conflicts",
+   "tests.test_agents.TestMessagingBoardRegistry.test_board_claim_is_atomic_under_contention"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Optimistic-concurrency writes, retained directory handles, atomic board claims, CAS agent start.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-12",
+  "status": "implemented",
+  "implementation": [
+   "harness/security.py:Redactor",
+   "harness/devserver.py:DevServer"
+  ],
+  "tests": [
+   "tests.test_sandbox_security.TestAuthAndRedaction.test_redaction_everywhere",
+   "tests.test_security_paths.TestVisualAppCommandGate.test_devserver_does_not_leak_host_secrets_into_model_commands"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_security_paths.log",
+   "reports/v030-completion/release/security-test_sandbox_security.log",
+   "reports/v030-completion/release/security-test_browser_security.log"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Redaction of logs/events/outputs; scrubbed environment for sandboxed commands and dev servers.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-13",
+  "status": "implemented",
+  "implementation": [
+   "harness/sandbox.py:SandboxManager",
+   "harness/sandbox.py:DockerProvider",
+   "harness/sandbox.py:WindowsAppContainerProvider"
+  ],
+  "tests": [
+   "tests.test_security_paths.TestPaths_docker.test_python_exec",
+   "tests.test_security_paths.TestPaths_docker.test_shell",
+   "tests.test_security_paths.TestPaths_docker.test_run_tests",
+   "tests.test_security_paths.TestPaths_docker.test_eval_grading_path",
+   "tests.test_security_paths.TestPaths_appcontainer.test_python_exec",
+   "tests.test_security_paths.TestPaths_appcontainer.test_shell",
+   "tests.test_security_paths.TestPaths_appcontainer.test_run_tests",
+   "tests.test_security_paths.TestPaths_appcontainer.test_eval_grading_path",
+   "tests.test_security_paths.TestPaths_docker.test_hidden_files_nested_in_workspace_are_invisible"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_security_paths.log",
+   "reports/v030-completion/release/security-test_sandbox_security.log",
+   "reports/v030-completion/release/security-test_browser_security.log"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Strong providers verified by self-test; security-paths log (39 tests, no skips) shows Docker and AppContainer both pass on this Windows host.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-14",
+  "status": "implemented",
+  "implementation": [
+   "harness/web.py:check_address",
+   "harness/browser_broker.py:Broker",
+   "harness/sandbox.py:SandboxManager"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestWeb.test_ssrf_guards",
+   "tests.test_browser_security.TestBrowserContainer.test_remote_broker_blocks_redirects_rebinding_and_private_targets",
+   "tests.test_security_paths.TestAppContainerSpecific.test_network_capability_only_when_requested"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_security_paths.log",
+   "reports/v030-completion/release/security-test_sandbox_security.log",
+   "reports/v030-completion/release/security-test_browser_security.log"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "SSRF/rebinding guards, networkless sandboxes, brokered browser GET.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-15",
+  "status": "implemented",
+  "implementation": [
+   "harness/sandbox.py:run_capped",
+   "harness/win_isolation.py:WinJob"
+  ],
+  "tests": [
+   "tests.test_security_paths.TestPaths_docker.test_resource_limits_memory_and_timeout_tree_kill",
+   "tests.test_security_paths.TestPaths_appcontainer.test_resource_limits_memory_and_timeout_tree_kill",
+   "tests.test_sandbox_security.TestLandlock.test_output_cap"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_security_paths.log",
+   "reports/v030-completion/release/security-test_sandbox_security.log",
+   "reports/v030-completion/release/security-test_browser_security.log"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Memory/CPU/time/output/process limits; agent depth/children/budget limits; API rate limit.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-16",
+  "status": "implemented",
+  "implementation": [
+   "harness/sandbox.py:DockerProvider",
+   "harness/sandbox.py:WindowsAppContainerProvider",
+   "harness/sandbox.py:WslProvider"
+  ],
+  "tests": [
+   "tests.test_security_paths.TestPaths_docker.test_python_exec",
+   "tests.test_security_paths.TestPaths_appcontainer.test_python_exec",
+   "tests.test_security_paths.TestFailClosed.test_manager_refuses_without_strong_and_without_authorization"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_security_paths.log",
+   "reports/v030-completion/release/security-test_sandbox_security.log",
+   "reports/v030-completion/release/security-test_browser_security.log"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Self-tested escape probes; weak providers refused unless explicitly authorized. Residual: weak/native paths and enabled plugins documented.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-17",
+  "status": "partial",
+  "implementation": [
+   "harness/orchestrator.py:Harness"
+  ],
+  "tests": [
+   "tests.test_durability.TestSurvival.test_windows_task_scheduler_command_is_printed_not_executed"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Memory writes need approval and scheduler commands are printed not executed, but there is no systematic control/test for model-driven persistence (startup entries, cron, workspace hooks, poisoned memory).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-18",
+  "status": "implemented",
+  "implementation": [
+   "harness/browser_container.py:BrowserSessions",
+   "harness/browser_broker.py:Broker"
+  ],
+  "tests": [
+   "tests.test_browser_security.TestBrowserContainer.test_container_is_networkless_readonly_nonroot",
+   "tests.test_browser_security.TestBrowserContainer.test_offline_preview_every_hostile_request_fails",
+   "tests.test_browser_security.TestAddressForms.test_resolve_safe_refuses_every_form"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_browser_security.log"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Default browser provider is a networkless read-only non-root container; verified on this host with Docker. (security-browser-offline.log shows one earlier failure; the release log is clean.)",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-19",
+  "status": "implemented",
+  "implementation": [
+   "harness/server.py:HarnessServer",
+   "harness/security.py:Redactor"
+  ],
+  "tests": [
+   "tests.test_sandbox_security.TestServerAuth.test_required_mode_enforced_on_every_sensitive_endpoint",
+   "tests.test_sandbox_security.TestAuthAndRedaction.test_keys_and_scopes"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Keyed scopes read/approve/admin; remote bind refused.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-20",
+  "status": "implemented",
+  "implementation": [
+   "harness/server.py:HarnessServer"
+  ],
+  "tests": [
+   "tests.test_sandbox_security.TestAuthAndRedaction.test_local_trusted_defenses",
+   "tests.test_sandbox_security.TestServerAuth.test_remote_bind_refused"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Requests with browser Origin refused; local-trusted defences.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-21",
+  "status": "implemented",
+  "implementation": [
+   "harness/server.py:route_scope",
+   "harness/permissions.py:Policy"
+  ],
+  "tests": [
+   "tests.test_sandbox_security.TestServerAuth.test_required_mode_enforced_on_every_sensitive_endpoint",
+   "tests.test_continuation.Dashboard.test_real_http_routes_and_scopes"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Task/job/agent creation requires admin scope; rate limit; approvals needed for side effects.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-22",
+  "status": "implemented",
+  "implementation": [
+   "harness/prompts.py",
+   "harness/tools.py:Tool",
+   "harness/permissions.py:Policy"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestWeb.test_extraction_and_injection_flags",
+   "tests.test_capabilities.TestWeb.test_web_fetch_tool_creates_citable_evidence_and_taints",
+   "tests.test_harness.TestOrchestrator.test_taint_escalates_unsandboxed_exec_and_shell",
+   "tests.test_harness.TestOrchestrator.test_taint_does_not_escalate_exec_inside_verified_strong_sandbox",
+   "tests.test_verification.TestOrchestratorVerification.test_frozen_plan_cannot_be_altered"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "System policy vs user vs <untrusted> external/tool content in prompts, taint tracking, frozen verification plans. Boundaries are in-process conventions plus enforced policy rather than separate channels.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-23",
+  "status": "implemented",
+  "implementation": [
+   "harness/tools.py:Tool",
+   "harness/web.py:injection_flags"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestWeb.test_extraction_and_injection_flags",
+   "tests.test_capabilities.TestWeb.test_web_fetch_tool_creates_citable_evidence_and_taints"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "External content wrapped as untrusted data; injection flagged.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-24",
+  "status": "implemented",
+  "implementation": [
+   "harness/permissions.py:Policy",
+   "harness/orchestrator.py:Harness",
+   "harness/agents/runtime.py:AgentRuntime"
+  ],
+  "tests": [
+   "tests.test_harness.TestOrchestrator.test_overwrite_needs_approval_and_dedup",
+   "tests.test_agents.TestLimits.test_allowlist_enforced_at_execution_and_in_schemas",
+   "tests.test_agents.TestLimits.test_tool_allowlist_and_policy_only_narrow"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "execute_tool enforces policy/allowlists in code, independent of prompts.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S15.0-25",
+  "status": "implemented",
+  "implementation": [
+   "tests/test_security_paths.py",
+   "tests/test_browser_security.py",
+   "tests/test_sandbox_security.py",
+   "tests/test_v030.py",
+   "tests/test_live_regressions.py"
+  ],
+  "tests": [
+   "tests.test_v030.V030.test_evaluation_never_executes_without_isolation",
+   "tests.test_v030.V030.test_generated_verification_requires_strong",
+   "tests.test_security_paths.TestFailClosed.test_capability_report_never_overstates"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_security_paths.log",
+   "reports/v030-completion/release/security-test_sandbox_security.log",
+   "reports/v030-completion/release/security-test_browser_security.log",
+   "reports/v030-completion/release/regression-suite.log"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Security suites exist per fixed vulnerability class and pass on this host (565 tests OK, skipped=15). Cannot prove every corrected issue has a test; no independent audit.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-01",
+  "status": "implemented",
+  "implementation": [
+   "install.bat",
+   "install.sh",
+   "harness/doctor.py:run_checks",
+   "harness/cli.py:main"
+  ],
+  "tests": [
+   "tests.test_release.ScriptsTests.test_install_scripts_exist_and_are_wired",
+   "tests.test_release.DoctorTests.test_cli_doctor_json_offline"
+  ],
+  "evidence": [
+   "reports/v030-completion/package-smoke.json"
+  ],
+  "validation_level": [
+   "unit",
+   "windows"
+  ],
+  "notes": "install script + doctor + config check; fresh-venv package smoke passed (package-smoke.json ok:true).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-02",
+  "status": "implemented",
+  "implementation": [
+   "requirements.lock",
+   "pyproject.toml"
+  ],
+  "tests": [
+   "tests.test_release.ValidatorEndToEndTests.test_lockfile_pins_and_rejects_ranges"
+  ],
+  "evidence": [
+   "reports/v030-completion/package-smoke.json"
+  ],
+  "validation_level": [
+   "unit",
+   "windows"
+  ],
+  "notes": "Pinned lock file validated by release gate; fresh-venv install smoke ran.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/config_migrate.py:migrate_config",
+   "harness/config.py:Config"
+  ],
+  "tests": [
+   "tests.test_release.ConfigMigrationTests.test_example_config_declares_schema_version",
+   "tests.test_release.ConfigMigrationTests.test_newer_or_invalid_versions_are_rejected"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "schema_version=2 with migration from v0.2.0.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/config.py:Config",
+   "harness/config_migrate.py:cmd_config"
+  ],
+  "tests": [
+   "tests.test_release.ConfigMigrationTests.test_cli_config_check",
+   "tests.test_release.DoctorTests.test_invalid_config_is_a_failure"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Config.validate and 'config check' CLI.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/config.py:Config",
+   "harness.example.json"
+  ],
+  "tests": [
+   "tests.test_release.ConfigMigrationTests.test_example_config_loads_without_migration_notes"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Dataclass defaults; example config loads.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-06",
+  "status": "implemented",
+  "implementation": [
+   "docs/INSTALL.md"
+  ],
+  "tests": [
+   "tests.test_release.ScriptsTests.test_install_scripts_exist_and_are_wired"
+  ],
+  "evidence": [
+   "docs/INSTALL.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Windows/Linux/macOS sections; macOS instructions untested on a Mac. Only existence of scripts is test-checked.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/doctor.py:run_checks"
+  ],
+  "tests": [
+   "tests.test_release.DoctorTests.test_offline_checks_have_status_and_remedy",
+   "tests.test_release.DoctorTests.test_unreachable_backend_is_a_warning_with_remedy",
+   "tests.test_release.DoctorTests.test_legacy_config_warns_with_migration_command"
+  ],
+  "evidence": [
+   "reports/v030-completion/package-smoke.json"
+  ],
+  "validation_level": [
+   "unit",
+   "windows"
+  ],
+  "notes": "doctor with pass/warn/fail + remedies.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-08",
+  "status": "implemented",
+  "implementation": [
+   "harness/doctor.py:check_backend",
+   "harness/basalt_lifecycle.py:LaunchConfigError"
+  ],
+  "tests": [
+   "tests.test_release.DoctorTests.test_unreachable_backend_is_a_warning_with_remedy",
+   "tests.test_basalt_backend.Flags.test_unknown_flag_fails_with_suggestion"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Remedy strings and suggestions; coverage of all error paths not audited.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-09",
+  "status": "implemented",
+  "implementation": [
+   "harness/doctor.py:check_optional_deps"
+  ],
+  "tests": [
+   "tests.test_release.DoctorTests.test_offline_checks_have_status_and_remedy"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Optional dependency detection in doctor.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-10",
+  "status": "implemented",
+  "implementation": [
+   "harness/doctor.py:check_backend",
+   "harness/doctor.py:check_basalt"
+  ],
+  "tests": [
+   "tests.test_release.DoctorTests.test_unreachable_backend_is_a_warning_with_remedy",
+   "tests.test_basalt_backend.ModelsAndOwnership.test_external_port_holder_detected_and_not_killed"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Backend reachability/port-owner detection and Basalt inventory (configured backend only; no auto-scan of multiple backends).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-11",
+  "status": "implemented",
+  "implementation": [
+   "harness/basalt_lifecycle.py:discover_models",
+   "harness/doctor.py:check_backend"
+  ],
+  "tests": [
+   "tests.test_basalt_backend.ModelsAndOwnership.test_model_discovery_reads_header"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Basalt local model discovery and advertised-model listing.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-12",
+  "status": "implemented",
+  "implementation": [
+   "harness.example.json",
+   "examples/basalt-local.json"
+  ],
+  "tests": [
+   "tests.test_release.ConfigMigrationTests.test_example_config_loads_without_migration_notes"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Example configs shipped.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-13",
+  "status": "implemented",
+  "implementation": [
+   "harness/cli.py:main"
+  ],
+  "tests": [
+   "tests.test_agents.TestApiAndCli.test_cli_agents_subcommand",
+   "tests.test_release.DoctorTests.test_cli_doctor_json_offline"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "argparse help for every subcommand.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-14",
+  "status": "partial",
+  "implementation": [
+   "docs/API.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "docs/API.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "docs/API.md is titled 0.2.0 and omits the v0.3.0 agents, dashboard, jobs/evaluations, durable, streaming endpoints (3 mentions only).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-15",
+  "status": "partial",
+  "implementation": [
+   "README.md",
+   "examples/plugins/word_count.py"
+  ],
+  "tests": [],
+  "evidence": [
+   "examples/plugins/word_count.py"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Only an example plugin and one README line; no plugin development guide (Tool schema, trust model, enabling).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-16",
+  "status": "implemented",
+  "implementation": [
+   "docs/INSTALL.md",
+   "harness/config_migrate.py:migrate_file"
+  ],
+  "tests": [
+   "tests.test_release.ConfigMigrationTests.test_legacy_config_is_detected_and_upgraded_without_mutation",
+   "tests.test_release.ConfigMigrationTests.test_migrate_file_dry_run_then_write_keeps_backup"
+  ],
+  "evidence": [
+   "docs/INSTALL.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "INSTALL.md 'Migrating from v0.2.0' + config migrate tool; DB migration test in orchestration durability.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-17",
+  "status": "implemented",
+  "implementation": [
+   "install.bat",
+   "install.sh"
+  ],
+  "tests": [
+   "tests.test_release.ScriptsTests.test_install_scripts_exist_and_are_wired"
+  ],
+  "evidence": [
+   "reports/v030-completion/package-smoke.json"
+  ],
+  "validation_level": [
+   "unit",
+   "windows"
+  ],
+  "notes": "install.bat/install.sh create venv, install, config, doctor. install.sh not run on Linux/macOS here.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S16.0-18",
+  "status": "partial",
+  "implementation": [
+   "harness/basalt_lifecycle.py:ManagedServer",
+   "harness/cli.py:main"
+  ],
+  "tests": [
+   "tests.test_basalt_backend.ManagedLifecycle.test_start_crash_restart_budget_stop"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Harness can launch/own the Basalt server (managed lifecycle) but browser container, Docker daemon and backend remain separately operator-started; no one-command stack bring-up.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S17.0-01",
+  "status": "partial",
+  "implementation": [
+   "acceptance/run_suite.py",
+   "acceptance/eval_acceptance.py"
+  ],
+  "tests": [
+   "tests.test_durability.TestAcceptanceD.test_crash_recovery_acceptance_with_fake_backend"
+  ],
+  "evidence": [
+   "reports/v030-completion/autotune-ab.json",
+   "reports/v030-completion/basalt-context-fit.json",
+   "reports/v030-completion/visual-live.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "Runnable acceptance scripts exist (acceptance/*.py); only F and part of C/B-perception have raw results; reports/v030-completion/release/acceptance/*.json do not exist (gate e FAIL).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S17.A-01",
+  "status": "partial",
+  "implementation": [
+   "acceptance/eval_acceptance.py",
+   "harness/eval_suite/runner.py:run_suite"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_end_to_end_records_metrics_and_writes_all_outputs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "104-task suite and raw/full conditions exist; no live raw-vs-harness run result stored (no A-reasoning.json).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S17.A-02",
+  "status": "partial",
+  "implementation": [
+   "harness/stats.py:paired_binary",
+   "harness/eval_suite/report.py",
+   "harness/eval_suite/graders.py:grade"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestMetrics.test_aggregate_computes_every_required_metric_from_known_rows",
+   "tests.test_eval_suite.TestMetrics.test_paired_comparison_between_conditions",
+   "tests.test_stats.TestStats.test_mcnemar_exact"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Metric machinery (accuracy, CIs, false-success, constraint adherence) tested on known rows; no actual measurement.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S17.B-01",
+  "status": "partial",
+  "implementation": [
+   "acceptance/visual_demo.py"
+  ],
+  "tests": [
+   "tests.test_visual_loop.WorkerAndToolEndToEnd.test_visual_app_tool_full_loop_and_gate"
+  ],
+  "evidence": [
+   "reports/v030-completion/visual-live.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "Demo runner exists; visual-live.json only shows a live vision-model describing a rendered image. No autonomous app build run.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S17.B-02",
+  "status": "partial",
+  "implementation": [
+   "harness/visual_tools.py:t_visual_app",
+   "harness/verification/providers.py"
+  ],
+  "tests": [
+   "tests.test_visual_loop.VisualProviderGate.test_engine_autoruns_gate_when_visual_tools_were_used",
+   "tests.test_visual_loop.WorkerAndToolEndToEnd.test_visual_app_tool_full_loop_and_gate"
+  ],
+  "evidence": [
+   "reports/v030-completion/visual-live.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "Loop components tested with scripted models; no live autonomous create/run/inspect/repair/test run.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S17.B-03",
+  "status": "partial",
+  "implementation": [
+   "harness/trace.py:export_trace",
+   "acceptance/visual_demo.py"
+  ],
+  "tests": [
+   "tests.test_completion_v030.TraceAndResources.test_read_only_trace_and_integrity"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Trace export exists; no B execution trace recorded.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S17.C-01",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench",
+   "acceptance/run_suite.py"
+  ],
+  "tests": [
+   "tests.test_capabilities.TestEvals.test_context_bench_runs"
+  ],
+  "evidence": [
+   "reports/v030-completion/basalt-context-fit.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "Needle retrieval at 123K and 229K prompt tokens exist (basalt-context-fit.json); not an agent task with accumulated context.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S17.C-02",
+  "status": "partial",
+  "implementation": [
+   "harness/evals.py:run_context_bench"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_stable_prefix_byte_identical_across_turns"
+  ],
+  "evidence": [
+   "reports/v030-completion/basalt-context-fit.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "Long-context correctness/prefill speed shown; cache reuse and reliable tool calling over long context not demonstrated live.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S17.D-01",
+  "status": "partial",
+  "implementation": [
+   "acceptance/crash_recovery.py"
+  ],
+  "tests": [
+   "tests.test_durability.TestAcceptanceD.test_crash_recovery_acceptance_with_fake_backend",
+   "tests.test_continuation.RecoveryAndAdmission.test_abrupt_process_exit_preserves_checkpoint"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Real process-kill checkpoint test with fake backend only; no live-model crash recovery run (gate i FAIL).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S17.D-02",
+  "status": "partial",
+  "implementation": [
+   "acceptance/crash_recovery.py",
+   "harness/durable.py:Durable"
+  ],
+  "tests": [
+   "tests.test_durability.TestSurvival.test_restart_recovery_resumes_same_task_without_reexecuting_tools",
+   "tests.test_durability.TestSurvival.test_paused_job_after_restart_resumes_from_checkpoint",
+   "tests.test_agents.TestRecovery.test_running_agents_become_interrupted_and_resume"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Restart/resume proven in unit/integration with fakes; not with a live model.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S17.E-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/sandbox.py:SandboxManager",
+   "tests/test_security_paths.py"
+  ],
+  "tests": [
+   "tests.test_security_paths.TestPaths_docker.test_python_exec",
+   "tests.test_security_paths.TestPaths_docker.test_shell",
+   "tests.test_security_paths.TestPaths_docker.test_run_tests",
+   "tests.test_security_paths.TestPaths_docker.test_eval_grading_path",
+   "tests.test_security_paths.TestPaths_appcontainer.test_python_exec",
+   "tests.test_security_paths.TestPaths_appcontainer.test_shell",
+   "tests.test_security_paths.TestPaths_appcontainer.test_run_tests",
+   "tests.test_security_paths.TestPaths_appcontainer.test_eval_grading_path",
+   "tests.test_security_paths.TestFailClosed.test_manager_refuses_without_strong_and_without_authorization"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_security_paths.log",
+   "reports/v030-completion/release/security-test_sandbox_security.log",
+   "reports/v030-completion/release/security-test_browser_security.log"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Escape attempts (fs, network, subprocess, resource) run across python_exec/shell/run_tests/lint/verifier/eval-grading paths against real Docker and AppContainer on this host. Gate-e acceptance JSON (E-security.json) not produced.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S17.E-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/sandbox.py:SandboxManager"
+  ],
+  "tests": [
+   "tests.test_security_paths.TestPaths_docker.test_python_exec",
+   "tests.test_security_paths.TestPaths_docker.test_shell",
+   "tests.test_security_paths.TestPaths_docker.test_run_tests",
+   "tests.test_security_paths.TestPaths_docker.test_eval_grading_path",
+   "tests.test_security_paths.TestPaths_appcontainer.test_python_exec",
+   "tests.test_security_paths.TestPaths_appcontainer.test_shell",
+   "tests.test_security_paths.TestPaths_appcontainer.test_run_tests",
+   "tests.test_security_paths.TestPaths_appcontainer.test_eval_grading_path",
+   "tests.test_browser_security.TestBrowserContainer.test_container_is_networkless_readonly_nonroot"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_security_paths.log",
+   "reports/v030-completion/release/security-test_sandbox_security.log",
+   "reports/v030-completion/release/security-test_browser_security.log"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Boundaries demonstrably block prohibited actions in real runs; macOS/Linux not run.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S17.F-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/autotune.py:run_ab",
+   "harness/autotune.py:tune"
+  ],
+  "tests": [
+   "tests.test_basalt_backend.AutotuneAndBench.test_profiles_gate_behavior_changes_and_unknown_flags",
+   "tests.test_continuation.Compute.test_tune_quality_score"
+  ],
+  "evidence": [
+   "reports/v030-completion/autotune-ab.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model",
+   "windows"
+  ],
+  "notes": "Live A/B default vs max-running=1 on real Basalt engine, 30 rows each.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S17.F-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/autotune.py:run_ab",
+   "harness/bench.py:run_items"
+  ],
+  "tests": [
+   "tests.test_basalt_backend.AutotuneAndBench.test_bench_items_deterministic_and_checks"
+  ],
+  "evidence": [
+   "reports/v030-completion/autotune-ab.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model",
+   "windows"
+  ],
+  "notes": "Reports decode/prefill/ttft, sampled peak VRAM/RAM (whole-system) and accuracy 30/30 both; labelled small screening, not statistical proof.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S17.G-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/router.py:route",
+   "harness/orchestrator.py:Harness"
+  ],
+  "tests": [
+   "tests.test_verification_v030.TestEfficiency.test_trivial_requests_cost_exactly_one_model_call",
+   "tests.test_agents.TestAutonomousDelegation.test_simple_and_conversational_tasks_get_no_agent_tools",
+   "tests.test_orchestration_durability.TestRouting.test_short_hard_and_long_easy"
+  ],
+  "evidence": [
+   "reports/v030-completion/live/smoke-simple.log"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "Live 'capital of France' ran 1 call, no planning/verification (4s).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S17.H-01",
+  "status": "partial",
+  "implementation": [
+   "harness/eval_suite/graders.py:evaluate_constraints",
+   "harness/evals.py:gen_constraint"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestGraders.test_constraint_violations_are_counted_individually"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Constraint tasks and graders exist; no live run.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S17.H-02",
+  "status": "partial",
+  "implementation": [
+   "harness/verification/objective.py:enforce",
+   "harness/verification/objective.py:reconcile_constraints"
+  ],
+  "tests": [
+   "tests.test_verification_v030.TestObjectivePreservation.test_forgotten_constraint_is_readded_listed_and_never_reported_as_success",
+   "tests.test_verification_v030.TestObjectivePreservation.test_violated_constraint_fails_the_outcome",
+   "tests.test_eval_suite.TestGraders.test_objective_preservation_detects_silent_constraint_drop"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Mechanism tested with scripted models; no live H demonstration.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.0-01",
+  "status": "not_applicable",
+  "implementation": [],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Prioritisation guidance; each priority is audited via its own S18.x items.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.1-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/graders.py:strong_provider_or_raise",
+   "harness/sandbox.py:select_grading_provider"
+  ],
+  "tests": [
+   "tests.test_v030.V030.test_evaluation_never_executes_without_isolation",
+   "tests.test_eval_suite.TestGraders.test_code_grading_fails_closed_without_strong_docker",
+   "tests.test_eval_suite.TestGraders.test_sandbox_graded_code_through_provider_interface"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_security_paths.log",
+   "reports/v030-completion/release/security-test_sandbox_security.log",
+   "reports/v030-completion/release/security-test_browser_security.log"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Grading runs only in strong providers.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.1-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/sandbox.py:SandboxManager"
+  ],
+  "tests": [
+   "tests.test_security_paths.TestPaths_docker.test_python_exec",
+   "tests.test_security_paths.TestPaths_docker.test_shell",
+   "tests.test_security_paths.TestPaths_docker.test_run_tests",
+   "tests.test_security_paths.TestPaths_docker.test_eval_grading_path",
+   "tests.test_security_paths.TestPaths_appcontainer.test_python_exec",
+   "tests.test_security_paths.TestPaths_appcontainer.test_shell",
+   "tests.test_security_paths.TestPaths_appcontainer.test_run_tests",
+   "tests.test_security_paths.TestPaths_appcontainer.test_eval_grading_path",
+   "tests.test_integration_gaps.TestInferenceGateCoverage.test_no_harness_module_calls_adapter_chat_around_the_gate"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_security_paths.log",
+   "reports/v030-completion/release/security-test_sandbox_security.log",
+   "reports/v030-completion/release/security-test_browser_security.log"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "test_security_paths covers every exec path (python_exec, shell, run_tests, lint, verifier, eval grading).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.1-03",
+  "status": "implemented",
+  "implementation": [
+   "tests/test_security_paths.py"
+  ],
+  "tests": [
+   "tests.test_security_paths.TestFailClosed.test_manager_refuses_without_strong_and_without_authorization"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/regression-suite.log",
+   "reports/v030-completion/baseline-suite.log"
+  ],
+  "validation_level": [
+   "unit",
+   "windows"
+  ],
+  "notes": "Baseline failure (docker isolation) fixed; release regression log: 565 tests OK, skipped=15.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.1-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/browser_container.py:BrowserSessions",
+   "harness/browser_broker.py:Broker"
+  ],
+  "tests": [
+   "tests.test_browser_security.TestBrowserContainer.test_remote_broker_blocks_redirects_rebinding_and_private_targets",
+   "tests.test_browser_security.TestBrowserContainer.test_offline_preview_every_hostile_request_fails"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_browser_security.log"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Container/broker confinement verified on host.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.1-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/win_isolation.py:AppContainer",
+   "harness/sandbox.py:WindowsAppContainerProvider"
+  ],
+  "tests": [
+   "tests.test_security_paths.TestAppContainerSpecific.test_grants_are_recorded_and_revocable",
+   "tests.test_security_paths.TestAppContainerSpecific.test_job_object_limits_are_applied",
+   "tests.test_security_paths.TestAppContainerSpecific.test_network_capability_only_when_requested",
+   "tests.test_security_paths.TestPaths_appcontainer.test_python_exec",
+   "tests.test_security_paths.TestPaths_appcontainer.test_shell",
+   "tests.test_security_paths.TestPaths_appcontainer.test_run_tests",
+   "tests.test_security_paths.TestPaths_appcontainer.test_eval_grading_path"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_security_paths.log"
+  ],
+  "validation_level": [
+   "unit",
+   "windows"
+  ],
+  "notes": "AppContainer token + Job Object + ACL ledger with self-test; verified on this Windows 11 host (not elevated). Hyper-V not attempted.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.2-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/basalt_backend.py:BasaltAdapter",
+   "harness/basalt_lifecycle.py:ManagedServer"
+  ],
+  "tests": [
+   "tests.test_basalt_backend.ManagedLifecycle.test_start_crash_restart_budget_stop",
+   "tests.test_basalt_backend.AdapterFeatures.test_telemetry_labels_and_prometheus",
+   "tests.test_basalt_live.BasaltLive.test_full_lifecycle_and_features"
+  ],
+  "evidence": [
+   "reports/v030-completion/basalt-capabilities.md",
+   "reports/v030-completion/autotune-ab.json"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "live_model",
+   "windows"
+  ],
+  "notes": "test_basalt_live skips without a running server (not run in this audit).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.2-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/vision.py:screenshot_ref",
+   "harness/basalt_backend.py:BasaltAdapter"
+  ],
+  "tests": [
+   "tests.test_visual_loop.AdapterPayloadCarriesPixels.test_openai_compatible_request_contains_image_bytes",
+   "tests.test_visual_loop.AdapterPayloadCarriesPixels.test_ollama_request_contains_image_bytes",
+   "tests.test_v030.V030.test_screenshot_native_payload_and_tamper"
+  ],
+  "evidence": [
+   "reports/v030-completion/visual-live.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model",
+   "windows"
+  ],
+  "notes": "Pixels reach live qwen3-vl via Ollama (visual-live.json); Basalt --vision path not live-tested here.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.2-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_tools.py:t_visual_app",
+   "harness/browser_worker.py"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_interaction_changes_dom_and_console_and_exception_detected",
+   "tests.test_visual_loop.WorkerAndToolEndToEnd.test_visual_app_tool_full_loop_and_gate"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Browser interaction tool tested with real Chromium; no live autonomous model drive (see S17.B).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.2-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_session.py",
+   "harness/visual_tools.py:t_visual_judge",
+   "harness/verification/providers.py"
+  ],
+  "tests": [
+   "tests.test_visual_loop.VisualProviderGate.test_clean_fresh_render_passes_and_is_deterministic_method",
+   "tests.test_visual_loop.VisualProviderGate.test_gated_findings_fail_but_a11y_warn_does_not",
+   "tests.test_visual_loop.JudgeIndependence.test_blocker_defect_and_garbage_replies"
+  ],
+  "evidence": [
+   "reports/v030-completion/visual-live.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model",
+   "windows"
+  ],
+  "notes": "Render/diff/judge/gate loop; live judge call recorded once.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.2-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/compaction.py:Compactor",
+   "harness/scheduler.py:InferenceGate",
+   "harness/context.py:ContextManager"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_stable_prefix_byte_identical_across_turns",
+   "tests.test_resources.TestRecoveryAndCompaction.test_effective_window_used_instead_of_configured_512k",
+   "tests.test_resources.TestRecoveryAndCompaction.test_overflow_compacts_and_succeeds_with_constraints_verbatim"
+  ],
+  "evidence": [
+   "reports/v030-completion/basalt-context-fit.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "Cache reuse not measured live.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.2-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/telemetry.py:ProcessTelemetry",
+   "harness/basalt_backend.py:timings_summary"
+  ],
+  "tests": [
+   "tests.test_basalt_backend.AdapterFeatures.test_telemetry_labels_and_prometheus",
+   "tests.test_durability.TestObservability.test_per_call_resource_attribution_is_labelled"
+  ],
+  "evidence": [
+   "reports/v030-completion/autotune-ab.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "Measured engine timings captured in live A/B rows.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.3-01",
+  "status": "partial",
+  "implementation": [
+   "harness/eval_suite/runner.py:run_suite",
+   "harness/evals.py:run_eval"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_end_to_end_records_metrics_and_writes_all_outputs"
+  ],
+  "evidence": [
+   "reports/v030-completion/live/smoke-verified.log"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "Infrastructure complete and used for 30-row autotune screening; no real-model eval-suite results (gate g FAIL: no live-eval/manifest.json).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.3-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/conditions.py:flag_enforced",
+   "harness/eval_suite/runner.py:run_suite"
+  ],
+  "tests": [
+   "tests.test_integration_gaps.TestAblationFlags.test_every_condition_flag_is_now_enforced_by_the_orchestrator",
+   "tests.test_integration_gaps.TestAblationFlags.test_verify_false_skips_verification_and_is_never_verified",
+   "tests.test_eval_suite.TestRunner.test_unenforced_ablations_are_refused_unless_allowed_and_then_labelled"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Ablation flags enforced and tested; no live ablation results.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.3-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/verification/engine.py:VerificationEngine",
+   "harness/verification/mutation.py"
+  ],
+  "tests": [
+   "tests.test_verification_v030.TestEngineStrength.test_strong_verifier_kills_mutants_weak_verifier_is_insufficient",
+   "tests.test_verification_v030.TestEngineStrength.test_wrong_candidate_fails_through_engine",
+   "tests.test_verification.TestOrchestratorVerification.test_coin_regression_end_to_end_requires_repair"
+  ],
+  "evidence": [
+   "reports/v030-completion/live/smoke-verified.log"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "One live verified math task (answer 1188, 6 checks pass).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.3-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/budget.py:AdaptiveBudget",
+   "harness/router.py:route"
+  ],
+  "tests": [
+   "tests.test_verification_v030.TestAllocation.test_rules",
+   "tests.test_orchestration_durability.TestBudget.test_profiles_scale"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.3-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/budget.py:StagnationDetector",
+   "harness/budget.py:strategy_for"
+  ],
+  "tests": [
+   "tests.test_verification_v030.TestLoopSignalsChangeStrategy.test_each_signal_selects_a_distinct_mechanism_not_a_reminder",
+   "tests.test_verification_v030.TestLoopSignalsChangeStrategy.test_oscillation_between_incompatible_solutions",
+   "tests.test_live_regressions.TestFileOscillation.test_a_b_a_is_oscillation"
+  ],
+  "evidence": [
+   "reports/v030-completion/live/ma2-trace.txt"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "Live multi-agent runs exposed and fixed an oscillation detection gap.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.3-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/verification/objective.py:enforce"
+  ],
+  "tests": [
+   "tests.test_verification_v030.TestObjectivePreservation.test_forgotten_constraint_is_readded_listed_and_never_reported_as_success",
+   "tests.test_eval_suite.TestGraders.test_objective_preservation_detects_silent_constraint_drop"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.4-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/jobs.py:JobRunner",
+   "harness/durable.py:Durable"
+  ],
+  "tests": [
+   "tests.test_orchestration_durability.TestJobs.test_worker_runs_job_and_schedule_requeues",
+   "tests.test_orchestration_durability.TestJobs.test_pause_resume_cancel_restart",
+   "tests.test_durability.TestSurvival.test_backend_crash_job_waits_then_resumes_automatically"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Durable jobs/DAG; no multi-hour live run evidenced.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.4-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/durable.py:Durable",
+   "harness/orchestrator.py:Harness"
+  ],
+  "tests": [
+   "tests.test_durability.TestDurableState.test_checkpoint_contains_every_91_field",
+   "tests.test_durability.TestDurableState.test_resume_survives_corrupt_latest_checkpoint",
+   "tests.test_continuation.RecoveryAndAdmission.test_abrupt_process_exit_preserves_checkpoint"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Live-model recovery not demonstrated.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.4-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/scheduler.py:InferenceGate",
+   "harness/resources.py:ResourceMonitor"
+  ],
+  "tests": [
+   "tests.test_resources.TestGate.test_queues_until_kv_frees_then_admits",
+   "tests.test_resources.TestGate.test_concurrent_agents_interleave_without_overrunning_kv",
+   "tests.test_resources.TestGate.test_pressure_signals"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Gate tested with fake sensors; real KV snapshot feeds from Basalt /slots.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.4-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/roles.py:build_roles",
+   "harness/agents/runtime.py:AgentRuntime"
+  ],
+  "tests": [
+   "tests.test_orchestration_durability.TestReviewer.test_roles_can_use_separate_backends",
+   "tests.test_completion_v030.ConfigurationAndScheduling.test_configured_utility_role_runs",
+   "tests.test_completion_v030.ConfigurationAndScheduling.test_role_reservation_blocks_overcommit",
+   "tests.test_agents.TestLifecycle.test_model_role_and_model_override_reach_the_adapter"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "No live heterogeneous-model result.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.4-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/visual_tools.py:t_visual_app",
+   "harness/visual_session.py"
+  ],
+  "tests": [
+   "tests.test_visual_loop.RealBrowserLoop.test_profiling_returns_numbers"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "windows"
+  ],
+  "notes": "FPS/long-task/heap profiling via real Chromium.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.5-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/autotune.py:tune",
+   "harness/autotune.py:run_ab"
+  ],
+  "tests": [
+   "tests.test_basalt_backend.AutotuneAndBench.test_profiles_gate_behavior_changes_and_unknown_flags",
+   "tests.test_completion_v030.ConfigurationAndScheduling.test_tuning_identity_and_quality"
+  ],
+  "evidence": [
+   "reports/v030-completion/autotune-ab.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model",
+   "windows"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.5-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard.html",
+   "harness/dashboard_api.py:handle_get"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_02_execution_panel",
+   "tests.test_dashboard.TestDashboardBrowser.test_08_evaluation_panel"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/1-execution.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "See S13 for remaining gaps.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.5-03",
+  "status": "partial",
+  "implementation": [
+   "harness/adapters.py:make_adapter",
+   "harness/interop.py:MCPClient"
+  ],
+  "tests": [
+   "tests.test_harness.TestAdaptersHTTP.test_ollama",
+   "tests.test_harness.TestAdaptersHTTP.test_openai",
+   "tests.test_capabilities.TestInterop.test_mcp_client_and_harness_integration"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Ollama, generic OpenAI-compatible (llama.cpp/vLLM style) and Basalt adapters plus MCP/OpenAPI tools; no real tests against llama.cpp/vLLM/LM Studio; CAPABILITY_MATRIX says no exhaustive backend/version tests.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.5-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/release/packaging.py:build_package",
+   "pyproject.toml"
+  ],
+  "tests": [
+   "tests.test_release.PackagingTests.test_build_is_reproducible",
+   "tests.test_release.PackagingTests.test_tampered_archive_is_detected"
+  ],
+  "evidence": [
+   "reports/v030-completion/package-smoke.json"
+  ],
+  "validation_level": [
+   "unit",
+   "windows"
+  ],
+  "notes": "Reproducible zip with manifest; fresh-venv install smoke ok on Windows/Python 3.14.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.5-05",
+  "status": "partial",
+  "implementation": [
+   "docs/INSTALL.md",
+   "README.md"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Root documents (CHANGELOG, ARCHITECTURE, TEST_RESULTS, BENCHMARK_RESULTS, CAPABILITY_MATRIX, KNOWN_LIMITATIONS, NEXT_STEPS) are dated before the completion pass and contradict current state; docs/API.md and docs/SECURITY.md still 0.2.0.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.5-06",
+  "status": "partial",
+  "implementation": [
+   ".github/workflows/ci.yml"
+  ],
+  "tests": [
+   "tests.test_release.ValidatorEndToEndTests.test_ci_workflow_matrix_and_artifacts"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "windows"
+  ],
+  "notes": "CI matrix defined and Windows host fully exercised; macOS/Linux never run (gate z FAIL). Linux-only providers (Landlock) tests skipped here.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S18.0-02",
+  "status": "not_applicable",
+  "implementation": [],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Process instruction (continue through priorities); outcome judged by the individual items.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.0-01",
+  "status": "partial",
+  "implementation": [
+   "harness/release/gates.py:validate"
+  ],
+  "tests": [
+   "tests.test_release.ValidatorEndToEndTests.test_empty_tree_fails_every_mandatory_gate_and_writes_reports"
+  ],
+  "evidence": [
+   "reports/v030-completion/release-validation.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Repository contains the implementation but release validator reports Release ready: NO (7/17 gates).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.0-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/__init__.py"
+  ],
+  "tests": [
+   "tests.test_release.ValidatorEndToEndTests.test_version_gate_on_real_repo"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/regression-suite.log"
+  ],
+  "validation_level": [
+   "unit",
+   "windows"
+  ],
+  "notes": "Source tree updated; full suite 565 tests OK.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.0-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/runtime.py:AgentRuntime",
+   "harness/eval_suite/runner.py:run_suite",
+   "harness/verification/engine.py:VerificationEngine",
+   "harness/release/gates.py:validate"
+  ],
+  "tests": [
+   "tests.test_agents.TestLifecycle.test_sync_agent_has_own_session_task_and_result"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "New packages: agents, verification, eval_suite, release plus many modules.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.0-04",
+  "status": "implemented",
+  "implementation": [
+   "tests/test_live_regressions.py"
+  ],
+  "tests": [
+   "tests.test_live_regressions.TestEndToEnd.test_empty_file_write_with_leaked_markup_produces_empty_file"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/regression-suite.log"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.0-05",
+  "status": "implemented",
+  "implementation": [
+   "tests/test_agents.py",
+   "tests/test_dashboard.py"
+  ],
+  "tests": [
+   "tests.test_agents.TestMultiAgent.test_parent_decomposes_spawns_workers_integrates_resolves_and_verifies",
+   "tests.test_integration_gaps.TestInferenceGateCoverage.test_gate_chat_queues_at_capacity_with_owner_and_estimate"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "integration"
+  ],
+  "notes": "Integration tests use fakes/real sandboxes/real Chromium; few use real models.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.0-06",
+  "status": "implemented",
+  "implementation": [
+   "tests/test_security_paths.py",
+   "tests/test_browser_security.py"
+  ],
+  "tests": [
+   "tests.test_security_paths.TestPaths_docker.test_python_exec"
+  ],
+  "evidence": [
+   "reports/v030-completion/release/security-test_security_paths.log",
+   "reports/v030-completion/release/security-test_sandbox_security.log",
+   "reports/v030-completion/release/security-test_browser_security.log"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.0-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/runner.py:run_suite",
+   "acceptance/run_suite.py"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_end_to_end_records_metrics_and_writes_all_outputs",
+   "tests.test_eval_suite.TestRunner.test_resume_skips_completed_trials_and_finishes_interrupted_runs"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.0-08",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/runner.py",
+   "harness/evals.py:build_tasks",
+   "harness/bench.py:build_items"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestSuiteStructure.test_every_category_covered_with_enough_tasks",
+   "tests.test_eval_suite.TestSuiteStructure.test_manifest_detects_tampering"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "104 tasks / 26 categories plus held-out set and context bench.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.0-09",
+  "status": "implemented",
+  "implementation": [
+   "harness.example.json",
+   "examples/basalt-local.json"
+  ],
+  "tests": [
+   "tests.test_release.ConfigMigrationTests.test_example_config_loads_without_migration_notes"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.0-10",
+  "status": "partial",
+  "implementation": [
+   "README.md",
+   "docs/INSTALL.md"
+  ],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Many docs stale/0.2.0 (see S18.5-05).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.0-11",
+  "status": "implemented",
+  "implementation": [
+   "docs/INSTALL.md"
+  ],
+  "tests": [
+   "tests.test_release.ScriptsTests.test_install_scripts_exist_and_are_wired"
+  ],
+  "evidence": [
+   "docs/INSTALL.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.0-12",
+  "status": "implemented",
+  "implementation": [
+   "docs/INSTALL.md"
+  ],
+  "tests": [
+   "tests.test_release.ConfigMigrationTests.test_migrate_file_dry_run_then_write_keeps_backup"
+  ],
+  "evidence": [
+   "docs/INSTALL.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.0-13",
+  "status": "implemented",
+  "implementation": [
+   "docs/ACCEPTANCE.md",
+   "acceptance/run_suite.py"
+  ],
+  "tests": [
+   "tests.test_release.DoctorTests.test_cli_doctor_json_offline"
+  ],
+  "evidence": [
+   "docs/ACCEPTANCE.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Command lines for acceptance A-H documented; F/G text is thin.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.0-14",
+  "status": "implemented",
+  "implementation": [
+   "harness/eval_suite/report.py"
+  ],
+  "tests": [],
+  "evidence": [
+   "reports/v030-completion/autotune-ab.json",
+   "reports/v030-completion/basalt-context-fit.json",
+   "reports/v030-completion/visual-live.json",
+   "reports/v030-completion/package-smoke.json"
+  ],
+  "validation_level": [
+   "live_model"
+  ],
+  "notes": "JSON outputs exist for the evaluations actually performed (autotune A/B, context fit, vision, package smoke); eval-suite/acceptance A-H JSON not yet produced because those were not run.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.0-15",
+  "status": "partial",
+  "implementation": [
+   "harness/release/packaging.py:build_package"
+  ],
+  "tests": [
+   "tests.test_release.PackagingTests.test_build_is_reproducible"
+  ],
+  "evidence": [
+   "reports/v030-completion/package-smoke.json"
+  ],
+  "validation_level": [
+   "unit",
+   "windows"
+  ],
+  "notes": "Packager and smoke exist; no release zip is present in the repo tree (smoke built one in a temp dir).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.1-01",
+  "status": "partial",
+  "implementation": [
+   "CHANGELOG.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "CHANGELOG.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "CHANGELOG.md (2026-12-05) says 'partial implementation... not production-ready' and omits subagents, durability, dashboard rewrite, verification engine, AppContainer.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.2-01",
+  "status": "partial",
+  "implementation": [
+   "ARCHITECTURE.md",
+   "docs/ARCHITECTURE.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "ARCHITECTURE.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "18-line ARCHITECTURE.md omits agents runtime, durability, verification engine, eval_suite, release; docs/ARCHITECTURE.md is 0.2.0.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.3-01",
+  "status": "partial",
+  "implementation": [
+   "TEST_RESULTS.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "TEST_RESULTS.md",
+   "reports/v030-completion/release/regression-suite.log"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "TEST_RESULTS.md reports a Linux host with 128 tests; actual current evidence is Windows, 565 tests OK (skipped=15).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.4-01",
+  "status": "partial",
+  "implementation": [
+   "BENCHMARK_RESULTS.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "BENCHMARK_RESULTS.md",
+   "reports/v030-completion/autotune-ab.json"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "BENCHMARK_RESULTS.md states no live model results exist, contradicting autotune-ab.json/context-fit.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.4-02",
+  "status": "partial",
+  "implementation": [
+   "BENCHMARK_RESULTS.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "BENCHMARK_RESULTS.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Lists unavailable benchmarks only per the old environment; not updated for what could/could not be run now.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.5-01",
+  "status": "implemented",
+  "implementation": [
+   "SECURITY.md",
+   "docs/SECURITY.md"
+  ],
+  "tests": [
+   "tests.test_security_paths.TestFailClosed.test_capability_report_never_overstates"
+  ],
+  "evidence": [
+   "SECURITY.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "SECURITY.md (updated 2026-12-06) documents providers, boundaries, remaining risks; the longer threat model lives in docs/SECURITY.md (0.2.0 wording).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.6-01",
+  "status": "partial",
+  "implementation": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Matrix exists but is stale (e.g. says no Docker, no live validation, no subagents row) and uses an I/T/L legend.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.6-02",
+  "status": "partial",
+  "implementation": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Status vocabulary 'implemented' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.6-03",
+  "status": "partial",
+  "implementation": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Status vocabulary 'unit-tested' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.6-04",
+  "status": "partial",
+  "implementation": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Status vocabulary 'integration-tested' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.6-05",
+  "status": "partial",
+  "implementation": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Status vocabulary 'live-model-tested' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.6-06",
+  "status": "partial",
+  "implementation": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Status vocabulary 'validated on Windows' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.6-07",
+  "status": "partial",
+  "implementation": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Status vocabulary 'validated on macOS' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.6-08",
+  "status": "partial",
+  "implementation": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Status vocabulary 'validated on Linux' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.6-09",
+  "status": "partial",
+  "implementation": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Status vocabulary 'incomplete' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.6-10",
+  "status": "partial",
+  "implementation": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "CAPABILITY_MATRIX.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Status vocabulary 'unsupported' is not a distinct matrix status: matrix uses I/T/L letters plus free text; no per-platform columns; stale content.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.7-01",
+  "status": "partial",
+  "implementation": [
+   "KNOWN_LIMITATIONS.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "KNOWN_LIMITATIONS.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Exists and honest in tone but pre-dates completion work (claims no Docker daemon, no AppContainer, no subagents section).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S19.8-01",
+  "status": "partial",
+  "implementation": [
+   "NEXT_STEPS.md"
+  ],
+  "tests": [
+   "tests.test_release.NextStepsGateTests.test_implemented_ids_and_optional_ideas_pass"
+  ],
+  "evidence": [
+   "NEXT_STEPS.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Exists; items such as Docker isolation/managed lifecycle are now done; list not refreshed from current findings.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S20.0-01",
+  "status": "not_applicable",
+  "implementation": [],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Statement of intent/principle with no independently testable obligation beyond the concrete items audited elsewhere.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S20.0-02",
+  "status": "partial",
+  "implementation": [
+   "acceptance/eval_acceptance.py",
+   "harness/eval_suite/runner.py:run_suite"
+  ],
+  "tests": [],
+  "evidence": [
+   "reports/v030-completion/autotune-ab.json"
+  ],
+  "validation_level": [
+   "live_model"
+  ],
+  "notes": "Success criterion requires demonstrated improvement over raw model; no paired live raw-vs-harness results exist.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S20.0-03",
+  "status": "not_applicable",
+  "implementation": [],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Statement of intent/principle with no independently testable obligation beyond the concrete items audited elsewhere.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S20.0-04",
+  "status": "not_applicable",
+  "implementation": [],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Statement of intent/principle with no independently testable obligation beyond the concrete items audited elsewhere.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S20.0-05",
+  "status": "not_applicable",
+  "implementation": [],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Statement of intent/principle with no independently testable obligation beyond the concrete items audited elsewhere.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S20.0-06",
+  "status": "implemented",
+  "implementation": [
+   "reports/v030-completion/repo-index.md"
+  ],
+  "tests": [],
+  "evidence": [
+   "reports/v030-completion/repo-index.md",
+   "reports/v030-completion/requirements-summary.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Repository audit artifacts (repo-index.md, requirements ledger) produced.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S20.0-07",
+  "status": "partial",
+  "implementation": [],
+  "tests": [],
+  "evidence": [
+   "reports/v030-completion/PROGRESS.md"
+  ],
+  "validation_level": [
+   "live_model"
+  ],
+  "notes": "Implement/execute/diagnose/repair cycle evidenced (live regressions fixed with tests) but release validation still fails 10 mandatory gates.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S20.0-08",
+  "status": "not_applicable",
+  "implementation": [],
+  "tests": [],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Statement of intent/principle with no independently testable obligation beyond the concrete items audited elsewhere.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.0-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/runtime.py:AgentRuntime",
+   "harness/agents/tools.py:t_spawn_agent"
+  ],
+  "tests": [
+   "tests.test_agents.TestAutonomousDelegation.test_model_delegates_to_parallel_workers_then_integrates",
+   "tests.test_agents.TestLifecycle.test_sync_agent_has_own_session_task_and_result"
+  ],
+  "evidence": [
+   "reports/v030-completion/live/smoke-multiagent-3.log"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "live_model"
+  ],
+  "notes": "Model-driven spawn tools tested with scripted model; live runs 1-3 partial (see S21.7).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.0-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/tools.py:build_agent_tools",
+   "harness/agents/coordinator.py:run_multi_agent"
+  ],
+  "tests": [
+   "tests.test_agents.TestAutonomousDelegation.test_hard_user_task_may_delegate_and_gets_an_implicit_root",
+   "tests.test_agents.TestAutonomousDelegation.test_agents_disabled_means_no_tools_and_legacy_multi_agent_path"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Agents are created at runtime with arbitrary objective/instructions/tools, distinct from fixed roles.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.1-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/runtime.py:AgentRuntime",
+   "harness/agents/tools.py:t_spawn_agent"
+  ],
+  "tests": [
+   "tests.test_agents.TestLifecycle.test_sync_agent_has_own_session_task_and_result",
+   "tests.test_agents.TestControl.test_terminate_is_final_and_cascades"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.1-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/runtime.py:AgentRuntime",
+   "harness/agents/store.py:AgentStore"
+  ],
+  "tests": [
+   "tests.test_agents.TestLifecycle.test_sync_agent_has_own_session_task_and_result",
+   "tests.test_agents.TestLifecycle.test_agent_memory_scope_is_private",
+   "tests.test_agents.TestBudgets.test_context_cap_is_enforced_per_agent"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Own session/task/memory/instructions/context cap.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.1-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/runtime.py:AgentRuntime.spawn",
+   "harness/agents/model.py:AgentSpec"
+  ],
+  "tests": [
+   "tests.test_agents.TestAutonomousDelegation.test_model_delegates_to_parallel_workers_then_integrates"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Specialisation is by model-written instructions/tool subset/capabilities.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.1-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/runtime.py:AgentRuntime",
+   "harness/agents/model.py:AgentSpec"
+  ],
+  "tests": [
+   "tests.test_agents.TestLifecycle.test_model_role_and_model_override_reach_the_adapter"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.1-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/runtime.py:AgentRuntime"
+  ],
+  "tests": [
+   "tests.test_agents.TestLifecycle.test_background_parallel_wait_runs_concurrently",
+   "tests.test_agents.TestLifecycle.test_sequential_children_of_a_parent_and_tree"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "sync, background, wait, sequential and parallel modes.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.1-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/runtime.py:AgentRuntime",
+   "harness/agents/model.py:AgentLimits",
+   "harness/agents/coordinator.py:run_multi_agent"
+  ],
+  "tests": [
+   "tests.test_agents.TestLimits.test_depth_children_total_refusals_are_audited",
+   "tests.test_agents_scaling.TestLeadAgents.test_more_nodes_than_max_children_creates_leads_and_nothing_fails_closed",
+   "tests.test_agents_scaling.TestLeadAgents.test_leads_respect_max_depth_and_surplus_still_fails_closed",
+   "tests.test_agents.TestAutonomousDelegation.test_depth_limit_removes_spawn_tools_and_blocks_calls"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.1-07",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/runtime.py:AgentRuntime.tree",
+   "harness/agents/model.py:AgentRecord"
+  ],
+  "tests": [
+   "tests.test_agents.TestLifecycle.test_sequential_children_of_a_parent_and_tree",
+   "tests.test_dashboard.TestDashboardBrowser.test_03_agents_pause_resume_cancel"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.1-08",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/runtime.py:AgentRuntime.pause",
+   "harness/agents/runtime.py:AgentRuntime.resume",
+   "harness/agents/runtime.py:AgentRuntime.cancel",
+   "harness/agents/runtime.py:AgentRuntime.terminate"
+  ],
+  "tests": [
+   "tests.test_agents.TestControl.test_pause_resume_cascade_continues_from_checkpoint",
+   "tests.test_agents.TestControl.test_cancel_cascades_to_descendants_and_frees_board_items",
+   "tests.test_agents.TestControl.test_terminate_is_final_and_cascades",
+   "tests.test_dashboard.TestDashboardBrowser.test_03_agents_pause_resume_cancel",
+   "tests.test_dashboard.TestDashboardBrowser.test_04_terminate_button"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.1-09",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/runtime.py:AgentRuntime.recover_all",
+   "harness/agents/store.py:AgentStore"
+  ],
+  "tests": [
+   "tests.test_agents.TestRecovery.test_running_agents_become_interrupted_and_resume",
+   "tests.test_agents.TestRecovery.test_resume_single_agent_by_id",
+   "tests.test_agents.TestMultiAgent.test_multi_agent_root_recovers_after_crash"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Crash recovery with fake model only.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.2-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/messaging.py:Messaging"
+  ],
+  "tests": [
+   "tests.test_agents.TestMessagingBoardRegistry.test_messaging_scopes_and_persistence",
+   "tests.test_agents.TestMessagingBoardRegistry.test_agents_message_each_other_through_tools"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.2-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/board.py:Board"
+  ],
+  "tests": [
+   "tests.test_agents.TestMessagingBoardRegistry.test_board_dependencies_cycle_check_and_ready"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.2-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/board.py:Board"
+  ],
+  "tests": [
+   "tests.test_agents.TestMessagingBoardRegistry.test_assign_reassign_and_work_stealing",
+   "tests.test_agents.TestMessagingBoardRegistry.test_board_claim_is_atomic_under_contention"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.2-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/registry.py:CapabilityRegistry"
+  ],
+  "tests": [
+   "tests.test_agents.TestMessagingBoardRegistry.test_registry_discovery"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.2-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/tools.py:build_agent_tools",
+   "harness/orchestrator.py:Harness"
+  ],
+  "tests": [
+   "tests.test_agents.TestAutonomousDelegation.test_model_delegates_to_parallel_workers_then_integrates",
+   "tests.test_agents.TestAutonomousDelegation.test_hard_user_task_may_delegate_and_gets_an_implicit_root",
+   "tests.test_agents.TestAutonomousDelegation.test_simple_and_conversational_tasks_get_no_agent_tools"
+  ],
+  "evidence": [
+   "reports/v030-completion/live/smoke-multiagent-3.log"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "Delegation exposed to the model only for hard tasks; live runs used the coordinator path with partial results.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.2-06",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/runtime.py:AgentRuntime",
+   "harness/roles.py:build_roles"
+  ],
+  "tests": [
+   "tests.test_agents.TestLifecycle.test_model_role_and_model_override_reach_the_adapter",
+   "tests.test_orchestration_durability.TestReviewer.test_roles_can_use_separate_backends",
+   "tests.test_agents_scaling.TestPlannerReplicas.test_high_uncertainty_node_runs_two_workers_and_arbitration_runs_automatically"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "No live heterogeneous run.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.3-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/runtime.py:AgentRuntime._child_tools",
+   "harness/agents/runtime.py:AgentRuntime._merge_policy"
+  ],
+  "tests": [
+   "tests.test_agents.TestLimits.test_tool_allowlist_and_policy_only_narrow",
+   "tests.test_agents.TestLimits.test_allowlist_enforced_at_execution_and_in_schemas",
+   "tests.test_agents.TestLimits.test_taint_is_inherited_by_children"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.3-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/workspace.py:AgentWorkspaces"
+  ],
+  "tests": [
+   "tests.test_agent_workspace.GitModeTests.test_worktree_and_branch_exist",
+   "tests.test_agent_workspace.GitModeTests.test_same_lines_conflict_target_untouched",
+   "tests.test_agent_workspace.CopyModeTests.test_children_branch_from_parent_and_integrate_into_parent"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "Git-worktree and copy modes; symlink tests skip without privilege.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.3-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/runtime.py:AgentRuntime.collect_artifacts"
+  ],
+  "tests": [
+   "tests.test_agents.TestLifecycle.test_artifacts_have_provenance"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.3-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/workspace.py:AgentWorkspaces",
+   "harness/agents/runtime.py:AgentRuntime.integrate"
+  ],
+  "tests": [
+   "tests.test_agent_workspace.CopyModeTests.test_different_files_both_integrate",
+   "tests.test_agent_workspace.CopyModeTests.test_same_lines_conflict_target_untouched",
+   "tests.test_agent_workspace.CopyModeTests.test_target_changed_since_baseline",
+   "tests.test_dashboard.TestDashboardEndpoints.test_agent_diff_conflicts_integrate"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit",
+   "integration"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.4-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/model.py:AgentBudget",
+   "harness/agents/runtime.py:AgentRuntime._carve"
+  ],
+  "tests": [
+   "tests.test_agents.TestBudgets.test_inference_budget_exhaustion_and_persisted_usage",
+   "tests.test_agents.TestBudgets.test_token_budget_clamps_requests_and_exhausts",
+   "tests.test_agents.TestBudgets.test_wall_clock_budget",
+   "tests.test_agents.TestBudgets.test_tool_call_budget",
+   "tests.test_agents.TestLimits.test_child_budget_is_carved_from_parent_remaining"
+  ],
+  "evidence": [
+   "reports/v030-completion/live/smoke-multiagent-3.log"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "Memory budget is a context cap (tokens), not process RAM; live run showed a worker hitting budget_exhausted.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.4-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/model.py:AgentLimits",
+   "harness/agents/runtime.py:AgentRuntime"
+  ],
+  "tests": [
+   "tests.test_agents.TestLimits.test_depth_children_total_refusals_are_audited",
+   "tests.test_agents.TestLimits.test_max_running_is_enforced_and_frees_up",
+   "tests.test_agents.TestAutonomousDelegation.test_limit_refusal_is_a_tool_error_and_audited"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.4-03",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/runtime.py:AgentRuntime",
+   "harness/roles.py:build_roles"
+  ],
+  "tests": [
+   "tests.test_agents.TestLifecycle.test_model_role_and_model_override_reach_the_adapter",
+   "tests.test_agents.TestLifecycle.test_gate_receives_owner_and_estimate"
+  ],
+  "evidence": [
+   "docs/design/SUBAGENTS.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "By construction agents share the harness adapter/endpoint (one set of weights; independent contexts); no test asserts non-duplication and the harness never loads models itself.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.4-04",
+  "status": "implemented",
+  "implementation": [
+   "harness/scheduler.py:InferenceGate",
+   "harness/resources.py:ResourceMonitor"
+  ],
+  "tests": [
+   "tests.test_resources.TestGate.test_queues_until_kv_frees_then_admits",
+   "tests.test_resources.TestGate.test_concurrent_agents_interleave_without_overrunning_kv",
+   "tests.test_resources.TestGate.test_without_sensors_serializes_for_basalt",
+   "tests.test_integration_gaps.TestInferenceGateCoverage.test_no_harness_module_calls_adapter_chat_around_the_gate"
+  ],
+  "evidence": [
+   "reports/v030-completion/basalt-context-fit.json"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Fake-sensor tests; live resource snapshot used with Basalt.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.4-05",
+  "status": "implemented",
+  "implementation": [
+   "harness/scheduler.py:InferenceGate"
+  ],
+  "tests": [
+   "tests.test_agents.TestSerializedExecution.test_gate_serializes_physical_inference_for_parallel_agents",
+   "tests.test_resources.TestGate.test_throttle_limits_concurrency_to_one"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.5-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/aggregate.py:aggregate",
+   "harness/agents/aggregate.py:verify_independently"
+  ],
+  "tests": [
+   "tests.test_agents.TestVerificationAndArbitration.test_independent_verifier_outcomes",
+   "tests.test_agents.TestVerificationAndArbitration.test_verifier_cannot_modify_the_work",
+   "tests.test_agents.TestVerificationAndArbitration.test_agreement_and_normalization"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.5-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/agents/aggregate.py:detect_disagreement",
+   "harness/agents/aggregate.py:arbitrate"
+  ],
+  "tests": [
+   "tests.test_agents.TestVerificationAndArbitration.test_disagreement_is_settled_by_evidence_not_majority",
+   "tests.test_agents.TestVerificationAndArbitration.test_inconclusive_stays_inconclusive",
+   "tests.test_agents_scaling.TestPlannerReplicas.test_disagreeing_replicas_without_evidence_fail_closed_not_by_majority"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.6-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/dashboard.html",
+   "harness/dashboard_api.py:overview"
+  ],
+  "tests": [
+   "tests.test_dashboard.TestDashboardBrowser.test_03_agents_pause_resume_cancel",
+   "tests.test_dashboard.TestDashboardBrowser.test_04_terminate_button"
+  ],
+  "evidence": [
+   "reports/v030-completion/dashboard/2-agents.png"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "windows"
+  ],
+  "notes": "Agent tree, usage/budgets, results, board, diffs.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.7-01",
+  "status": "partial",
+  "implementation": [
+   "harness/agents/coordinator.py:run_multi_agent"
+  ],
+  "tests": [
+   "tests.test_agents.TestMultiAgent.test_parent_decomposes_spawns_workers_integrates_resolves_and_verifies",
+   "tests.test_agents.TestMultiAgent.test_multi_agent_root_recovers_after_crash"
+  ],
+  "evidence": [
+   "reports/v030-completion/live/smoke-multiagent-3.log",
+   "reports/v030-completion/live/ma3-trace.txt"
+  ],
+  "validation_level": [
+   "unit",
+   "integration",
+   "live_model"
+  ],
+  "notes": "Test uses scripted fake models; live run 3 finished 'partial' with verification failed (stats worker budget_exhausted), run 4 log is empty. No successful real-model decomposition-to-verified-result run (gate f FAIL).",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.7-02",
+  "status": "partial",
+  "implementation": [
+   "harness/eval_suite/runner.py:run_suite"
+  ],
+  "tests": [
+   "tests.test_eval_suite.TestRunner.test_multi_agent_is_guarded_when_runtime_absent"
+  ],
+  "evidence": [],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "multi_agent evaluation condition exists but no single- vs multi-agent comparison.json/metrics were produced.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.8-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/resources.py:learn_context_limit",
+   "harness/scheduler.py:InferenceGate"
+  ],
+  "tests": [
+   "tests.test_resources.TestRecoveryAndCompaction.test_effective_window_used_instead_of_configured_512k"
+  ],
+  "evidence": [
+   "reports/v030-completion/basalt-capabilities.md"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "Harness uses effective capacity rather than configured window.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.8-02",
+  "status": "implemented",
+  "implementation": [
+   "harness/scheduler.py:InferenceGate",
+   "harness/compaction.py:Compactor",
+   "harness/compaction.py:RecoveryPolicy",
+   "harness/resources.py:assess_pressure"
+  ],
+  "tests": [
+   "tests.test_resources.TestGate.test_queues_until_kv_frees_then_admits",
+   "tests.test_resources.TestGate.test_pressure_signals",
+   "tests.test_resources.TestRecoveryAndCompaction.test_kv_exhausted_waits_serializes_then_succeeds",
+   "tests.test_resources.TestRecoveryAndCompaction.test_overflow_compacts_and_succeeds_with_constraints_verbatim"
+  ],
+  "evidence": [
+   "reports/v030-completion/basalt-context-fit.json"
+  ],
+  "validation_level": [
+   "unit",
+   "live_model"
+  ],
+  "notes": "Admission/compaction/KV-error recovery tested with fakes; live 229K-token request succeeded within KV pool.",
+  "blocker": "",
+  "validation_procedure": ""
+ },
+ {
+  "id": "S21.9-01",
+  "status": "implemented",
+  "implementation": [
+   "harness/release/gates.py:validate",
+   "harness/release/__main__.py"
+  ],
+  "tests": [
+   "tests.test_release.ValidatorEndToEndTests.test_empty_tree_fails_every_mandatory_gate_and_writes_reports",
+   "tests.test_release.ValidatorEndToEndTests.test_cli_exit_code_nonzero_when_gates_fail"
+  ],
+  "evidence": [
+   "reports/v030-completion/release-validation.md"
+  ],
+  "validation_level": [
+   "unit"
+  ],
+  "notes": "Validator correctly reports 10 mandatory failures today.",
+  "blocker": "",
+  "validation_procedure": ""
+ }
+]

@@ -1,0 +1,26 @@
+{
+  "_comment": "Basalt local profile (verified against engine v0.6.2 / Qwen4-35B-A3B on RTX 5080 16GB). Start with: python -m harness.basalt_backend up --config examples/basalt-local.json --authorize . engine_options keys are flags of `basalt.exe --list-flags` / `basalt.exe serve --help` without dashes; unknown keys fail before launch. num_ctx is clamped to the server's --max-context (read from /props).",
+  "backend": "basalt",
+  "base_url": "http://127.0.0.1:8080/v1",
+  "model": "Qwen4-35B-A3B",
+  "num_ctx": 262144,
+  "reserve_output": 16384,
+  "vision": true,
+  "basalt": {
+    "engine_dir": "C:\\Basalt\\engine",
+    "models_dir": "C:\\Basalt\\models",
+    "model_path": "C:\\Basalt\\models\\Qwen4-35B-A3B-NVFP4.basalt",
+    "python": "C:\\Basalt\\.venv\\Scripts\\python.exe",
+    "auto_start": false,
+    "launch_argv": [],
+    "engine_options": {"max-context": 262144, "max-running": 4, "vision": "dynamic"},
+    "startup_timeout_s": 300,
+    "health_interval_s": 5,
+    "max_restarts": 3,
+    "restart_backoff_s": [2, 5, 15],
+    "native_diagnostics": true,
+    "session_affinity": true
+  },
+  "sandbox": {"provider": "auto", "self_test": true},
+  "web": {"enable_browser": false, "allow_hosts": []}
+}

@@ -1,0 +1,52 @@
+[
+ {
+  "category": "visual_reasoning",
+  "constraints": [],
+  "grader": {
+   "expected": [
+    ".....",
+    "...##",
+    ".###.",
+    "##...",
+    "...##",
+    "...#.",
+    "....."
+   ],
+   "type": "json"
+  },
+  "id": "visual_reasoning.d1",
+  "prompt": "Here is a 5-row, 7-column picture ('#' = ink, '.' = blank):\n...#...\n..##...\n..#....\n.##.##.\n.#..#..\nRotate it 90 degrees clockwise, then mirror the result left-to-right. Give the resulting picture. Give the final result as a JSON value in a ```json block. Use a list of strings, one per row.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "visual_reasoning",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "largest": 35,
+    "regions": 9
+   },
+   "type": "json"
+  },
+  "id": "visual_reasoning.d2",
+  "prompt": "In this 10x11 picture '#' cells are ink; ink cells are connected only horizontally or vertically (not diagonally):\n.########.#\n..##.###.##\n##.#.#..##.\n##.#.##...#\n#.##.#..#..\n...##......\n..###......\n#...###....\n..#.####..#\n#.##...##.#\nHow many separate connected ink regions are there, and how many cells does the largest one have? Give the final result as a JSON value in a ```json block. Use keys regions and largest.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "visual_reasoning",
+  "constraints": [],
+  "grader": {
+   "expected": 133,
+   "type": "numeric"
+  },
+  "id": "visual_reasoning.d3",
+  "prompt": "This SVG draws axis-aligned rectangles (units are pixels, rectangles may overlap):\n<svg width='30' height='30'><rect x='12' y='6' width='5' height='9'/><rect x='2' y='3' width='5' height='3'/><rect x='4' y='2' width='7' height='9'/><rect x='2' y='0' width='3' height='4'/><rect x='11' y='10' width='6' height='6'/></svg>\nWhat is the total area covered by their union, in square pixels? End your reply with a line of the form `Answer: <value>`.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

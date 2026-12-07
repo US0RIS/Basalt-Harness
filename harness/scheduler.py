@@ -1,0 +1,168 @@
+"""Cancelable, priority-aware admission with measured KV/RAM/VRAM guards.
+Admission is not GPU allocation: external engines own model placement. A configured
+GPU requirement fails closed when its sensor is missing, rather than guessing.
+
+KV-aware admission: when the engine publishes a resource snapshot (Adapter.resource_snapshot) a request is admitted only
+if its estimated prompt+output tokens fit the effective context window and the measured free KV tokens minus the
+reservations of requests already in flight. Otherwise it queues (priority, then FIFO) until a release frees capacity.
+Without sensors the configured conservative concurrency applies (1 for basalt). Pressure signals
+(throttle / compact / refuse) are derived from the same measurements.
+"""
+from __future__ import annotations
+import threading,time
+from collections import deque
+from contextlib import contextmanager
+from .adapters import BackendError
+from .hardware import ram_bytes, gpus
+from .resources import ResourceMonitor, assess_pressure, merge_pressure
+
+def estimate_tokens(messages, max_tokens=None, cpt: float = 3.0) -> int:
+    """Conservative prompt+output estimate for admission when no exact token count exists (images cost a flat 1500)."""
+    chars = 0; images = 0
+    for m in messages or []:
+        c = m.get('content')
+        chars += len(c) if isinstance(c, str) else len(str(c or ''))
+        images += len(m.get('images') or m.get('image_refs') or [])
+    return int(chars / cpt) + 1500 * images + int(max_tokens or 1024)
+
+
+class InferenceGate:
+    def __init__(self, settings, backend, monitor=None, num_ctx=None):
+        self.maximum=int(settings.get('max_inflight',1 if backend=='basalt' else 2))
+        self.measured_max=max(self.maximum,int(settings.get('max_inflight_measured',4)))
+        self.ram_floor=int(settings.get('min_free_ram_mb',0));self.wait_s=float(settings.get('queue_timeout_s',900))
+        self.gpu_floor=int(settings.get('min_free_vram_mb',0)); self.gpu_index=int(settings.get('gpu_index',0))
+        self.roles=dict(settings.get('roles',{})); self.priorities=dict(settings.get('role_priorities',{}))
+        if self.maximum<1 or self.measured_max<1 or min(self.ram_floor,self.gpu_floor,self.gpu_index)<0 or self.wait_s<=0: raise ValueError('invalid inference resource guard')
+        self.pressure_cfg=merge_pressure(settings.get('pressure'));self.kv_slack=int(settings.get('kv_slack_tokens',0));self.older_frac=float(settings.get('kv_older_reserve_frac',0.25))
+        self.monitor=monitor or ResourceMonitor(ttl_s=float(settings.get('snapshot_ttl_s',2.0)))
+        self.num_ctx=num_ctx
+        self.cv=threading.Condition(); self.active=0; self.waiters=[]; self.serial=0;self.reservations={}
+        self.meta={};self.inflight={};self.decisions=deque(maxlen=100)
+        self.hold_until=0.0;self.hold_reason='';self.signal='ok';self.reasons=[];self.primary=None
+    # ------------------------------------------------------------------ wiring / advice
+    def bind(self, adapter, num_ctx=None):
+        """Attach the primary engine adapter (its resource_snapshot feeds admission) and the configured window."""
+        self.monitor.bind(adapter); self.primary=adapter
+        if num_ctx: self.num_ctx=int(num_ctx)
+        return self
+    def serialize_for(self, seconds, reason='kv_exhausted'):
+        """Force concurrency 1 for a while (used by recovery after KV exhaustion)."""
+        with self.cv: self.hold_until=max(self.hold_until,time.monotonic()+float(seconds));self.hold_reason=reason;self._note('serialize',None,None,None,f'{reason} for {seconds}s')
+    def effective_context(self, configured=None):
+        return self.monitor.effective_context(int(configured or self.num_ctx or 10**9))
+    def _ram_free_mb(self):
+        if not self.pressure_cfg['ram_free_mb'].get('throttle') and not self.pressure_cfg['ram_free_mb'].get('compact') and not self.pressure_cfg['ram_free_mb'].get('refuse'): return None
+        _,avail=ram_bytes();return None if avail is None else avail/2**20
+    def advise(self, snap=None):
+        """Current pressure signal ('ok'|'throttle'|'compact'|'refuse') and reasons. Callers compact on 'compact'."""
+        snap=snap if snap is not None else self.monitor.snapshot()
+        sig,why=assess_pressure(snap,self.pressure_cfg,self._ram_free_mb())
+        self.signal,self.reasons=sig,why;return sig,why
+    def _limit(self, snap, signal):
+        if signal!='ok' or time.monotonic()<self.hold_until: return 1
+        if snap and snap.get('kv_free_tokens') is not None:
+            lim=self.measured_max;st=snap.get('slots_total')
+            return max(1,min(lim,int(st))) if isinstance(st,(int,float)) and st>0 else lim
+        return self.maximum
+    def _note(self, decision, owner, role, est, why=''):
+        self.decisions.append({'ts':round(time.time(),3),'decision':decision,'owner':owner,'role':role,'est_tokens':est,'why':why})
+    # ------------------------------------------------------------------ resource floors (RAM/VRAM)
+    def _check(self, role):
+        conf=self.roles.get(role,{})
+        rf=int(conf.get('min_free_ram_mb',self.ram_floor)); gf=int(conf.get('min_free_vram_mb',self.gpu_floor))
+        ram=sum(v[0] for v in self.reservations.values());idx=int(conf.get("gpu_index",self.gpu_index));gpu=sum(v[1] for v in self.reservations.values() if v[2]==idx)
+        reserve_ram=int(conf.get("reserve_ram_mb",0));reserve_gpu=int(conf.get("reserve_vram_mb",0))
+        if min(rf,gf,idx,reserve_ram,reserve_gpu)<0:raise ValueError("negative resource reservation")
+        rf+=ram+reserve_ram;gf+=gpu+reserve_gpu
+        if rf:
+            _,available=ram_bytes()
+            if available is None: raise BackendError('oom','configured RAM floor cannot be measured')
+            if available/2**20 < rf: raise BackendError('oom',f'RAM admission refused: {available/2**20:.0f} MiB available, need {rf}')
+        if gf:
+            cards=[g for g in gpus() if g.get('vendor')=='nvidia']
+            if idx<0 or idx>=len(cards): raise BackendError('oom','configured VRAM sensor unavailable')
+            card=cards[idx]; total=card.get('vram_total_mb'); used=card.get('vram_used_mb')
+            if total is None or used is None: raise BackendError('oom','configured VRAM floor cannot be measured')
+            if total-used<gf: raise BackendError('oom',f'VRAM admission refused: {total-used:.0f} MiB free, need {gf}')
+        return reserve_ram,reserve_gpu,idx
+    def _kv_fits(self, est, snap):
+        """(fits, why). KV is accounted only for requests on the primary engine."""
+        if not est or not snap or snap.get('kv_free_tokens') is None: return True,''
+        free=int(snap['kv_free_tokens']);total=snap.get('kv_total_tokens')
+        mine=[m for m in self.inflight.values() if m['kv']]
+        # a request admitted after the snapshot was taken is invisible in it: reserve all of its estimate. Older ones are
+        # already (partly) allocated in the measured free tokens: reserve only their expected further growth.
+        taken=self.monitor._at
+        reserved=sum((m['est'] or 0)*(1.0 if m['since']>taken else self.older_frac) for m in mine)+self.kv_slack*len(mine)
+        if not mine:   # nothing of ours running: the engine parks idle conversations itself, so only a pool-sized request cannot fit
+            return (est<=int(total) if total else est<=free),f'est {est} vs pool {total or free}'
+        return est<=free-reserved,f'est {est} > free {free} - reserved {reserved}'
+    def chat(self, adapter, messages, *, cancel=None, role='solver', owner=None, est_tokens=None, **kw):
+        """The one sanctioned way for code outside Harness._generate to run inference: admission (est_tokens + owner, KV-aware)
+        then adapter.chat. Never call adapter.chat directly from harness code that has a gate."""
+        cancel = cancel or threading.Event()
+        est = est_tokens or estimate_tokens(messages, kw.get('max_tokens'))
+        engine = 'primary' if (self.primary is None or adapter is self.primary) else getattr(adapter, 'name', 'secondary')
+        with self.acquire(cancel, role=role, est_tokens=est, owner=owner, engine=engine):
+            return adapter.chat(messages, cancel=cancel, **kw)
+    @contextmanager
+    def acquire(self,cancel, *, role='solver', est_tokens=None, owner=None, priority=None, engine='primary'):
+        """est_tokens: predicted prompt+output tokens; owner: agent/task id; priority overrides the role priority.
+        engine: 'primary' = the KV-measured engine; anything else is only concurrency-limited."""
+        start=time.monotonic(); acquired=False; kv=engine=='primary'; est=int(est_tokens) if est_tokens else None
+        snap=self.monitor.snapshot() if kv else None
+        eng=self.monitor.max_context(snap) if kv else None
+        window=(min(eng,self.num_ctx) if self.num_ctx else eng) if eng else None   # only a measured/learned engine window is enforced
+        ktotal=(snap or {}).get('kv_total_tokens') if kv else None
+        if est and isinstance(ktotal,(int,float)) and ktotal>0 and est>ktotal:   # can never fit the pool: queueing would hang until timeout
+            self._note('overflow',owner,role,est,f'exceeds KV pool {ktotal}')
+            raise BackendError('context_overflow',f'estimated {est} tokens exceeds the engine KV pool ({int(ktotal)} tokens); compact the context')
+        if est and window and est>window:
+            self._note('overflow',owner,role,est,f'exceeds effective context {window}')
+            raise BackendError('context_overflow',f'estimated {est} tokens exceeds the effective context window {window}; compact the context')
+        with self.cv:
+            self.serial+=1; ticket=(-int(priority if priority is not None else self.priorities.get(role,0)),self.serial); self.waiters.append(ticket)
+            self.meta[ticket]={'owner':owner,'role':role,'est':est,'since':time.monotonic(),'priority':-ticket[0]}
+            queued_noted=False
+        try:
+            while True:
+                snap=self.monitor.snapshot()   # fetched outside the lock: a slow sensor must not block releases
+                sig,why=self.advise(snap)
+                with self.cv:
+                    if cancel and cancel.is_set(): self._note('cancelled',owner,role,est);raise BackendError('cancelled','cancelled while waiting for inference')
+                    if time.monotonic()-start>self.wait_s: self._note('timeout',owner,role,est);raise BackendError('timeout','inference queue timeout')
+                    if sig=='refuse': self._note('refused',owner,role,est,'; '.join(why));raise BackendError('oom','memory pressure refused admission: '+'; '.join(why))
+                    if self.active<self._limit(snap,sig) and ticket==min(self.waiters):
+                        fits,reason=self._kv_fits(est,snap) if kv else (True,'')
+                        if fits:
+                            self.reservations[ticket]=self._check(role)
+                            self.active+=1; acquired=True
+                            self.inflight[ticket]={'owner':owner,'role':role,'est':est,'since':time.monotonic(),'kv':kv}
+                            self._note('admitted',owner,role,est,f'queued {time.monotonic()-start:.2f}s' if queued_noted else '');break
+                        if not queued_noted: queued_noted=True;self._note('queued',owner,role,est,reason)
+                    elif not queued_noted: queued_noted=True;self._note('queued',owner,role,est,f'active {self.active} limit {self._limit(snap,sig)}')
+                    self.cv.wait(.1)
+        finally:
+            with self.cv:
+                self.waiters.remove(ticket);self.meta.pop(ticket,None);self.cv.notify_all()
+        try:
+            yield time.monotonic()-start
+        finally:
+            if acquired:
+                self.monitor.invalidate()    # capacity changed: refresh on next read
+                with self.cv: self.active-=1; self.reservations.pop(ticket,None); self.inflight.pop(ticket,None); self.cv.notify_all()
+    # ------------------------------------------------------------------ observability
+    def to_dict(self):
+        with self.cv:
+            now=time.monotonic()
+            queue=[{'owner':self.meta[t]['owner'],'role':self.meta[t]['role'],'est_tokens':self.meta[t]['est'],'priority':self.meta[t]['priority'],'waited_s':round(now-self.meta[t]['since'],2)} for t in sorted(self.waiters) if t in self.meta and t not in self.inflight]
+            flight=[{'owner':m['owner'],'role':m['role'],'est_tokens':m['est'],'running_s':round(now-m['since'],2)} for m in self.inflight.values()]
+            snap=self.monitor._snap
+            return {'active':self.active,'max_inflight':self.maximum,'max_inflight_measured':self.measured_max,
+                    'effective_limit':self._limit(snap,self.signal),'queue':queue,'in_flight':flight,
+                    'kv_reserved_tokens':sum(m['est'] or 0 for m in self.inflight.values() if m['kv']),
+                    'snapshot':dict(snap) if snap else None,'snapshot_age_s':self.monitor.age(),
+                    'learned_max_context':self.monitor.learned_max_context,'num_ctx':self.num_ctx,
+                    'signal':self.signal,'reasons':list(self.reasons),
+                    'serialized_until_s':max(0.0,round(self.hold_until-now,2)),'decisions':list(self.decisions)[-30:]}

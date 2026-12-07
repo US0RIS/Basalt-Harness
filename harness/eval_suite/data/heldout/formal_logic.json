@@ -1,0 +1,22 @@
+[
+ {
+  "category": "formal_logic",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "A": "knight",
+    "B": "knight",
+    "C": "knave",
+    "D": "knight",
+    "E": "knave",
+    "F": "knave"
+   },
+   "type": "json"
+  },
+  "id": "formal_logic.h4",
+  "prompt": "On an island each of 6 people (A, B, C, D, E, F) is either a knight (always tells the truth) or a knave (always lies). A says: \"D is a knight.\" B says: \"At least one of D and F is a knave.\" C says: \"F is a knight.\" D says: \"At least one of F and A is a knave.\" E says: \"Exactly 4 of the 6 of us are knaves.\" F says: \"D is a knave.\" Determine who is a knight and who is a knave. Give the final result as a JSON value in a ```json block. Use an object mapping each name to \"knight\" or \"knave\".",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]

@@ -1,0 +1,15 @@
+test_allowlist_does_not_exempt_rebinding_hostname (tests.test_release_completion.ReleaseCompletion.test_allowlist_does_not_exempt_rebinding_hostname) ... ok
+test_broker_real_http_and_origin_boundary (tests.test_release_completion.ReleaseCompletion.test_broker_real_http_and_origin_boundary) ... ok
+test_native_launch_validates_installed_flags (tests.test_release_completion.ReleaseCompletion.test_native_launch_validates_installed_flags) ... ok
+test_operator_acceptance_frozen_and_hidden (tests.test_release_completion.ReleaseCompletion.test_operator_acceptance_frozen_and_hidden) ... ok
+test_separate_frozen_plans (tests.test_release_completion.ReleaseCompletion.test_separate_frozen_plans) ... ok
+test_verifier_file_escape_rejected (tests.test_release_completion.ReleaseCompletion.test_verifier_file_escape_rejected) ... ok
+test_vram_guard_fails_closed_and_releases_slot (tests.test_release_completion.ReleaseCompletion.test_vram_guard_fails_closed_and_releases_slot) ... ok
+test_weak_shell_requires_explicit_execution_permission (tests.test_release_completion.ReleaseCompletion.test_weak_shell_requires_explicit_execution_permission) ... ok
+test_overflow_raises (tests.test_harness.TestContext.test_overflow_raises) ... ok
+test_required_never_dropped (tests.test_harness.TestContext.test_required_never_dropped) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.576s
+
+OK

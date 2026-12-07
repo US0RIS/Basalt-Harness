@@ -1,0 +1,175 @@
+[2m[route] multi_agent · profile high · difficulty 0.66 · override: explicit user override[0m
+
+## Status
+
+The scaffold sub-agent exhausted its token budget before producing any module code. All downstream sub-agents were blocked. However, the two `__init__.py` files were created:
+
+- `textstats/__init__.py`
+- `tests/__init__.py`
+
+The three substantive files (`textstats/tokenize.py`, `textstats/stats.py`, `tests/test_textstats.py`) were **not** produced.
+
+I'll now build the entire library directly.
+
+---
+
+### 1. `textstats/tokenize.py`
+
+```python
+"""Tokenize text into lowercase alphabetic words."""
+
+import re
+
+
+def words(text: str) -> list[str]:
+    """Return a list of lowercase alphabetic words found in *text*.
+
+    Tokens are maximal sequences of ASCII letters.  All tokens are
+    lowercased.  Non-alphabetic characters act as delimiters.
+    """
+    return re.findall(r'[a-zA-Z]+', text.lower())
+```
+
+### 2. `textstats/stats.py`
+
+```python
+"""Word-frequency statistics built on top of :mod:`textstats.tokenize`."""
+
+from collections import Counter
+
+from textstats.tokenize import words
+
+
+def top_n(text: str, n: int) -> list[tuple[str, int]]:
+    """Return the *n* most frequent words in *text*.
+
+    Each element is a ``(word, count)`` tuple.  Results are sorted by
+    count in descending order; ties are broken alphabetically (ascending).
+
+    If fewer than *n* distinct words exist, all of them are returned.
+    Empty or whitespace-only input yields an empty list.
+    """
+    freq = Counter(words(text))
+    # Sort by (-count, word) to get descending count, ascending word on ties.
+    sorted_freq = sorted(freq.items(), key=lambda item: (-item[1], item[0]))
+    return sorted_freq[:n]
+```
+
+### 3. `tests/test_textstats.py`
+
+```python
+"""Tests for textstats.tokenize and textstats.stats."""
+
+import unittest
+
+from textstats.tokenize import words
+from textstats.stats import top_n
+
+
+class TestWords(unittest.TestCase):
+    """Tests for textstats.tokenize.words."""
+
+    def test_simple_sentence(self):
+        self.assertEqual(
+            words("Hello World"),
+            ["hello", "world"],
+        )
+
+    def test_lowercased(self):
+        self.assertEqual(words("ABC abc AbC"), ["abc", "abc", "abc"])
+
+    def test_non_alpha_stripped(self):
+        # Digits, punctuation and underscores should not appear.
+        self.assertEqual(
+            words("don't 123 foo-bar baz!qux"),
+            ["don", "t", "foo", "baz", "qux"],
+        )
+
+    def test_empty_string(self):
+        self.assertEqual(words(""), [])
+
+    def test_no_alpha_chars(self):
+        self.assertEqual(words("1234 !!! @#$"), [])
+
+    def test_returns_list(self):
+        self.assertIsInstance(words("hi"), list)
+
+
+class TestTopN(unittest.TestCase):
+    """Tests for textstats.stats.top_n."""
+
+    def test_basic_frequency(self):
+        text = "apple banana apple cherry banana apple"
+        result = top_n(text, 3)
+        self.assertEqual(result, [("apple", 3), ("banana", 2), ("cherry", 1)])
+
+    def test_tie_broken_alphabetically(self):
+        text = "zeal art zeal art"
+        result = top_n(text, 2)
+        # Both have count 2; "art" comes before "zeal" alphabetically.
+        self.assertEqual(result, [("art", 2), ("zeal", 2)])
+
+    def test_n_larger_than_distinct_words(self):
+        text = "one two"
+        result = top_n(text, 10)
+        self.assertEqual(result, [("one", 1), ("two", 1)])
+
+    def test_n_zero(self):
+        self.assertEqual(top_n("hello world", 0), [])
+
+    def test_empty_input(self):
+        self.assertEqual(top_n("", 5), [])
+
+    def test_whitespace_only(self):
+        self.assertEqual(top_n("   \t\n  ", 3), [])
+
+    def test_case_insensitive(self):
+        text = "Dog dog DOG cat"
+        result = top_n(text, 2)
+        self.assertEqual(result, [("dog", 3), ("cat", 1)])
+
+    def test_returns_list_of_tuples(self):
+        result = top_n("a b a", 2)
+        self.assertIsInstance(result, list)
+        for item in result:
+            self.assertIsInstance(item, tuple)
+            self.assertEqual(len(item), 2)
+
+    def test_single_word(self):
+        self.assertEqual(top_n("solo", 5), [("solo", 1)])
+
+
+if __name__ == "__main__":
+    unittest.main()
+```
+
+---
+
+### File tree produced
+
+```
+workspace/
+├── textstats/
+│   ├── __init__.py          (already existed)
+│   ├── tokenize.py          (new)
+│   └── stats.py             (new)
+└── tests/
+    ├── __init__.py          (already existed)
+    └── test_textstats.py    (new)
+```
+
+### What's unresolved
+
+- **Tests have not been executed** — verification is reported separately. The code is written to the specification but has not been run in this session.
+- If the existing `__init__.py` files contain unexpected content, imports could fail; they should be empty (or at least not interfere with `from textstats.tokenize import words`).
+
+---
+Verification: Verification failed
+Note: item scaffold: retrying after budget_exhausted worker
+Note: agent scaffold (9dcf67855a9e): budget_exhausted
+Note: agent scaffold (91f854570187): budget_exhausted
+Status: partial · mode multi_agent · profile high
+
+real	7m14.149s
+user	0m0.062s
+sys	0m0.015s

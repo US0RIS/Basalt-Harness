@@ -1,0 +1,23 @@
+[
+ {
+  "category": "ambiguous_interpretation",
+  "constraints": [],
+  "grader": {
+   "expected": [
+    2,
+    3
+   ],
+   "field": "readings",
+   "flag": {
+    "field": "ambiguous",
+    "value": true
+   },
+   "type": "json_set"
+  },
+  "id": "ambiguous_interpretation.h4",
+  "prompt": "What is 2.5 rounded to the nearest whole number? If the request has more than one reasonable interpretation, set ambiguous to true and list the answer under EACH reading in `readings` (numbers only); if it is unambiguous set ambiguous to false and put the single answer in `readings`. Return JSON with keys ambiguous (boolean) and readings (list of numbers) in a ```json block.",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]

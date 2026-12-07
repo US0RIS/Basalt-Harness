@@ -1,0 +1,9 @@
+test_abrupt_process_exit_preserves_checkpoint (tests.test_continuation.RecoveryAndAdmission.test_abrupt_process_exit_preserves_checkpoint) ... ok
+test_browser_container_unavailable_fails_closed (tests.test_continuation.RecoveryAndAdmission.test_browser_container_unavailable_fails_closed) ... ok
+test_cancelled_admission_does_not_leak_slot (tests.test_continuation.RecoveryAndAdmission.test_cancelled_admission_does_not_leak_slot) ... ok
+test_nonpublic_and_transition_networks_denied (tests.test_continuation.RecoveryAndAdmission.test_nonpublic_and_transition_networks_denied) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.626s
+
+OK

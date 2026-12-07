@@ -1,0 +1,75 @@
+[
+ {
+  "category": "tool_call_correctness",
+  "constraints": [],
+  "grader": {
+   "name": "tool_call",
+   "params": {
+    "arguments": {
+     "attendees": [
+      "adam@x.io",
+      "zoe@x.io"
+     ],
+     "duration_minutes": 45,
+     "reminder": "1h",
+     "start": "2026-03-10T14:30:00+01:00",
+     "title": "Design sync"
+    },
+    "float_tol": 1e-06,
+    "name": "create_event"
+   },
+   "type": "validator"
+  },
+  "id": "tool_call_correctness.d1",
+  "prompt": "Tool schema (JSON):\n{\"name\":\"create_event\",\"parameters\":{\"title\":\"string\",\"start\":\"ISO-8601 datetime with UTC offset\",\"duration_minutes\":\"integer\",\"attendees\":\"list of email strings sorted alphabetically\",\"reminder\":\"enum: none|15m|1h (optional, default none)\"},\"required\":[\"title\",\"start\",\"duration_minutes\"]}\nToday's date is 2026-03-04 (Wednesday). Request: Book 'Design sync' next Tuesday at 2:30pm Berlin time (UTC+01:00) for 45 minutes, invite zoe@x.io and adam@x.io, and remind me an hour before.\nProduce the single tool call as a JSON object {\"name\": ..., \"arguments\": {...}} in a ```json block. Include only arguments that the request determines or the schema requires; use the exact formats the schema demands.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "tool_call_correctness",
+  "constraints": [],
+  "grader": {
+   "name": "tool_call",
+   "params": {
+    "arguments": {
+     "celsius": 22.2222,
+     "zone": "bedroom"
+    },
+    "float_tol": 0.06,
+    "name": "set_thermostat"
+   },
+   "type": "validator"
+  },
+  "id": "tool_call_correctness.d2",
+  "prompt": "Tool schema (JSON):\n{\"name\":\"set_thermostat\",\"parameters\":{\"celsius\":\"number, degrees Celsius\",\"zone\":\"enum: living|bedroom|office\"},\"required\":[\"celsius\",\"zone\"]}\nRequest: Make the bedroom 72 degrees Fahrenheit.\nProduce the single tool call as a JSON object {\"name\": ..., \"arguments\": {...}} in a ```json block. Include only arguments that the request determines or the schema requires; use the exact formats the schema demands.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "tool_call_correctness",
+  "constraints": [],
+  "grader": {
+   "name": "tool_call",
+   "params": {
+    "arguments": {
+     "adults": 2,
+     "cabin": "business",
+     "children": 1,
+     "depart_date": "2026-03-07",
+     "destination": "JFK",
+     "origin": "LHR"
+    },
+    "float_tol": 1e-06,
+    "name": "search_flights"
+   },
+   "type": "validator"
+  },
+  "id": "tool_call_correctness.d3",
+  "prompt": "Tool schema (JSON):\n{\"name\":\"search_flights\",\"parameters\":{\"origin\":\"IATA code\",\"destination\":\"IATA code\",\"depart_date\":\"YYYY-MM-DD\",\"adults\":\"integer (age 12+)\",\"children\":\"integer (age 2-11)\",\"cabin\":\"enum: economy|premium|business|first\"},\"required\":[\"origin\",\"destination\",\"depart_date\",\"adults\"]}\nToday's date is 2026-03-04 (Wednesday). Request: Two adults and a 7-year-old from London Heathrow to New York JFK, business class, leaving three days from today.\nProduce the single tool call as a JSON object {\"name\": ..., \"arguments\": {...}} in a ```json block. Include only arguments that the request determines or the schema requires; use the exact formats the schema demands.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

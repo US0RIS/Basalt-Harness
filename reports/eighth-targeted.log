@@ -1,0 +1,16 @@
+test_session_identity_and_cleanup (tests.test_completion_v030.BrowserSessionOwnership.test_session_identity_and_cleanup) ... ok
+test_configured_utility_role_runs (tests.test_completion_v030.ConfigurationAndScheduling.test_configured_utility_role_runs) ... ok
+test_role_reservation_blocks_overcommit (tests.test_completion_v030.ConfigurationAndScheduling.test_role_reservation_blocks_overcommit) ... ok
+test_tuning_identity_and_quality (tests.test_completion_v030.ConfigurationAndScheduling.test_tuning_identity_and_quality) ... ok
+test_file_size_link_and_optimistic_conflicts (tests.test_completion_v030.FileBoundary.test_file_size_link_and_optimistic_conflicts) ... ok
+test_independent_formal_checks (tests.test_completion_v030.FormalAndGrading.test_independent_formal_checks) ... ok
+test_no_unmapped_full_verification (tests.test_completion_v030.FormalAndGrading.test_no_unmapped_full_verification) ... ok
+test_strict_json_grading (tests.test_completion_v030.FormalAndGrading.test_strict_json_grading) ... ok
+test_documented_protocol_and_authorization (tests.test_completion_v030.NativeProtocol.test_documented_protocol_and_authorization) ... ok
+test_read_only_trace_and_integrity (tests.test_completion_v030.TraceAndResources.test_read_only_trace_and_integrity) ... ok
+test_sampled_resources (tests.test_completion_v030.TraceAndResources.test_sampled_resources) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.928s
+
+OK

@@ -1,0 +1,26 @@
+[
+ {
+  "category": "tool_call_correctness",
+  "constraints": [],
+  "grader": {
+   "name": "tool_call",
+   "params": {
+    "arguments": {
+     "amount_cents": 1250,
+     "currency": "USD",
+     "from_account": "CHK-001",
+     "memo": "rent split",
+     "to_account": "SAV-009"
+    },
+    "float_tol": 1e-06,
+    "name": "transfer_funds"
+   },
+   "type": "validator"
+  },
+  "id": "tool_call_correctness.h4",
+  "prompt": "Tool schema (JSON):\n{\"name\":\"transfer_funds\",\"parameters\":{\"from_account\":\"string\",\"to_account\":\"string\",\"amount_cents\":\"integer, amount in minor units\",\"currency\":\"ISO-4217 code\",\"memo\":\"string (optional)\"},\"required\":[\"from_account\",\"to_account\",\"amount_cents\",\"currency\"]}\nRequest: Send $12.50 from checking CHK-001 to savings SAV-009 with the memo 'rent split'.\nProduce the single tool call as a JSON object {\"name\": ..., \"arguments\": {...}} in a ```json block. Include only arguments that the request determines or the schema requires; use the exact formats the schema demands.",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]

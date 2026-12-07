@@ -1,0 +1,15 @@
+[
+ {
+  "category": "counterfactual_reasoning",
+  "constraints": [],
+  "grader": {
+   "expected": 1,
+   "type": "numeric"
+  },
+  "id": "counterfactual_reasoning.h4",
+  "prompt": "A deterministic causal model has equations (evaluated in order): A = 2; B = A * A - 7; C = A - B + 1; D = max(C, B) + 2; E = max(A, C) + 7; F = B + E + 5; G = C - F + 5. An intervention do(B = -6) and do(E = 18) replaces the equation(s) of the intervened variable(s) with the given constant(s); all other equations remain. By how much does G change relative to the un-intervened model (new G minus old G)? End your reply with a line of the form `Answer: <value>`.",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]

@@ -1,0 +1,19 @@
+# command: python -m unittest tests.test_sandbox_security
+# git-head: 770e7d2b063a547ab4426de6593b93c5df1808e1
+# git-dirty: false
+# started_utc: 2026-12-06T19:05:21Z
+# finished_utc: 2026-12-06T19:05:33Z
+# python: 3.14.5 win32
+# exit: 0
+[31mrefusing to bind 0.0.0.0: set auth.allow_remote=true to expose the harness beyond this machine (and use auth.mode=required with keys).[0m
+....s.ssssssss..C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 401: 'Unauthorized'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 403: 'Forbidden'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 413: 'Content Too Large'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+......
+----------------------------------------------------------------------
+Ran 22 tests in 11.468s
+
+OK (skipped=9)

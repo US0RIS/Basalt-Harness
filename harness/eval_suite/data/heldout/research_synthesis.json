@@ -1,0 +1,19 @@
+[
+ {
+  "category": "research_synthesis",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "budget": 34,
+    "headcount": 209,
+    "sites": 9
+   },
+   "type": "json"
+  },
+  "id": "research_synthesis.h4",
+  "prompt": "Documents (latest date wins, but drafts that are explicitly not approved never override final documents):\nD1 (Jan, final): headcount 192, budget 31M, sites 9.\nD2 (Mar, final amendment): headcount revised to 209; budget unchanged.\nD3 (Apr, DRAFT - not approved): budget revised to 44M; sites reduced to 7.\nD4 (May, final amendment): budget revised to 34M.\nGive the current approved values. Give the final result as a JSON value in a ```json block. Use keys headcount, budget (millions), sites.",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]

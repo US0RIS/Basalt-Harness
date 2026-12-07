@@ -1,0 +1,59 @@
+[
+ {
+  "category": "tool_selection",
+  "constraints": [],
+  "grader": {
+   "expected": [
+    "file_info",
+    "search_text",
+    "append_file",
+    "move_file",
+    "diff_files"
+   ],
+   "type": "json"
+  },
+  "id": "tool_selection.d1",
+  "prompt": "You can call exactly one tool per request. Available tools:\n- read_file(path): return the full text of one file\n- list_dir(path): list names inside a directory\n- search_text(pattern, path): find lines matching a pattern in files under a path\n- write_file(path, content): create or overwrite a file with content\n- append_file(path, content): add content to the end of an existing file\n- move_file(src, dst): rename or move a file\n- file_info(path): size in bytes and modification time of a file\n- diff_files(a, b): show line differences between two files\n- delete_file(path): remove a file permanently\n\nFor each request below choose the single best tool.\n1. How big is report.pdf and when was it last modified?\n2. Find every line containing TODO under src/.\n3. Add a closing line to the end of notes.txt.\n4. Rename draft.md to final.md.\n5. What changed between v1.cfg and v2.cfg?\n\nReturn a JSON list of tool names, one per request in order, in a ```json block.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "tool_selection",
+  "constraints": [],
+  "grader": {
+   "expected": [
+    "date_diff",
+    "currency_convert",
+    "unit_convert",
+    "json_query",
+    "sql_query"
+   ],
+   "type": "json"
+  },
+  "id": "tool_selection.d2",
+  "prompt": "You can call exactly one tool per request. Available tools:\n- calculator(expression): evaluate an arithmetic expression exactly\n- sql_query(query): run a read-only SQL query on the sales database\n- http_get(url): fetch a web page or API response\n- unit_convert(value, from_unit, to_unit): convert physical units\n- currency_convert(amount, from, to): convert money using today's exchange rate\n- date_diff(start, end): number of days between two dates\n- json_query(doc, path): extract a value from a JSON document\n- regex_test(pattern, text): test whether text matches a pattern\n- summarize_text(text): produce a short summary of long text\n\nFor each request below choose the single best tool.\n1. How many days from 2026-02-03 to 2026-05-19?\n2. What is 18 US dollars in euros right now?\n3. Convert 30 miles to kilometres.\n4. Pull the `owner.id` field out of this JSON blob.\n5. Count total orders per region from the sales database.\n\nReturn a JSON list of tool names, one per request in order, in a ```json block.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "tool_selection",
+  "constraints": [],
+  "grader": {
+   "expected": [
+    "find_free_slot",
+    "search_contacts",
+    "set_reminder",
+    "list_events",
+    "send_chat"
+   ],
+   "type": "json"
+  },
+  "id": "tool_selection.d3",
+  "prompt": "You can call exactly one tool per request. Available tools:\n- send_email(to, subject, body): send an email now\n- create_event(title, start, end): put a new event on the calendar\n- list_events(date): show events already on the calendar for a date\n- find_free_slot(duration, attendees): find a time when everybody is free\n- set_reminder(text, time): notify the user later with a text\n- send_chat(channel, text): post a message to a team chat channel\n- read_inbox(limit): list the newest incoming emails\n- search_contacts(name): look up a person's email or phone number\n- create_task(title, due): add an item to the to-do list\n\nFor each request below choose the single best tool.\n1. Is anyone free for 45 minutes on Thursday: Ana, Raj and Lee?\n2. What is Maria's phone number?\n3. Tell me at 5pm to submit the form.\n4. What do I have on Friday?\n5. Let the #ops channel know the deploy finished.\n\nReturn a JSON list of tool names, one per request in order, in a ```json block.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

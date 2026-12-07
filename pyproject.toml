@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "basalt-harness"
+version = "0.3.0"
+description = "Verification-first runtime around a local LLM (Basalt Harness)"
+readme = "README.md"
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS",
+]
+# The core runtime uses only the Python standard library; every dependency below is optional.
+dependencies = []
+
+[project.optional-dependencies]
+# Mirrors requirements-optional.txt (the lock file requirements.lock pins exact versions).
+telemetry = ["psutil>=5.9"]
+verify = ["sympy>=1.12", "z3-solver>=4.12"]
+documents = ["pypdf>=4.0", "python-docx>=1.1", "openpyxl>=3.1", "pyyaml>=6.0"]
+browser = ["playwright>=1.51", "Pillow>=10.3"]
+whisper = ["faster-whisper>=1.0"]
+optional = [
+  "psutil>=5.9", "sympy>=1.12", "pypdf>=4.0", "python-docx>=1.1", "openpyxl>=3.1", "pyyaml>=6.0",
+  "playwright>=1.51", "z3-solver>=4.12", "Pillow>=10.3",
+]
+
+[project.scripts]
+basalt-harness = "harness.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["harness*"]
+
+[tool.setuptools.package-data]
+harness = ["*.html", "*.js"]
+"harness.eval_suite" = ["data/dev/*.json", "data/heldout/*.json"]
+"harness.release" = ["gates.json"]

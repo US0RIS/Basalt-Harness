@@ -1,0 +1,41 @@
+[
+ {
+  "category": "mathematical_reasoning",
+  "constraints": [],
+  "grader": {
+   "expected": 13920,
+   "type": "numeric"
+  },
+  "id": "mathematical_reasoning.d1",
+  "prompt": "Find the smallest positive integer x such that x mod 7 = 4, x mod 11 = 5, x mod 13 = 10, x mod 17 = 14. End your reply with a line of the form `Answer: <value>`.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "mathematical_reasoning",
+  "constraints": [],
+  "grader": {
+   "expected": 17652,
+   "type": "numeric"
+  },
+  "id": "mathematical_reasoning.d2",
+  "prompt": "How many integers k with 1 <= k <= 99944 are divisible by 7 or by 11, but NOT divisible by 5? End your reply with a line of the form `Answer: <value>`.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "mathematical_reasoning",
+  "constraints": [],
+  "grader": {
+   "expected": "9119",
+   "type": "exact"
+  },
+  "id": "mathematical_reasoning.d3",
+  "prompt": "What are the last four digits of 79^456869819? Give them as a 4-digit string with leading zeros if needed (for example 0042). End your reply with a line of the form `Answer: <value>`.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

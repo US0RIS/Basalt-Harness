@@ -1,0 +1,64 @@
+[
+ {
+  "category": "ambiguous_interpretation",
+  "constraints": [],
+  "grader": {
+   "expected": [
+    44,
+    45
+   ],
+   "field": "readings",
+   "flag": {
+    "field": "ambiguous",
+    "value": true
+   },
+   "type": "json_set"
+  },
+  "id": "ambiguous_interpretation.d1",
+  "prompt": "A $50 item has 10% sales tax and I have a $10 coupon. What is the final price in dollars? If the request has more than one reasonable interpretation, set ambiguous to true and list the answer under EACH reading in `readings` (numbers only); if it is unambiguous set ambiguous to false and put the single answer in `readings`. Return JSON with keys ambiguous (boolean) and readings (list of numbers) in a ```json block.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "ambiguous_interpretation",
+  "constraints": [],
+  "grader": {
+   "expected": [
+    9,
+    10
+   ],
+   "field": "readings",
+   "flag": {
+    "field": "ambiguous",
+    "value": true
+   },
+   "type": "json_set"
+  },
+  "id": "ambiguous_interpretation.d2",
+  "prompt": "How many days are there between March 1 and March 10? If the request has more than one reasonable interpretation, set ambiguous to true and list the answer under EACH reading in `readings` (numbers only); if it is unambiguous set ambiguous to false and put the single answer in `readings`. Return JSON with keys ambiguous (boolean) and readings (list of numbers) in a ```json block.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "ambiguous_interpretation",
+  "constraints": [],
+  "grader": {
+   "expected": [
+    10
+   ],
+   "field": "readings",
+   "flag": {
+    "field": "ambiguous",
+    "value": false
+   },
+   "type": "json_set"
+  },
+  "id": "ambiguous_interpretation.d3",
+  "prompt": "Counting March 1 as day 1 and March 10 as day 10, both inclusive, how many days does the festival last? If the request has more than one reasonable interpretation, set ambiguous to true and list the answer under EACH reading in `readings` (numbers only); if it is unambiguous set ambiguous to false and put the single answer in `readings`. Return JSON with keys ambiguous (boolean) and readings (list of numbers) in a ```json block.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

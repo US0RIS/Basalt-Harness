@@ -1,0 +1,28 @@
+[
+ {
+  "category": "multi_step_planning",
+  "constraints": [],
+  "grader": {
+   "name": "moves",
+   "params": {
+    "grid": [
+     "S.#.#.#",
+     ".a.....",
+     ".##.#.#",
+     "###A###",
+     ".......",
+     ".......",
+     "......G"
+    ],
+    "model": "grid_keys",
+    "optimal": 12
+   },
+   "type": "validator"
+  },
+  "id": "multi_step_planning.h4",
+  "prompt": "Grid ('#' wall, 'S' start, 'G' goal, '.' floor, lowercase letter = a key you pick up by stepping on it, uppercase letter = a door that can only be entered once you hold the matching lowercase key):\nS.#.#.#\n.a.....\n.##.#.#\n###A###\n.......\n.......\n......G\nMove one cell at a time with U, D, L, R. Find a shortest route from S to G. Give the final result as a JSON value in a ```json block. Use a list of single-letter moves.",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]

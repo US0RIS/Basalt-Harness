@@ -1,0 +1,52 @@
+[
+ {
+  "category": "formal_logic",
+  "constraints": [],
+  "grader": {
+   "expected": 6,
+   "type": "numeric"
+  },
+  "id": "formal_logic.d1",
+  "prompt": "Boolean variables A, B, C, D, E, F. How many of the 64 assignments satisfy (NOT F OR D) AND (C OR NOT B OR NOT E) AND (NOT C OR B) AND (NOT F OR NOT B OR NOT C) AND (B OR D) AND (NOT D OR C OR NOT A) AND (NOT C OR A OR NOT D) AND (NOT A OR NOT B) AND (E OR NOT F OR NOT D) AND (NOT E OR F OR B)? End your reply with a line of the form `Answer: <value>`.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "formal_logic",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "A": "knight",
+    "B": "knight",
+    "C": "knight",
+    "D": "knave",
+    "E": "knight"
+   },
+   "type": "json"
+  },
+  "id": "formal_logic.d2",
+  "prompt": "On an island each of 5 people (A, B, C, D, E) is either a knight (always tells the truth) or a knave (always lies). A says: \"D is a knave.\" B says: \"C and E are the same type.\" C says: \"B is a knight.\" D says: \"Exactly 2 of the 5 of us are knaves.\" E says: \"B and A are the same type.\" Determine who is a knight and who is a knave. Give the final result as a JSON value in a ```json block. Use an object mapping each name to \"knight\" or \"knave\".",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "formal_logic",
+  "constraints": [],
+  "grader": {
+   "expected": [
+    "a",
+    "b",
+    "e"
+   ],
+   "field": "entailed",
+   "type": "json_set"
+  },
+  "id": "formal_logic.d3",
+  "prompt": "Premises (all true): (1) ((not Q implies not R) or P); (2) ((R or not Q) and (P or R)); (3) ((R and P) implies (S and S)). Which of the following candidate conclusions are logically entailed by the premises (true in every assignment of P, Q, R, S that makes all premises true)? (a) ((R implies not P) implies (Q implies R)); (b) ((R implies not R) implies (not S or P)); (c) R; (d) ((not S implies not P) implies (S and Q)); (e) ((R or not P) implies (S implies S)). Return a JSON object {\"entailed\": [letters]} listing the letters, in a ```json block.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

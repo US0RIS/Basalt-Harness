@@ -1,0 +1,15 @@
+[
+ {
+  "category": "mathematical_reasoning",
+  "constraints": [],
+  "grader": {
+   "expected_fraction": "3/11",
+   "type": "numeric"
+  },
+  "id": "mathematical_reasoning.h4",
+  "prompt": "An urn holds 4 red, 5 blue and 3 green balls. Three balls are drawn at random without replacement. What is the probability that all three have different colours? Give a fraction in lowest terms. End your reply with a line of the form `Answer: <value>`.",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]

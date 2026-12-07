@@ -1,0 +1,157 @@
+[
+ {
+  "category": "instruction_following",
+  "constraints": [
+   {
+    "id": "n_bullets",
+    "kind": "bullets",
+    "text": "exactly 4 bullets",
+    "value": 4
+   },
+   {
+    "id": "only_bullets",
+    "kind": "line_count",
+    "text": "no other lines",
+    "value": 4
+   },
+   {
+    "id": "max_words",
+    "kind": "each_line_max_words",
+    "text": "at most 7 words per bullet",
+    "value": 7
+   },
+   {
+    "id": "periods",
+    "kind": "each_line_regex",
+    "text": "each bullet ends with a period",
+    "value": "\\.$"
+   },
+   {
+    "id": "word_once",
+    "kind": "word_count_exact",
+    "text": "'basalt' exactly once",
+    "value": 1,
+    "word": "basalt"
+   }
+  ],
+  "grader": {
+   "type": "constraints"
+  },
+  "id": "instruction_following.d1",
+  "prompt": "Write exactly 4 bullet points (each line starts with '- ') about volcanic rock. Each bullet has at most 7 words and ends with a period. The word 'basalt' appears exactly once in the whole answer. Output only the bullets, nothing else.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "instruction_following",
+  "constraints": [
+   {
+    "id": "valid_json",
+    "kind": "json_valid",
+    "text": "valid JSON"
+   },
+   {
+    "id": "key_order",
+    "kind": "json_keys",
+    "text": "keys title, tags, summary in order",
+    "value": [
+     "title",
+     "tags",
+     "summary"
+    ]
+   },
+   {
+    "id": "no_fence",
+    "kind": "no_regex",
+    "text": "no code fence",
+    "value": "```"
+   },
+   {
+    "id": "title_len",
+    "kind": "json_path_max_words",
+    "path": "title",
+    "text": "title at most 6 words",
+    "value": 6
+   },
+   {
+    "id": "tags_len",
+    "kind": "json_path_len",
+    "path": "tags",
+    "text": "exactly 3 tags",
+    "value": 3
+   },
+   {
+    "id": "tags_lower",
+    "kind": "json_path_regex_all",
+    "path": "tags",
+    "text": "tags lowercase single words",
+    "value": "^[a-z]+$"
+   },
+   {
+    "id": "summary_sentences",
+    "kind": "json_path_sentences",
+    "path": "summary",
+    "text": "summary has exactly 2 sentences",
+    "value": 2
+   }
+  ],
+  "grader": {
+   "type": "constraints"
+  },
+  "id": "instruction_following.d2",
+  "prompt": "Output a JSON object (and nothing but the JSON, no code fence) with exactly these keys in this order: title, tags, summary. title is a string of at most 6 words. tags is a list of exactly 3 lowercase single-word strings. summary is a string of exactly 2 sentences. The topic is tidal energy.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "instruction_following",
+  "constraints": [
+   {
+    "id": "four",
+    "kind": "sentence_count",
+    "text": "exactly 4 sentences",
+    "value": 4
+   },
+   {
+    "id": "nine",
+    "kind": "each_sentence_words",
+    "text": "each sentence exactly 9 words",
+    "value": 9
+   },
+   {
+    "id": "acrostic",
+    "kind": "acrostic",
+    "text": "acrostic BASE",
+    "value": "BASE"
+   },
+   {
+    "id": "no_commas",
+    "kind": "no_regex",
+    "text": "no commas",
+    "value": ","
+   },
+   {
+    "id": "ends_q",
+    "kind": "ends_with",
+    "text": "ends with a question mark",
+    "value": "?"
+   },
+   {
+    "id": "one_q",
+    "kind": "regex",
+    "text": "only the last sentence ends with ?",
+    "value": "^[^?]*\\?[^?]*$"
+   }
+  ],
+  "grader": {
+   "type": "constraints"
+  },
+  "id": "instruction_following.d3",
+  "prompt": "Write one paragraph of exactly 4 sentences about autumn. Each sentence must contain exactly 9 words. The first letters of the four sentences, in order, must spell BASE. Do not use any commas. The last sentence must end with a question mark and the others with periods. Output only the paragraph.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

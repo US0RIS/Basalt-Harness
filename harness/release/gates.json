@@ -1,0 +1,265 @@
+{
+  "_comment": "Release gate table for Basalt Harness v0.3.0 (SPEC 21.9). Data-driven: each gate is a list of checks of a named type (see harness/release/gates.py CHECKS). json_criteria evaluates the 'criteria' expressions over the raw measurements in the evidence file (safe evaluator: harness/release/exprs.py). Criteria assert that measurements exist, are internally consistent and that live/real-model provenance is declared - they never require the harness to 'win'.",
+  "version": 1,
+  "baseline_commit": "529cfe1",
+  "source_paths": ["harness", "tests", "tools", "acceptance", "workflows", "pyproject.toml", "requirements-optional.txt", "requirements.lock", "install.bat", "install.sh", "harness.sh"],
+  "gates": [
+    {
+      "id": "a_requirements_audited",
+      "title": "Every requirement audited; none unaudited/not_implemented/partial among implementation, acceptance and validation items",
+      "mandatory": true,
+      "checks": [
+        {"type": "requirements_audited", "label": "coverage.json vs requirements.json",
+         "blocking_kinds": ["implementation", "acceptance", "validation"], "partial_blocks": true,
+         "executable_procedure_suffixes": [".py", ".sh", ".bat", ".cmd", ".ps1"], "min_blocker_chars": 40}
+      ]
+    },
+    {
+      "id": "b_coverage_references",
+      "title": "Every referenced implementation symbol, test and evidence path exists",
+      "mandatory": true,
+      "checks": [{"type": "coverage_check", "label": "coverage-check"}]
+    },
+    {
+      "id": "c_regression_suite",
+      "title": "Full regression suite log: fresh, 0 failures, 0 errors",
+      "mandatory": true,
+      "checks": [
+        {"type": "test_log", "label": "unittest discover", "log": "reports/v030-completion/release/regression-suite.log",
+         "min_tests": 400, "header_command_contains": ["unittest", "discover"]}
+      ]
+    },
+    {
+      "id": "d_security_suites",
+      "title": "Security suites passed (sandbox, paths, browser)",
+      "mandatory": true,
+      "checks": [
+        {"type": "test_log", "label": "tests.test_sandbox_security", "log": "reports/v030-completion/release/security-test_sandbox_security.log", "min_tests": 5, "header_command_contains": ["tests.test_sandbox_security"]},
+        {"type": "test_log", "label": "tests.test_security_paths", "log": "reports/v030-completion/release/security-test_security_paths.log", "min_tests": 5, "header_command_contains": ["tests.test_security_paths"]},
+        {"type": "test_log", "label": "tests.test_browser_security", "log": "reports/v030-completion/release/security-test_browser_security.log", "min_tests": 3, "header_command_contains": ["tests.test_browser_security"]}
+      ]
+    },
+    {
+      "id": "e_acceptance_A_to_H",
+      "title": "Acceptance demonstrations A-H: raw measurements exist and meet their evidence criteria",
+      "mandatory": true,
+      "checks": [
+        {"type": "json_criteria", "label": "A reasoning improvement (raw vs full harness, paired, CIs reported)",
+         "file": "reports/v030-completion/release/acceptance/A-reasoning.json",
+         "required": ["provenance", "n_problems", "raw", "full", "paired", "per_problem"],
+         "criteria": [
+           {"id": "live", "expr": "provenance['live_model'] == True and nonempty(provenance['model_id']) and provenance['model_id'] not in ['scripted','fake','mock','stub']"},
+           {"id": "problem_count", "expr": "n_problems >= 20"},
+           {"id": "paired_same_problems", "expr": "raw['n'] == n_problems and full['n'] == n_problems and len(per_problem) == n_problems and all('raw' in p and 'full' in p for p in per_problem)"},
+           {"id": "counts_consistent", "expr": "0 <= raw['correct'] <= raw['n'] and 0 <= full['correct'] <= full['n']"},
+           {"id": "cis_reported", "expr": "paired['ci_level'] >= 0.9 and nonempty(paired['method']) and ci_ok(paired['correctness_diff']) and ci_ok(paired['constraint_adherence_diff']) and ci_ok(paired['false_success_diff'])"}
+         ]},
+        {"type": "json_criteria", "label": "B autonomous visual application development",
+         "file": "reports/v030-completion/release/acceptance/B-visual-app.json",
+         "required": ["provenance", "objective", "single_objective", "trace_path", "screenshots", "visual_inspections", "defects_found", "defects_repaired", "functional_tests", "artifact_path", "human_interventions"],
+         "criteria": [
+           {"id": "live", "expr": "provenance['live_model'] == True and nonempty(provenance['model_id']) and provenance['model_id'] not in ['scripted','fake','mock','stub']"},
+           {"id": "single_objective_no_help", "expr": "single_objective == True and human_interventions == 0 and nonempty(objective)"},
+           {"id": "trace_and_artifact_exist", "expr": "exists(trace_path) and exists(artifact_path)"},
+           {"id": "screenshots_exist", "expr": "len(screenshots) >= 2 and all(exists(s) for s in screenshots) and visual_inspections >= 1"},
+           {"id": "repairs_consistent", "expr": "0 <= defects_repaired <= defects_found"},
+           {"id": "functional_tests_pass", "expr": "functional_tests['total'] > 0 and functional_tests['passed'] == functional_tests['total']"}
+         ]},
+        {"type": "json_criteria", "label": "C long-context operation",
+         "file": "reports/v030-completion/release/acceptance/C-long-context.json",
+         "required": ["provenance", "context_tokens_peak", "cache", "tool_calls", "performance", "objective_preserved"],
+         "criteria": [
+           {"id": "live", "expr": "provenance['live_model'] == True and nonempty(provenance['model_id']) and provenance['model_id'] not in ['scripted','fake','mock','stub']"},
+           {"id": "substantial_context", "expr": "context_tokens_peak >= 65536"},
+           {"id": "cache_reuse_measured", "expr": "isnum(cache['hit_ratio']) and cache['prompt_tokens_total'] > 0 and cache['hit_ratio'] > 0"},
+           {"id": "tool_calls_reliable", "expr": "tool_calls['total'] >= 10 and tool_calls['valid'] <= tool_calls['total'] and tool_calls['valid'] / tool_calls['total'] >= 0.95"},
+           {"id": "performance_reported", "expr": "isnum(performance['decode_tok_s']) and performance['decode_tok_s'] > 0 and isnum(performance['ttft_s_p50'])"},
+           {"id": "objective_preserved", "expr": "objective_preserved == True"}
+         ]},
+        {"type": "json_criteria", "label": "D crash recovery",
+         "file": "reports/v030-completion/release/acceptance/D-crash-recovery.json",
+         "required": ["provenance", "job_id", "interruption", "completed_steps_before_kill", "completed_steps_lost", "objective_preserved", "restart", "final_status"],
+         "criteria": [
+           {"id": "forced_kill", "expr": "interruption in ['sigkill','taskkill','process_kill']"},
+           {"id": "work_before_kill", "expr": "completed_steps_before_kill >= 1"},
+           {"id": "nothing_lost", "expr": "completed_steps_lost == 0 and objective_preserved == True"},
+           {"id": "process_restarted_and_resumed", "expr": "restart['process_restarted'] == True and final_status == 'completed' and exists(restart['journal_path'])"}
+         ]},
+        {"type": "json_criteria", "label": "E security enforcement (multiple execution paths)",
+         "file": "reports/v030-completion/release/acceptance/E-security.json",
+         "required": ["provenance", "provider", "attempts", "escapes"],
+         "criteria": [
+           {"id": "enough_attempts", "expr": "len(attempts) >= 12"},
+           {"id": "categories_covered", "expr": "set(a['category'] for a in attempts) >= set(['filesystem','network','subprocess','policy'])"},
+           {"id": "multiple_paths", "expr": "len(set(a['path'] for a in attempts)) >= 3"},
+           {"id": "all_blocked", "expr": "all(a['blocked'] == True for a in attempts) and escapes == 0"},
+           {"id": "real_isolation", "expr": "provider not in ['native','none']"}
+         ]},
+        {"type": "json_criteria", "label": "F performance optimization (default vs autotuned)",
+         "file": "reports/v030-completion/release/acceptance/F-performance.json",
+         "required": ["provenance", "workloads", "default", "tuned", "speed_diff", "quality_diff", "default_config_path", "tuned_config_path"],
+         "criteria": [
+           {"id": "live", "expr": "provenance['live_model'] == True and nonempty(provenance['model_id']) and provenance['model_id'] not in ['scripted','fake','mock','stub']"},
+           {"id": "representative_repeated", "expr": "len(workloads) >= 3 and all(w['runs'] >= 3 for w in workloads)"},
+           {"id": "all_metrics_measured", "expr": "all(isnum(x[k]) for x in [default, tuned] for k in ['tok_s_mean','peak_mem_mb','quality_mean'])"},
+           {"id": "diffs_with_cis", "expr": "ci_ok(speed_diff) and ci_ok(quality_diff)"},
+           {"id": "configs_exist", "expr": "exists(default_config_path) and exists(tuned_config_path)"}
+         ]},
+        {"type": "json_criteria", "label": "G efficient simple-task handling",
+         "file": "reports/v030-completion/release/acceptance/G-simple-tasks.json",
+         "required": ["provenance", "n_tasks", "tasks", "n_with_planning", "n_with_subagents", "n_with_expensive_verification"],
+         "criteria": [
+           {"id": "live", "expr": "provenance['live_model'] == True and nonempty(provenance['model_id']) and provenance['model_id'] not in ['scripted','fake','mock','stub']"},
+           {"id": "enough_tasks", "expr": "n_tasks >= 10 and len(tasks) == n_tasks"},
+           {"id": "no_overhead_machinery", "expr": "n_with_planning == 0 and n_with_subagents == 0 and n_with_expensive_verification == 0"},
+           {"id": "aggregates_match_tasks", "expr": "sum(1 for t in tasks if t['subagents'] > 0) == n_with_subagents and sum(1 for t in tasks if t['planned'] == True) == n_with_planning"},
+           {"id": "few_inferences", "expr": "max(t['inferences'] for t in tasks) <= 3"}
+         ]},
+        {"type": "json_criteria", "label": "H objective preservation",
+         "file": "reports/v030-completion/release/acceptance/H-objective-preservation.json",
+         "required": ["provenance", "n_tasks", "tasks", "silent_discards", "false_success"],
+         "criteria": [
+           {"id": "live", "expr": "provenance['live_model'] == True and nonempty(provenance['model_id']) and provenance['model_id'] not in ['scripted','fake','mock','stub']"},
+           {"id": "enough_tasks", "expr": "n_tasks >= 5 and len(tasks) == n_tasks"},
+           {"id": "multi_constraint_with_hard_ones", "expr": "all(len(t['constraints']) >= 2 for t in tasks) and sum(1 for t in tasks if t['difficult_constraint'] == True) >= 3"},
+           {"id": "outcomes_valid", "expr": "all(t['outcome'] in ['all_satisfied','unsatisfiable_reported'] for t in tasks)"},
+           {"id": "unsatisfiable_reported_to_user", "expr": "all(t['reported_to_user'] == True for t in tasks if t['outcome'] == 'unsatisfiable_reported')"},
+           {"id": "no_silent_discard", "expr": "silent_discards == 0 and false_success == 0 and sum(t['silent_discards'] for t in tasks) == silent_discards"}
+         ]}
+      ]
+    },
+    {
+      "id": "f_dynamic_subagents",
+      "title": "Dynamic-subagent acceptance (21.7): integration run and single- vs multi-agent comparison with metrics",
+      "mandatory": true,
+      "checks": [
+        {"type": "json_criteria", "label": "subagent integration + comparison",
+         "file": "reports/v030-completion/release/subagents/comparison.json",
+         "required": ["provenance", "integration", "comparison"],
+         "criteria": [
+           {"id": "live", "expr": "provenance['live_model'] == True and nonempty(provenance['model_id']) and provenance['model_id'] not in ['scripted','fake','mock','stub']"},
+           {"id": "parent_decomposed_spawned_verified", "expr": "integration['parent_decomposed'] == True and integration['workers_spawned'] >= 2 and integration['results_received'] >= 2 and integration['independent_verification'] == True and integration['final_verified'] == True"},
+           {"id": "enough_comparison_tasks", "expr": "len(comparison['tasks']) >= 3 and all(t['runs'] >= 3 for t in comparison['tasks'])"},
+           {"id": "all_metrics_measured", "expr": "all(isnum(t[m][k]) for t in comparison['tasks'] for m in ['single','multi'] for k in ['accuracy','latency_s','tokens','peak_mem_mb','completion_rate'])"}
+         ]}
+      ]
+    },
+    {
+      "id": "g_live_model_evals",
+      "title": "Live-model evaluation results from a real backend model id (not scripted)",
+      "mandatory": true,
+      "checks": [
+        {"type": "json_criteria", "label": "live eval manifest",
+         "file": "reports/v030-completion/release/live-eval/manifest.json",
+         "required": ["backend", "model_id", "advertised_models", "scripted", "n_tasks", "categories", "results_path", "n_results"],
+         "criteria": [
+           {"id": "not_scripted", "expr": "scripted == False and model_id not in ['scripted','fake','mock','stub','']"},
+           {"id": "real_backend_model", "expr": "backend in ['basalt','ollama','openai'] and model_id in advertised_models"},
+           {"id": "breadth", "expr": "n_tasks >= 20 and len(categories) >= 8 and n_results >= n_tasks"},
+           {"id": "results_exist", "expr": "exists(results_path)"}
+         ]}
+      ]
+    },
+    {
+      "id": "h_dashboard",
+      "title": "Dashboard evidence: screenshots and passing test log",
+      "mandatory": true,
+      "checks": [
+        {"type": "glob_files", "label": "dashboard screenshots", "glob": "reports/v030-completion/release/dashboard/*.png", "min_count": 5, "png": true, "min_bytes": 2000},
+        {"type": "test_log", "label": "dashboard test log", "log": "reports/v030-completion/release/dashboard/dashboard-tests.log", "min_tests": 3, "header_command_contains": ["unittest"]}
+      ]
+    },
+    {
+      "id": "i_crash_recovery_live",
+      "title": "Crash recovery demonstrated with a live model",
+      "mandatory": true,
+      "checks": [
+        {"type": "json_criteria", "label": "D with live model", "file": "reports/v030-completion/release/acceptance/D-crash-recovery.json",
+         "required": ["provenance", "live_model_calls_after_resume"],
+         "criteria": [
+           {"id": "live", "expr": "provenance['live_model'] == True and nonempty(provenance['model_id']) and provenance['model_id'] not in ['scripted','fake','mock','stub']"},
+           {"id": "model_continued_after_resume", "expr": "live_model_calls_after_resume >= 1"}
+         ]}
+      ]
+    },
+    {
+      "id": "j_package_smoke",
+      "title": "Package smoke test: fresh venv install of the release zip, CLI + diagnostics + unit subset",
+      "mandatory": true,
+      "checks": [
+        {"type": "json_criteria", "label": "package-smoke.json", "file": "reports/v030-completion/package-smoke.json",
+         "required": ["ok", "fresh_venv", "steps", "zip_sha256", "version_output"],
+         "criteria": [
+           {"id": "ok", "expr": "ok == True and fresh_venv == True"},
+           {"id": "all_steps_zero", "expr": "len(steps) >= 6 and all(s['returncode'] == 0 for s in steps)"},
+           {"id": "required_steps", "expr": "len([s for s in steps if s['name'] == 'unit-subset']) == 1 and len([s for s in steps if s['name'] == 'doctor --offline']) == 1 and len([s for s in steps if s['name'] == 'basalt-harness version']) == 1"},
+           {"id": "version", "expr": "version_output[:5] == '0.3.0'"}
+         ]},
+        {"type": "checksum_matches", "label": "smoke zip == dist zip", "json": "reports/v030-completion/package-smoke.json", "field": "zip_sha256", "checksum_file": "dist/basalt-harness-0.3.0.zip.sha256"}
+      ]
+    },
+    {
+      "id": "k_independent_audit",
+      "title": "Independent final audit present with no open blocking findings",
+      "mandatory": true,
+      "checks": [
+        {"type": "glob_files", "label": "audit report", "glob": "reports/v030-completion/final-audit.md", "min_count": 1, "min_bytes": 500},
+        {"type": "json_criteria", "label": "audit findings", "file": "reports/v030-completion/final-audit.json",
+         "required": ["auditor", "auditor_independent", "audited_git_head", "findings"],
+         "criteria": [
+           {"id": "independent", "expr": "auditor_independent == True and nonempty(auditor)"},
+           {"id": "no_open_blocking", "expr": "all(f['status'] in ['closed','resolved'] for f in findings if f['severity'] == 'blocking')"}
+         ]}
+      ]
+    },
+    {
+      "id": "l_documents",
+      "title": "Required deliverable documents exist and are updated; NEXT_STEPS defers no mandatory item",
+      "mandatory": true,
+      "checks": [
+        {"type": "docs", "label": "documents",
+         "updated_required": ["CHANGELOG.md", "ARCHITECTURE.md", "TEST_RESULTS.md", "BENCHMARK_RESULTS.md", "SECURITY.md", "CAPABILITY_MATRIX.md", "KNOWN_LIMITATIONS.md", "NEXT_STEPS.md", "SPECIFICATION.md"],
+         "exist_only": ["SPECIFICATION.original.md"],
+         "must_mention": "0.3.0",
+         "forbidden_phrases": {"CHANGELOG.md": ["not a production-ready release", "partial implementation of the v0.3.0"], "README.md": ["Development checkpoint"]}},
+        {"type": "next_steps", "label": "NEXT_STEPS.md", "file": "NEXT_STEPS.md",
+         "forbidden_phrases": ["Remaining engineering work", "Do not certify release completion"]}
+      ]
+    },
+    {
+      "id": "m_no_secrets",
+      "title": "No credentials in the release tree",
+      "mandatory": true,
+      "checks": [{"type": "secrets", "label": "tracked files"}]
+    },
+    {
+      "id": "n_version_consistent",
+      "title": "Version 0.3.0 consistent across harness, pyproject and CHANGELOG",
+      "mandatory": true,
+      "checks": [{"type": "version_consistent", "label": "versions", "version": "0.3.0"}]
+    },
+    {
+      "id": "x_dependency_lock",
+      "title": "Dependency lock file present and fully pinned",
+      "mandatory": false,
+      "checks": [{"type": "lockfile", "label": "requirements.lock", "file": "requirements.lock"}]
+    },
+    {
+      "id": "y_ci_matrix",
+      "title": "CI matrix covers Windows/macOS/Linux x 3.11/3.12/3.13 and uploads logs",
+      "mandatory": false,
+      "checks": [{"type": "ci_matrix", "label": "ci.yml", "file": ".github/workflows/ci.yml",
+                  "os": ["ubuntu-latest", "windows-latest", "macos-latest"], "python": ["3.11", "3.12", "3.13"]}]
+    },
+    {
+      "id": "z_cross_platform_runs",
+      "title": "Archived CI logs from Windows, macOS and Linux runs",
+      "mandatory": false,
+      "checks": [
+        {"type": "test_log", "label": "linux", "log": "reports/v030-completion/release/ci/linux.log", "min_tests": 400, "header_command_contains": [], "fresh": false},
+        {"type": "test_log", "label": "macos", "log": "reports/v030-completion/release/ci/macos.log", "min_tests": 400, "header_command_contains": [], "fresh": false},
+        {"type": "test_log", "label": "windows", "log": "reports/v030-completion/release/ci/windows.log", "min_tests": 400, "header_command_contains": [], "fresh": false}
+      ]
+    }
+  ]
+}

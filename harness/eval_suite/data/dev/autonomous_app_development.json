@@ -1,0 +1,236 @@
+[
+ {
+  "category": "autonomous_app_development",
+  "constraints": [
+   {
+    "id": "single_file",
+    "kind": "no_regex",
+    "text": "no external resources",
+    "value": "<script[^>]+src=|<link[^>]+href=\\\"http"
+   }
+  ],
+  "grader": {
+   "spec": {
+    "steps": [
+     {
+      "do": "click",
+      "selector": "#inc"
+     },
+     {
+      "do": "click",
+      "selector": "#inc"
+     },
+     {
+      "expect_text": [
+       "#count",
+       "2"
+      ]
+     },
+     {
+      "do": "click",
+      "selector": "#dec"
+     },
+     {
+      "do": "click",
+      "selector": "#dec"
+     },
+     {
+      "do": "click",
+      "selector": "#dec"
+     },
+     {
+      "expect_text": [
+       "#count",
+       "0"
+      ]
+     },
+     {
+      "do": "click",
+      "selector": "#inc"
+     },
+     {
+      "do": "click",
+      "selector": "#reset"
+     },
+     {
+      "expect_text": [
+       "#count",
+       "0"
+      ]
+     }
+    ]
+   },
+   "static": [
+    "id=[\"\\']count[\"\\']",
+    "id=[\"\\']inc[\"\\']",
+    "id=[\"\\']dec[\"\\']",
+    "id=[\"\\']reset[\"\\']"
+   ],
+   "type": "visual"
+  },
+  "id": "autonomous_app_development.d1",
+  "prompt": "Build a counter app as a single self-contained `index.html` (inline CSS and JavaScript, no external resources). It must have a `<span id=\"count\">` showing the current count (starts at 0), buttons `#inc`, `#dec`, `#reset`. The count must never go below 0. If you have file tools, create index.html in the workspace and check that it works. Otherwise reply with the full HTML in one ```html block.",
+  "requires": {
+   "tools": false
+  },
+  "split": "dev",
+  "tags": [
+   "app"
+  ],
+  "version": "1"
+ },
+ {
+  "category": "autonomous_app_development",
+  "constraints": [
+   {
+    "id": "single_file",
+    "kind": "no_regex",
+    "text": "no external resources",
+    "value": "<script[^>]+src=|<link[^>]+href=\\\"http"
+   }
+  ],
+  "grader": {
+   "spec": {
+    "steps": [
+     {
+      "do": "type",
+      "selector": "#new-task",
+      "text": "alpha"
+     },
+     {
+      "do": "click",
+      "selector": "#add"
+     },
+     {
+      "do": "type",
+      "selector": "#new-task",
+      "text": "beta"
+     },
+     {
+      "do": "click",
+      "selector": "#add"
+     },
+     {
+      "do": "click",
+      "selector": "#add"
+     },
+     {
+      "expect_count": [
+       "#list li",
+       2
+      ]
+     },
+     {
+      "expect_text": [
+       "#remaining",
+       "2"
+      ]
+     },
+     {
+      "do": "click",
+      "selector": "#list li:first-child .done"
+     },
+     {
+      "expect_text": [
+       "#remaining",
+       "1"
+      ]
+     },
+     {
+      "do": "click",
+      "selector": "#list li:first-child .delete"
+     },
+     {
+      "expect_count": [
+       "#list li",
+       1
+      ]
+     }
+    ]
+   },
+   "static": [
+    "id=[\"\\']new-task[\"\\']",
+    "id=[\"\\']add[\"\\']",
+    "id=[\"\\']list[\"\\']",
+    "id=[\"\\']remaining[\"\\']"
+   ],
+   "type": "visual"
+  },
+  "id": "autonomous_app_development.d2",
+  "prompt": "Build a to-do list as a single self-contained `index.html` (inline CSS and JavaScript, no external resources). Elements: text input `#new-task`, button `#add`, a `<ul id=\"list\">` containing one `<li>` per task, each li with a `<button class=\"delete\">` and a checkbox `<input type=\"checkbox\" class=\"done\">`; `<span id=\"remaining\">` shows the number of tasks NOT checked. Adding empty text must do nothing. If you have file tools, create index.html in the workspace and check that it works. Otherwise reply with the full HTML in one ```html block.",
+  "requires": {
+   "tools": false
+  },
+  "split": "dev",
+  "tags": [
+   "app"
+  ],
+  "version": "1"
+ },
+ {
+  "category": "autonomous_app_development",
+  "constraints": [
+   {
+    "id": "single_file",
+    "kind": "no_regex",
+    "text": "no external resources",
+    "value": "<script[^>]+src=|<link[^>]+href=\\\"http"
+   }
+  ],
+  "grader": {
+   "spec": {
+    "steps": [
+     {
+      "do": "type",
+      "selector": "#bill",
+      "text": "120"
+     },
+     {
+      "do": "type",
+      "selector": "#pct",
+      "text": "15"
+     },
+     {
+      "do": "type",
+      "selector": "#people",
+      "text": "3"
+     },
+     {
+      "expect_text": [
+       "#each",
+       "46.00"
+      ]
+     },
+     {
+      "do": "type",
+      "selector": "#people",
+      "text": "0"
+     },
+     {
+      "expect_text": [
+       "#each",
+       "Invalid"
+      ]
+     }
+    ]
+   },
+   "static": [
+    "id=[\"\\']bill[\"\\']",
+    "id=[\"\\']pct[\"\\']",
+    "id=[\"\\']people[\"\\']",
+    "id=[\"\\']each[\"\\']"
+   ],
+   "type": "visual"
+  },
+  "id": "autonomous_app_development.d3",
+  "prompt": "Build a tip calculator as a single self-contained `index.html` (inline CSS and JavaScript, no external resources). Inputs `#bill` (number), `#pct` (tip percent), `#people` (integer >= 1); an element `#each` showing the per-person total (bill plus tip, divided by people) formatted with exactly two decimals, updating live on input; if people < 1 show `Invalid`. If you have file tools, create index.html in the workspace and check that it works. Otherwise reply with the full HTML in one ```html block.",
+  "requires": {
+   "tools": false
+  },
+  "split": "dev",
+  "tags": [
+   "app"
+  ],
+  "version": "1"
+ }
+]

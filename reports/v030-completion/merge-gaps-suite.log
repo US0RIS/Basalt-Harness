@@ -1,0 +1,124 @@
+..............ss................ss......C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 409: 'Conflict'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 404: 'Not Found'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 400: 'Bad Request'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+.....C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\agents\store.py:61: ResourceWarning: unclosed <socket.socket fd=680, family=2, type=1, proto=0, laddr=('127.0.0.1', 64130)>
+  r = self.db.execute("SELECT * FROM agents WHERE id=?", (aid,)).fetchone()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...................................................C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:615: ResourceWarning: unclosed <socket.socket fd=2424, family=2, type=1, proto=0, laddr=('127.0.0.1', 62020)>
+  result = method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:615: ResourceWarning: unclosed <socket.socket fd=1892, family=2, type=1, proto=0, laddr=('127.0.0.1', 62032)>
+  result = method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...........C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py:1139: ResourceWarning: subprocess 632 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...ss................C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=2260, family=2, type=1, proto=0, laddr=('192.168.1.19', 54534), raddr=('192.168.1.19', 54535)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........................C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\basalt_backend.py:329: RuntimeWarning: configured num_ctx=524288 exceeds the engine --max-context=65536; clamping num_ctx to 65536
+  c = self._connect()
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 302: 'inference endpoint redirects are refused'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+.....C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 401: 'Unauthorized'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 403: 'Forbidden'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+.C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 404: 'Not Found'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+..............C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=2360, family=2, type=1, proto=0, laddr=('192.168.1.19', 61448), raddr=('192.168.1.19', 61449)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=1492, family=2, type=1, proto=0, laddr=('192.168.1.19', 50110), raddr=('192.168.1.19', 50111)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 400: 'Bad Request'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+.........................................................C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=864, family=2, type=1, proto=0, laddr=('192.168.1.19', 56702), raddr=('192.168.1.19', 56703)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000021419FBEF20>
+  end = _w(s, end).end()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\json\decoder.py:346: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Users\\emmet\\AppData\\Local\\Temp\\tmp7_1k5njk\\data\\events.jsonl' mode='a' encoding='utf-8'>
+  end = _w(s, end).end()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=832, family=2, type=1, proto=0, laddr=('192.168.1.19', 61477), raddr=('192.168.1.19', 61478)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=3292, family=2, type=1, proto=0, laddr=('192.168.1.19', 56060), raddr=('192.168.1.19', 56061)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=3304, family=2, type=1, proto=0, laddr=('192.168.1.19', 60936), raddr=('192.168.1.19', 60937)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=3096, family=2, type=1, proto=0, laddr=('192.168.1.19', 60960), raddr=('192.168.1.19', 60961)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=3488, family=2, type=1, proto=0, laddr=('192.168.1.19', 60528), raddr=('192.168.1.19', 60529)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=3676, family=2, type=1, proto=0, laddr=('192.168.1.19', 61541), raddr=('192.168.1.19', 61542)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=1728, family=2, type=1, proto=0, laddr=('192.168.1.19', 64655), raddr=('192.168.1.19', 64656)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=3796, family=2, type=1, proto=0, laddr=('192.168.1.19', 64677), raddr=('192.168.1.19', 64678)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=3828, family=2, type=1, proto=0, laddr=('192.168.1.19', 64696), raddr=('192.168.1.19', 64697)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=1556, family=2, type=1, proto=0, laddr=('192.168.1.19', 63490), raddr=('192.168.1.19', 63491)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=2972, family=2, type=1, proto=0, laddr=('192.168.1.19', 63510), raddr=('192.168.1.19', 63511)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=4048, family=2, type=1, proto=0, laddr=('192.168.1.19', 63531), raddr=('192.168.1.19', 63532)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=2372, family=2, type=1, proto=0, laddr=('192.168.1.19', 61790), raddr=('192.168.1.19', 61791)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=3672, family=2, type=1, proto=0, laddr=('192.168.1.19', 61808), raddr=('192.168.1.19', 61809)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=3088, family=2, type=1, proto=0, laddr=('192.168.1.19', 59694), raddr=('192.168.1.19', 59695)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=3384, family=2, type=1, proto=0, laddr=('192.168.1.19', 59713), raddr=('192.168.1.19', 59714)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 500: 'Internal Server Error'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+...................................C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=2812, family=2, type=1, proto=0, laddr=('192.168.1.19', 56346), raddr=('192.168.1.19', 56347)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......................................................................s.ssssssss..C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 413: 'Content Too Large'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+......C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=1668, family=2, type=1, proto=0, laddr=('192.168.1.19', 56761), raddr=('192.168.1.19', 56762)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=2184, family=2, type=1, proto=0, laddr=('192.168.1.19', 61462), raddr=('192.168.1.19', 61463)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................................C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\tests\test_security_paths.py:410: ResourceWarning: unclosed file <_io.BufferedReader name=4>
+  with DevServer(BASE, argv=[sys.executable, "-c", code], allow_command=True, ready_timeout=15):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................................................................................................C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:615: ResourceWarning: unclosed file <_io.BufferedReader name=4>
+  result = method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\traceback.py:271: ResourceWarning: unclosed file <_io.BufferedReader name=4>
+  tb.tb_frame.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.......................
+----------------------------------------------------------------------
+Ran 547 tests in 1129.769s
+
+OK (skipped=15)
+[31mrefusing to bind 0.0.0.0: set auth.allow_remote=true to expose the harness beyond this machine (and use auth.mode=required with keys).[0m

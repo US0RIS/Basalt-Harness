@@ -1,0 +1,70 @@
+name: Cross-platform tests
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  unittest:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ['3.11', '3.12', '3.13']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Install dependencies from the lock file
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.lock
+          python -m pip install -e .
+      - name: Install browser (best effort)
+        continue-on-error: true
+        run: python -m playwright install chromium
+      - name: Environment diagnostics
+        shell: bash
+        run: python -m harness doctor --offline --json | tee doctor-${{ matrix.os }}-${{ matrix.python }}.json
+      - name: Unit tests
+        shell: bash
+        run: |
+          mkdir -p ci-logs
+          set -o pipefail
+          {
+            echo "# command: python -m unittest discover -v"
+            echo "# git-head: ${GITHUB_SHA}"
+            echo "# python: ${{ matrix.python }} ${{ matrix.os }}"
+            python -m unittest discover -v 2>&1
+          } | tee ci-logs/unittest-${{ matrix.os }}-${{ matrix.python }}.log
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ matrix.os }}-${{ matrix.python }}
+          path: |
+            ci-logs/
+            doctor-*.json
+          if-no-files-found: warn
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: unittest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build release archive
+        run: python -m harness.release package
+      - name: Smoke-test the archive in a fresh venv
+        run: python -m harness.release smoke dist/basalt-harness-0.3.0.zip
+      - name: Upload package and smoke report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: |
+            dist/
+            reports/v030-completion/package-smoke.json

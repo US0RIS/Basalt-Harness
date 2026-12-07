@@ -1,0 +1,5973 @@
+[
+  {
+    "id": "S0.0-01",
+    "section": "0 Overview and objective",
+    "line": 3,
+    "text": "Continue developing the existing Basalt Harness v0.2.0 repository into an exceptionally capable, general-purpose local AI agent runtime.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S0.0-02",
+    "section": "0 Overview and objective",
+    "line": 3,
+    "text": "This is an implementation assignment, not a request for an architectural proposal, roadmap, mockup, or description of hypothetical functionality.",
+    "kind": "principle"
+  },
+  {
+    "id": "S0.0-03",
+    "section": "0 Overview and objective",
+    "line": 5,
+    "text": "Inspect the entire existing repository before making changes.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S0.0-04",
+    "section": "0 Overview and objective",
+    "line": 5,
+    "text": "Understand its architecture, implementation decisions, tests, documentation, limitations, and partially implemented features.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S0.0-05",
+    "section": "0 Overview and objective",
+    "line": 5,
+    "text": "Preserve existing working functionality and backward compatibility wherever reasonably possible.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S0.0-06",
+    "section": "0 Overview and objective",
+    "line": 7,
+    "text": "The overarching objective is to extract the maximum practical intelligence, reliability, autonomy, and computational efficiency from local language models, particularly Qwen4-35B-A3B running through Basalt.",
+    "kind": "principle"
+  },
+  {
+    "id": "S0.0-07",
+    "section": "0 Overview and objective",
+    "line": 9,
+    "text": "The harness must make the underlying model measurably more capable, rather than merely surrounding it with additional abstractions, prompts, and unnecessary inference calls.",
+    "kind": "principle"
+  },
+  {
+    "id": "S1.0-01",
+    "section": "1 Non-negotiable engineering principles",
+    "line": 13,
+    "text": "Implement actual working functionality; do not substitute interfaces, placeholders, mock implementations, or documentation for functional systems.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S1.0-02",
+    "section": "1 Non-negotiable engineering principles",
+    "line": 14,
+    "text": "Do not silently simplify, narrow, reinterpret, or abandon the original objective to make implementation easier.",
+    "kind": "principle"
+  },
+  {
+    "id": "S1.0-03",
+    "section": "1 Non-negotiable engineering principles",
+    "line": 15,
+    "text": "Optimize the implementation method, not the user's objective.",
+    "kind": "principle"
+  },
+  {
+    "id": "S1.0-04",
+    "section": "1 Non-negotiable engineering principles",
+    "line": 16,
+    "text": "Preserve all explicit requirements and constraints throughout autonomous execution.",
+    "kind": "principle"
+  },
+  {
+    "id": "S1.0-05",
+    "section": "1 Non-negotiable engineering principles",
+    "line": 17,
+    "text": "Never report a feature as complete unless its relevant execution path has been implemented and tested.",
+    "kind": "validation"
+  },
+  {
+    "id": "S1.0-06",
+    "section": "1 Non-negotiable engineering principles",
+    "line": 18,
+    "text": "Distinguish between implemented, unit-tested, integration-tested, live-model-tested, and production-validated functionality.",
+    "kind": "validation"
+  },
+  {
+    "id": "S1.0-07",
+    "section": "1 Non-negotiable engineering principles",
+    "line": 19,
+    "text": "Do not fabricate benchmark results, successful tool executions, test results, compatibility claims, or performance improvements.",
+    "kind": "principle"
+  },
+  {
+    "id": "S1.0-08",
+    "section": "1 Non-negotiable engineering principles",
+    "line": 20,
+    "text": "Do not use model-generated assertions as substitutes for independently observable evidence.",
+    "kind": "principle"
+  },
+  {
+    "id": "S1.0-09",
+    "section": "1 Non-negotiable engineering principles",
+    "line": 21,
+    "text": "Prefer measurable improvements over architectural complexity.",
+    "kind": "principle"
+  },
+  {
+    "id": "S1.0-10",
+    "section": "1 Non-negotiable engineering principles",
+    "line": 22,
+    "text": "Avoid excessive abstraction, unnecessary dependencies, duplicated infrastructure, and speculative features that do not integrate with the actual execution path.",
+    "kind": "principle"
+  },
+  {
+    "id": "S1.0-11",
+    "section": "1 Non-negotiable engineering principles",
+    "line": 23,
+    "text": "Preserve model intelligence when optimizing inference.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S1.0-12",
+    "section": "1 Non-negotiable engineering principles",
+    "line": 23,
+    "text": "Any optimization that changes model behavior must be explicitly identified and independently configurable.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S1.0-13",
+    "section": "1 Non-negotiable engineering principles",
+    "line": 24,
+    "text": "Continue working autonomously through implementation, testing, debugging, and repair rather than stopping after generating a plan.",
+    "kind": "principle"
+  },
+  {
+    "id": "S1.0-14",
+    "section": "1 Non-negotiable engineering principles",
+    "line": 25,
+    "text": "If an objective cannot be completed, report precisely what remains incomplete and why.",
+    "kind": "principle"
+  },
+  {
+    "id": "S1.0-15",
+    "section": "1 Non-negotiable engineering principles",
+    "line": 25,
+    "text": "Partial success against the actual objective is preferable to apparent success against a reduced objective.",
+    "kind": "principle"
+  },
+  {
+    "id": "S2.0-01",
+    "section": "2 Audit and repair the existing implementation",
+    "line": 29,
+    "text": "Perform a comprehensive audit of v0.2.0 before adding substantial new functionality.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.0-02",
+    "section": "2 Audit and repair the existing implementation",
+    "line": 31,
+    "text": "Investigate and correct the following previously identified deficiencies.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.1-01",
+    "section": "2.1 Evaluation sandbox bypass",
+    "line": 37,
+    "text": "Python's isolated mode is not a security boundary.",
+    "kind": "principle"
+  },
+  {
+    "id": "S2.1-02",
+    "section": "2.1 Evaluation sandbox bypass",
+    "line": 41,
+    "text": "Route all evaluation execution through the same enforceable sandbox providers used for ordinary agent execution.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.1-03",
+    "section": "2.1 Evaluation sandbox bypass",
+    "line": 42,
+    "text": "Apply filesystem, process, network, resource, and execution-time restrictions.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.1-04",
+    "section": "2.1 Evaluation sandbox bypass",
+    "line": 43,
+    "text": "Prevent evaluation code from accessing credentials, environment secrets, unrelated user files, host configuration, and privileged resources.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.1-05",
+    "section": "2.1 Evaluation sandbox bypass",
+    "line": 44,
+    "text": "Prevent unapproved subprocess creation and network communication.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.1-06",
+    "section": "2.1 Evaluation sandbox bypass",
+    "line": 45,
+    "text": "Audit every other execution path for equivalent bypasses.",
+    "kind": "validation"
+  },
+  {
+    "id": "S2.1-07",
+    "section": "2.1 Evaluation sandbox bypass",
+    "line": 46,
+    "text": "Ensure generated tests, verification programs, plugins, browser scripts, build commands, and imported code cannot bypass the configured security policy.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.1-08",
+    "section": "2.1 Evaluation sandbox bypass",
+    "line": 47,
+    "text": "Fail closed when the requested isolation guarantees cannot be provided.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.1-09",
+    "section": "2.1 Evaluation sandbox bypass",
+    "line": 48,
+    "text": "Add regression tests that attempt to violate each security boundary.",
+    "kind": "validation"
+  },
+  {
+    "id": "S2.1-10",
+    "section": "2.1 Evaluation sandbox bypass",
+    "line": 50,
+    "text": "Do not claim that a Python subprocess, working-directory restriction, environment-variable filter, or command denylist constitutes strong isolation.",
+    "kind": "principle"
+  },
+  {
+    "id": "S2.2-01",
+    "section": "2.2 Incomplete visual feedback loop",
+    "line": 56,
+    "text": "Implement a complete end-to-end visual perception and debugging pipeline.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.2-02",
+    "section": "2.2 Incomplete visual feedback loop",
+    "line": 60,
+    "text": "The model must be able to: create or modify an application.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.2-03",
+    "section": "2.2 Incomplete visual feedback loop",
+    "line": 61,
+    "text": "The model must be able to: start the application.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.2-04",
+    "section": "2.2 Incomplete visual feedback loop",
+    "line": 62,
+    "text": "The model must be able to: open the application in a browser.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.2-05",
+    "section": "2.2 Incomplete visual feedback loop",
+    "line": 63,
+    "text": "The model must be able to: inspect its rendered appearance.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.2-06",
+    "section": "2.2 Incomplete visual feedback loop",
+    "line": 64,
+    "text": "The model must be able to: receive screenshots as native visual inputs.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.2-07",
+    "section": "2.2 Incomplete visual feedback loop",
+    "line": 65,
+    "text": "The model must be able to: identify visual and functional defects.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.2-08",
+    "section": "2.2 Incomplete visual feedback loop",
+    "line": 66,
+    "text": "The model must be able to: interact with the application.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.2-09",
+    "section": "2.2 Incomplete visual feedback loop",
+    "line": 67,
+    "text": "The model must be able to: modify its implementation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.2-10",
+    "section": "2.2 Incomplete visual feedback loop",
+    "line": 68,
+    "text": "The model must be able to: render the updated application.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.2-11",
+    "section": "2.2 Incomplete visual feedback loop",
+    "line": 69,
+    "text": "The model must be able to: verify that the changes resolved the identified defects.",
+    "kind": "validation"
+  },
+  {
+    "id": "S2.2-12",
+    "section": "2.2 Incomplete visual feedback loop",
+    "line": 70,
+    "text": "The model must be able to: repeat autonomously until the objective is satisfied or a legitimate stopping condition is reached.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.2-13",
+    "section": "2.2 Incomplete visual feedback loop",
+    "line": 72,
+    "text": "A screenshot path, filename, OCR transcription, DOM dump, or textual description is not equivalent to delivering the image to a vision-capable model.",
+    "kind": "principle"
+  },
+  {
+    "id": "S2.3-01",
+    "section": "2.3 Browser security",
+    "line": 76,
+    "text": "Audit the browser networking implementation, particularly the potential DNS-rebinding vulnerability caused by validating a hostname's resolved address without guaranteeing that Chromium subsequently connects to the validated address.",
+    "kind": "validation"
+  },
+  {
+    "id": "S2.3-02",
+    "section": "2.3 Browser security",
+    "line": 78,
+    "text": "Implement enforceable network isolation using appropriate browser, proxy, container, or operating-system mechanisms.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.3-03",
+    "section": "2.3 Browser security",
+    "line": 82,
+    "text": "Address DNS rebinding.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.3-04",
+    "section": "2.3 Browser security",
+    "line": 83,
+    "text": "Address redirect chains.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.3-05",
+    "section": "2.3 Browser security",
+    "line": 84,
+    "text": "Address private and loopback network access.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.3-06",
+    "section": "2.3 Browser security",
+    "line": 85,
+    "text": "Address cloud metadata endpoints.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.3-07",
+    "section": "2.3 Browser security",
+    "line": 86,
+    "text": "Address IPv4 and IPv6 address representations.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.3-08",
+    "section": "2.3 Browser security",
+    "line": 87,
+    "text": "Address WebSockets.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.3-09",
+    "section": "2.3 Browser security",
+    "line": 88,
+    "text": "Address browser subresources.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.3-10",
+    "section": "2.3 Browser security",
+    "line": 89,
+    "text": "Address service workers.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.3-11",
+    "section": "2.3 Browser security",
+    "line": 90,
+    "text": "Address downloads.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.3-12",
+    "section": "2.3 Browser security",
+    "line": 91,
+    "text": "Address local file access.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.3-13",
+    "section": "2.3 Browser security",
+    "line": 92,
+    "text": "Address browser extensions.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.3-14",
+    "section": "2.3 Browser security",
+    "line": 93,
+    "text": "Address cross-origin requests.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.3-15",
+    "section": "2.3 Browser security",
+    "line": 94,
+    "text": "Address credential leakage.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.3-16",
+    "section": "2.3 Browser security",
+    "line": 95,
+    "text": "Address untrusted webpage instructions and prompt injection.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.3-17",
+    "section": "2.3 Browser security",
+    "line": 97,
+    "text": "Provide a separate, explicitly authorized mechanism for inspecting applications hosted locally by the agent.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.4-01",
+    "section": "2.4 Native Windows isolation",
+    "line": 101,
+    "text": "The harness must support Windows as a first-class platform.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.4-02",
+    "section": "2.4 Native Windows isolation",
+    "line": 103,
+    "text": "The current restricted execution provider must not be represented as strong Windows isolation if it cannot enforce that guarantee.",
+    "kind": "principle"
+  },
+  {
+    "id": "S2.4-03",
+    "section": "2.4 Native Windows isolation",
+    "line": 107,
+    "text": "Investigate and implement Windows Job Objects.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.4-04",
+    "section": "2.4 Native Windows isolation",
+    "line": 108,
+    "text": "Investigate and implement restricted access tokens.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.4-05",
+    "section": "2.4 Native Windows isolation",
+    "line": 109,
+    "text": "Investigate and implement AppContainer or equivalent isolation mechanisms.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.4-06",
+    "section": "2.4 Native Windows isolation",
+    "line": 110,
+    "text": "Investigate and implement filesystem ACL restrictions.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.4-07",
+    "section": "2.4 Native Windows isolation",
+    "line": 111,
+    "text": "Investigate and implement process-tree containment.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.4-08",
+    "section": "2.4 Native Windows isolation",
+    "line": 112,
+    "text": "Investigate and implement network isolation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.4-09",
+    "section": "2.4 Native Windows isolation",
+    "line": 113,
+    "text": "Investigate and implement Windows Sandbox where applicable.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.4-10",
+    "section": "2.4 Native Windows isolation",
+    "line": 114,
+    "text": "Investigate and implement Docker Desktop.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.4-11",
+    "section": "2.4 Native Windows isolation",
+    "line": 115,
+    "text": "Investigate and implement WSL2-backed execution.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.4-12",
+    "section": "2.4 Native Windows isolation",
+    "line": 116,
+    "text": "Investigate and implement Hyper-V-backed isolation where available.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.4-13",
+    "section": "2.4 Native Windows isolation",
+    "line": 118,
+    "text": "Distinguish resource containment from actual security isolation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.4-14",
+    "section": "2.4 Native Windows isolation",
+    "line": 120,
+    "text": "Provide a capability-detection system that determines which guarantees the current environment can enforce.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.4-15",
+    "section": "2.4 Native Windows isolation",
+    "line": 122,
+    "text": "If strong isolation is unavailable, require explicit authorization for unsafe execution rather than silently weakening the security policy.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.5-01",
+    "section": "2.5 Existing test reliability",
+    "line": 128,
+    "text": "Investigate all discrepancies.",
+    "kind": "validation"
+  },
+  {
+    "id": "S2.5-02",
+    "section": "2.5 Existing test reliability",
+    "line": 130,
+    "text": "Run the complete existing test suite.",
+    "kind": "validation"
+  },
+  {
+    "id": "S2.5-03",
+    "section": "2.5 Existing test reliability",
+    "line": 131,
+    "text": "Identify platform-specific failures.",
+    "kind": "validation"
+  },
+  {
+    "id": "S2.5-04",
+    "section": "2.5 Existing test reliability",
+    "line": 132,
+    "text": "Correct brittle assumptions.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.5-05",
+    "section": "2.5 Existing test reliability",
+    "line": 133,
+    "text": "Remove inappropriate dependence on machine-specific paths.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.5-06",
+    "section": "2.5 Existing test reliability",
+    "line": 134,
+    "text": "Make temporary resources deterministic and properly isolated.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.5-07",
+    "section": "2.5 Existing test reliability",
+    "line": 135,
+    "text": "Correct dependency declarations.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S2.5-08",
+    "section": "2.5 Existing test reliability",
+    "line": 136,
+    "text": "Distinguish missing optional dependencies from actual implementation failures.",
+    "kind": "validation"
+  },
+  {
+    "id": "S2.5-09",
+    "section": "2.5 Existing test reliability",
+    "line": 137,
+    "text": "Ensure that tests do not pass merely because the relevant functionality was mocked away.",
+    "kind": "validation"
+  },
+  {
+    "id": "S2.5-10",
+    "section": "2.5 Existing test reliability",
+    "line": 138,
+    "text": "Add reproducible Windows, macOS, and Linux CI configurations.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S2.5-11",
+    "section": "2.5 Existing test reliability",
+    "line": 139,
+    "text": "Document every remaining failure or skip.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S2.5-12",
+    "section": "2.5 Existing test reliability",
+    "line": 141,
+    "text": "Do not modify tests merely to make them pass. Preserve their intended assertions.",
+    "kind": "principle"
+  },
+  {
+    "id": "S3.0-01",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 145,
+    "text": "Implement a first-class Basalt backend rather than treating Basalt exclusively as a generic OpenAI-compatible server.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.0-02",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 149,
+    "text": "Target platform: Windows 11.",
+    "kind": "validation"
+  },
+  {
+    "id": "S3.0-03",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 150,
+    "text": "Target hardware: NVIDIA RTX 5080 with 16 GB VRAM.",
+    "kind": "validation"
+  },
+  {
+    "id": "S3.0-04",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 151,
+    "text": "Target hardware: AMD Ryzen 9 9950X3D, 16 physical cores.",
+    "kind": "validation"
+  },
+  {
+    "id": "S3.0-05",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 152,
+    "text": "Target hardware: 64 GB system RAM.",
+    "kind": "validation"
+  },
+  {
+    "id": "S3.0-06",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 153,
+    "text": "Target hardware: PCIe 5.0 x8 GPU connection.",
+    "kind": "validation"
+  },
+  {
+    "id": "S3.0-07",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 154,
+    "text": "Target hardware: approximately 69.4 GB/s measured RAM read bandwidth.",
+    "kind": "validation"
+  },
+  {
+    "id": "S3.0-08",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 155,
+    "text": "Target hardware: approximately 28.9 GB/s measured host-to-GPU bandwidth.",
+    "kind": "validation"
+  },
+  {
+    "id": "S3.0-09",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 156,
+    "text": "Target software: CUDA 13.4.",
+    "kind": "validation"
+  },
+  {
+    "id": "S3.0-10",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 157,
+    "text": "Target build: native Blackwell SM 120 Basalt build.",
+    "kind": "validation"
+  },
+  {
+    "id": "S3.0-11",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 158,
+    "text": "Target model: Qwen4-35B-A3B NVFP4 model.",
+    "kind": "validation"
+  },
+  {
+    "id": "S3.0-12",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 159,
+    "text": "Model package at C:\\Basalt\\models\\Qwen4-35B-A3B-NVFP4.basalt.",
+    "kind": "validation"
+  },
+  {
+    "id": "S3.0-13",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 160,
+    "text": "Basalt repository at C:\\Basalt\\engine.",
+    "kind": "validation"
+  },
+  {
+    "id": "S3.0-14",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 161,
+    "text": "Basalt executables at C:\\Basalt\\engine\\bin.",
+    "kind": "validation"
+  },
+  {
+    "id": "S3.0-15",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 162,
+    "text": "Python environment at C:\\Basalt\\.venv.",
+    "kind": "validation"
+  },
+  {
+    "id": "S3.0-16",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 166,
+    "text": "Reference measurement (operator-supplied): conversation at 273.2 tokens/second.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.0-17",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 167,
+    "text": "Reference measurement (operator-supplied): prose at 245.8 tokens/second.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.0-18",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 168,
+    "text": "Reference measurement (operator-supplied): structured output at 667.7 tokens/second.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.0-19",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 169,
+    "text": "Reference measurement (operator-supplied): model initialization of approximately 11 seconds.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.0-20",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 171,
+    "text": "These are reference measurements supplied by the operator, not results generated by the harness.",
+    "kind": "principle"
+  },
+  {
+    "id": "S3.0-21",
+    "section": "3 Dedicated native Basalt integration (target environment and reference measurements)",
+    "line": 171,
+    "text": "Do not assume reference short-context benchmark results generalize to long-context workloads.",
+    "kind": "principle"
+  },
+  {
+    "id": "S3.1-01",
+    "section": "3.1 Backend capabilities",
+    "line": 175,
+    "text": "Inspect the actual installed Basalt version, executable help, API behavior, source code, and documentation before implementing integration.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-02",
+    "section": "3.1 Backend capabilities",
+    "line": 177,
+    "text": "Do not invent unsupported command-line flags, endpoints, telemetry fields, or configuration options.",
+    "kind": "principle"
+  },
+  {
+    "id": "S3.1-03",
+    "section": "3.1 Backend capabilities",
+    "line": 181,
+    "text": "Support Basalt model discovery.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-04",
+    "section": "3.1 Backend capabilities",
+    "line": 182,
+    "text": "Support Basalt server lifecycle management.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-05",
+    "section": "3.1 Backend capabilities",
+    "line": 183,
+    "text": "Support Basalt native model loading.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-06",
+    "section": "3.1 Backend capabilities",
+    "line": 184,
+    "text": "Support Basalt streaming generation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-07",
+    "section": "3.1 Backend capabilities",
+    "line": 185,
+    "text": "Support Basalt native token counting.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-08",
+    "section": "3.1 Backend capabilities",
+    "line": 186,
+    "text": "Support Basalt chat-template handling.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-09",
+    "section": "3.1 Backend capabilities",
+    "line": 187,
+    "text": "Support Basalt structured outputs.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-10",
+    "section": "3.1 Backend capabilities",
+    "line": 188,
+    "text": "Support Basalt tool calling.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-11",
+    "section": "3.1 Backend capabilities",
+    "line": 189,
+    "text": "Support Basalt multimodal requests.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-12",
+    "section": "3.1 Backend capabilities",
+    "line": 190,
+    "text": "Support Basalt reasoning-channel handling.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-13",
+    "section": "3.1 Backend capabilities",
+    "line": 191,
+    "text": "Support Basalt generation cancellation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-14",
+    "section": "3.1 Backend capabilities",
+    "line": 192,
+    "text": "Support Basalt session identification.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-15",
+    "section": "3.1 Backend capabilities",
+    "line": 193,
+    "text": "Support Basalt context-cache reuse.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-16",
+    "section": "3.1 Backend capabilities",
+    "line": 194,
+    "text": "Support Basalt prefix caching.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-17",
+    "section": "3.1 Backend capabilities",
+    "line": 195,
+    "text": "Support Basalt context capacity detection.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-18",
+    "section": "3.1 Backend capabilities",
+    "line": 196,
+    "text": "Support Basalt speculative decoding configuration.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-19",
+    "section": "3.1 Backend capabilities",
+    "line": 197,
+    "text": "Support Basalt expert-cache configuration.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-20",
+    "section": "3.1 Backend capabilities",
+    "line": 198,
+    "text": "Support Basalt resident expert storage.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-21",
+    "section": "3.1 Backend capabilities",
+    "line": 199,
+    "text": "Support Basalt SSD-backed n-gram embeddings.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-22",
+    "section": "3.1 Backend capabilities",
+    "line": 200,
+    "text": "Support Basalt GPU and CPU resource allocation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-23",
+    "section": "3.1 Backend capabilities",
+    "line": 201,
+    "text": "Support Basalt quantized KV caches.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-24",
+    "section": "3.1 Backend capabilities",
+    "line": 202,
+    "text": "Support Basalt inference telemetry.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-25",
+    "section": "3.1 Backend capabilities",
+    "line": 203,
+    "text": "Support Basalt graceful shutdown and recovery.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-26",
+    "section": "3.1 Backend capabilities",
+    "line": 205,
+    "text": "Where a capability is unavailable through the public API, investigate supported alternatives or implement an explicitly optional integration layer.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.1-27",
+    "section": "3.1 Backend capabilities",
+    "line": 205,
+    "text": "Do not misrepresent unsupported functionality.",
+    "kind": "principle"
+  },
+  {
+    "id": "S3.2-01",
+    "section": "3.2 Backend lifecycle management",
+    "line": 211,
+    "text": "The harness must be able to connect to an existing Basalt server.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.2-02",
+    "section": "3.2 Backend lifecycle management",
+    "line": 212,
+    "text": "The harness must be able to detect compatible local installations.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.2-03",
+    "section": "3.2 Backend lifecycle management",
+    "line": 213,
+    "text": "The harness must be able to start a server when authorized.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.2-04",
+    "section": "3.2 Backend lifecycle management",
+    "line": 214,
+    "text": "The harness must be able to select a compatible model.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.2-05",
+    "section": "3.2 Backend lifecycle management",
+    "line": 215,
+    "text": "The harness must be able to validate configuration before launch.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.2-06",
+    "section": "3.2 Backend lifecycle management",
+    "line": 216,
+    "text": "The harness must be able to detect occupied ports.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.2-07",
+    "section": "3.2 Backend lifecycle management",
+    "line": 217,
+    "text": "The harness must be able to monitor server health.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.2-08",
+    "section": "3.2 Backend lifecycle management",
+    "line": 218,
+    "text": "The harness must be able to detect crashes and out-of-memory conditions.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.2-09",
+    "section": "3.2 Backend lifecycle management",
+    "line": 219,
+    "text": "The harness must be able to restart failed inference processes.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.2-10",
+    "section": "3.2 Backend lifecycle management",
+    "line": 220,
+    "text": "The harness must be able to resume interrupted agent jobs.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.2-11",
+    "section": "3.2 Backend lifecycle management",
+    "line": 221,
+    "text": "The harness must be able to preserve session and cache state where supported.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.2-12",
+    "section": "3.2 Backend lifecycle management",
+    "line": 222,
+    "text": "The harness must avoid terminating inference processes it does not own without authorization.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.2-13",
+    "section": "3.2 Backend lifecycle management",
+    "line": 224,
+    "text": "Provide a clear distinction between managed and externally managed inference servers.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S3.3-01",
+    "section": "3.3 Performance telemetry",
+    "line": 228,
+    "text": "Collect actual available measurements for the telemetry listed below.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-02",
+    "section": "3.3 Performance telemetry",
+    "line": 230,
+    "text": "Measure prompt processing speed.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-03",
+    "section": "3.3 Performance telemetry",
+    "line": 231,
+    "text": "Measure decode speed.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-04",
+    "section": "3.3 Performance telemetry",
+    "line": 232,
+    "text": "Measure time to first token.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-05",
+    "section": "3.3 Performance telemetry",
+    "line": 233,
+    "text": "Measure inter-token latency.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-06",
+    "section": "3.3 Performance telemetry",
+    "line": 234,
+    "text": "Measure speculative acceptance rate.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-07",
+    "section": "3.3 Performance telemetry",
+    "line": 235,
+    "text": "Measure average accepted draft length.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-08",
+    "section": "3.3 Performance telemetry",
+    "line": 236,
+    "text": "Measure context length.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-09",
+    "section": "3.3 Performance telemetry",
+    "line": 237,
+    "text": "Measure cache utilization.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-10",
+    "section": "3.3 Performance telemetry",
+    "line": 238,
+    "text": "Measure cache hits and misses.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-11",
+    "section": "3.3 Performance telemetry",
+    "line": 239,
+    "text": "Measure expert-cache behavior.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-12",
+    "section": "3.3 Performance telemetry",
+    "line": 240,
+    "text": "Measure GPU utilization.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-13",
+    "section": "3.3 Performance telemetry",
+    "line": 241,
+    "text": "Measure VRAM allocation.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-14",
+    "section": "3.3 Performance telemetry",
+    "line": 242,
+    "text": "Measure system RAM allocation.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-15",
+    "section": "3.3 Performance telemetry",
+    "line": 243,
+    "text": "Measure CPU utilization.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-16",
+    "section": "3.3 Performance telemetry",
+    "line": 244,
+    "text": "Measure PCIe transfer activity where measurable.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-17",
+    "section": "3.3 Performance telemetry",
+    "line": 245,
+    "text": "Measure tool execution time.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-18",
+    "section": "3.3 Performance telemetry",
+    "line": 246,
+    "text": "Measure queue latency.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-19",
+    "section": "3.3 Performance telemetry",
+    "line": 247,
+    "text": "Measure end-to-end task latency.",
+    "kind": "metric"
+  },
+  {
+    "id": "S3.3-20",
+    "section": "3.3 Performance telemetry",
+    "line": 249,
+    "text": "Distinguish directly measured values from estimates.",
+    "kind": "validation"
+  },
+  {
+    "id": "S3.3-21",
+    "section": "3.3 Performance telemetry",
+    "line": 251,
+    "text": "Expose telemetry through the API, logs, evaluation framework, and dashboard.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S4.0-01",
+    "section": "4 Cache-aware context architecture",
+    "line": 255,
+    "text": "Context management must become a core performance feature rather than a basic truncation mechanism.",
+    "kind": "principle"
+  },
+  {
+    "id": "S4.0-02",
+    "section": "4 Cache-aware context architecture",
+    "line": 257,
+    "text": "The harness should be capable of managing tasks with hundreds of thousands of tokens of accumulated working context while avoiding unnecessary repeated prefill.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-03",
+    "section": "4 Cache-aware context architecture",
+    "line": 261,
+    "text": "Implement stable system-prompt prefixes.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-04",
+    "section": "4 Cache-aware context architecture",
+    "line": 262,
+    "text": "Implement stable tool definitions.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-05",
+    "section": "4 Cache-aware context architecture",
+    "line": 263,
+    "text": "Implement cache-aware message construction.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-06",
+    "section": "4 Cache-aware context architecture",
+    "line": 264,
+    "text": "Implement persistent session identifiers.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-07",
+    "section": "4 Cache-aware context architecture",
+    "line": 265,
+    "text": "Implement incremental context updates.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-08",
+    "section": "4 Cache-aware context architecture",
+    "line": 266,
+    "text": "Implement prefix reuse across compatible requests.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-09",
+    "section": "4 Cache-aware context architecture",
+    "line": 267,
+    "text": "Implement native tokenizer-based accounting.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-10",
+    "section": "4 Cache-aware context architecture",
+    "line": 268,
+    "text": "Implement context-budget prediction before inference.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-11",
+    "section": "4 Cache-aware context architecture",
+    "line": 269,
+    "text": "Implement structured task-state preservation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-12",
+    "section": "4 Cache-aware context architecture",
+    "line": 270,
+    "text": "Implement hierarchical conversation compression.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-13",
+    "section": "4 Cache-aware context architecture",
+    "line": 271,
+    "text": "Implement selective tool-output compression.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-14",
+    "section": "4 Cache-aware context architecture",
+    "line": 272,
+    "text": "Use artifact references instead of repeated full artifact insertion.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-15",
+    "section": "4 Cache-aware context architecture",
+    "line": 273,
+    "text": "Implement retrieval of omitted context on demand.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-16",
+    "section": "4 Cache-aware context architecture",
+    "line": 274,
+    "text": "Implement context deduplication.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-17",
+    "section": "4 Cache-aware context architecture",
+    "line": 275,
+    "text": "Implement dependency-aware context selection.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-18",
+    "section": "4 Cache-aware context architecture",
+    "line": 276,
+    "text": "Explicitly preserve unresolved requirements.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-19",
+    "section": "4 Cache-aware context architecture",
+    "line": 277,
+    "text": "Implement context provenance and source tracking.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.0-20",
+    "section": "4 Cache-aware context architecture",
+    "line": 279,
+    "text": "Do not rewrite the entire conversation on every iteration when an incremental update is sufficient.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.1-01",
+    "section": "4.1 Loss-aware compression",
+    "line": 285,
+    "text": "Compression must not silently discard user requirements.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.1-02",
+    "section": "4.1 Loss-aware compression",
+    "line": 286,
+    "text": "Compression must not silently discard exact constraints.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.1-03",
+    "section": "4.1 Loss-aware compression",
+    "line": 287,
+    "text": "Compression must not silently discard prior decisions.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.1-04",
+    "section": "4.1 Loss-aware compression",
+    "line": 288,
+    "text": "Compression must not silently discard unresolved questions.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.1-05",
+    "section": "4.1 Loss-aware compression",
+    "line": 289,
+    "text": "Compression must not silently discard verification failures.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.1-06",
+    "section": "4.1 Loss-aware compression",
+    "line": 290,
+    "text": "Compression must not silently discard relevant code changes.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.1-07",
+    "section": "4.1 Loss-aware compression",
+    "line": 291,
+    "text": "Compression must not silently discard important numerical values.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.1-08",
+    "section": "4.1 Loss-aware compression",
+    "line": 292,
+    "text": "Compression must not silently discard security restrictions.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.1-09",
+    "section": "4.1 Loss-aware compression",
+    "line": 293,
+    "text": "Compression must not silently discard tool results necessary for correctness.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.1-10",
+    "section": "4.1 Loss-aware compression",
+    "line": 294,
+    "text": "Compression must not silently discard previously rejected approaches and the reasons for rejecting them.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.1-11",
+    "section": "4.1 Loss-aware compression",
+    "line": 296,
+    "text": "Maintain a durable canonical task state outside the transient model context.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.1-12",
+    "section": "4.1 Loss-aware compression",
+    "line": 298,
+    "text": "Implement mechanisms for detecting when compressed context has become insufficient and retrieving the original evidence.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S4.2-01",
+    "section": "4.2 Context benchmarking",
+    "line": 302,
+    "text": "Measure actual behavior at each context size listed below.",
+    "kind": "validation"
+  },
+  {
+    "id": "S4.2-02",
+    "section": "4.2 Context benchmarking",
+    "line": 304,
+    "text": "Measure actual behavior at 8K context.",
+    "kind": "metric"
+  },
+  {
+    "id": "S4.2-03",
+    "section": "4.2 Context benchmarking",
+    "line": 305,
+    "text": "Measure actual behavior at 16K context.",
+    "kind": "metric"
+  },
+  {
+    "id": "S4.2-04",
+    "section": "4.2 Context benchmarking",
+    "line": 306,
+    "text": "Measure actual behavior at 32K context.",
+    "kind": "metric"
+  },
+  {
+    "id": "S4.2-05",
+    "section": "4.2 Context benchmarking",
+    "line": 307,
+    "text": "Measure actual behavior at 64K context.",
+    "kind": "metric"
+  },
+  {
+    "id": "S4.2-06",
+    "section": "4.2 Context benchmarking",
+    "line": 308,
+    "text": "Measure actual behavior at 128K context.",
+    "kind": "metric"
+  },
+  {
+    "id": "S4.2-07",
+    "section": "4.2 Context benchmarking",
+    "line": 309,
+    "text": "Measure actual behavior at 256K context.",
+    "kind": "metric"
+  },
+  {
+    "id": "S4.2-08",
+    "section": "4.2 Context benchmarking",
+    "line": 310,
+    "text": "Measure actual behavior at 512K context where supported.",
+    "kind": "metric"
+  },
+  {
+    "id": "S4.2-09",
+    "section": "4.2 Context benchmarking",
+    "line": 314,
+    "text": "For each context size, measure initial prefill.",
+    "kind": "metric"
+  },
+  {
+    "id": "S4.2-10",
+    "section": "4.2 Context benchmarking",
+    "line": 315,
+    "text": "For each context size, measure incremental prefill.",
+    "kind": "metric"
+  },
+  {
+    "id": "S4.2-11",
+    "section": "4.2 Context benchmarking",
+    "line": 316,
+    "text": "For each context size, measure sustained decode speed.",
+    "kind": "metric"
+  },
+  {
+    "id": "S4.2-12",
+    "section": "4.2 Context benchmarking",
+    "line": 317,
+    "text": "For each context size, measure memory consumption.",
+    "kind": "metric"
+  },
+  {
+    "id": "S4.2-13",
+    "section": "4.2 Context benchmarking",
+    "line": 318,
+    "text": "For each context size, measure cache reuse.",
+    "kind": "metric"
+  },
+  {
+    "id": "S4.2-14",
+    "section": "4.2 Context benchmarking",
+    "line": 319,
+    "text": "For each context size, measure retrieval accuracy.",
+    "kind": "metric"
+  },
+  {
+    "id": "S4.2-15",
+    "section": "4.2 Context benchmarking",
+    "line": 320,
+    "text": "For each context size, measure instruction retention.",
+    "kind": "metric"
+  },
+  {
+    "id": "S4.2-16",
+    "section": "4.2 Context benchmarking",
+    "line": 321,
+    "text": "For each context size, measure long-range reasoning accuracy.",
+    "kind": "metric"
+  },
+  {
+    "id": "S4.2-17",
+    "section": "4.2 Context benchmarking",
+    "line": 322,
+    "text": "For each context size, measure tool-call reliability.",
+    "kind": "metric"
+  },
+  {
+    "id": "S4.2-18",
+    "section": "4.2 Context benchmarking",
+    "line": 323,
+    "text": "For each context size, measure end-to-end agent performance.",
+    "kind": "metric"
+  },
+  {
+    "id": "S4.2-19",
+    "section": "4.2 Context benchmarking",
+    "line": 325,
+    "text": "Do not equate a configured maximum context window with demonstrated usable context capacity.",
+    "kind": "principle"
+  },
+  {
+    "id": "S5.0-01",
+    "section": "5 Complete autonomous visual development environment",
+    "line": 329,
+    "text": "Implement a development environment capable of reproducing and exceeding sophisticated autonomous coding demonstrations.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.0-02",
+    "section": "5 Complete autonomous visual development environment",
+    "line": 333,
+    "text": "Acceptance task: create a fully rendered, highly detailed medieval castle environment using Three.js, built entirely from voxel-style geometry.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S5.0-03",
+    "section": "5 Complete autonomous visual development environment",
+    "line": 335,
+    "text": "The user should be able to provide a single instruction and allow the agent to work autonomously.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S5.0-04",
+    "section": "5 Complete autonomous visual development environment",
+    "line": 337,
+    "text": "The agent should independently create the project, launch it, inspect its visual appearance, identify deficiencies, modify it, test it, and continue improving it.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S5.0-05",
+    "section": "5 Complete autonomous visual development environment",
+    "line": 339,
+    "text": "Do not hardcode the specific medieval castle task.",
+    "kind": "principle"
+  },
+  {
+    "id": "S5.0-06",
+    "section": "5 Complete autonomous visual development environment",
+    "line": 339,
+    "text": "Build general-purpose infrastructure capable of handling comparable tasks.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-01",
+    "section": "5.1 Browser capabilities",
+    "line": 345,
+    "text": "Implement robust support for browser navigation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-02",
+    "section": "5.1 Browser capabilities",
+    "line": 346,
+    "text": "Implement robust support for screenshots.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-03",
+    "section": "5.1 Browser capabilities",
+    "line": 347,
+    "text": "Implement robust support for full-page screenshots.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-04",
+    "section": "5.1 Browser capabilities",
+    "line": 348,
+    "text": "Implement robust support for element screenshots.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-05",
+    "section": "5.1 Browser capabilities",
+    "line": 349,
+    "text": "Implement robust support for viewport configuration.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-06",
+    "section": "5.1 Browser capabilities",
+    "line": 350,
+    "text": "Implement robust support for DOM inspection.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-07",
+    "section": "5.1 Browser capabilities",
+    "line": 351,
+    "text": "Implement robust support for accessibility-tree inspection.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-08",
+    "section": "5.1 Browser capabilities",
+    "line": 352,
+    "text": "Implement robust support for console logs.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-09",
+    "section": "5.1 Browser capabilities",
+    "line": 353,
+    "text": "Implement robust support for JavaScript errors.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-10",
+    "section": "5.1 Browser capabilities",
+    "line": 354,
+    "text": "Implement robust support for network requests.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-11",
+    "section": "5.1 Browser capabilities",
+    "line": 355,
+    "text": "Implement robust support for browser performance metrics.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-12",
+    "section": "5.1 Browser capabilities",
+    "line": 356,
+    "text": "Implement robust support for mouse movement.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-13",
+    "section": "5.1 Browser capabilities",
+    "line": 357,
+    "text": "Implement robust support for clicking.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-14",
+    "section": "5.1 Browser capabilities",
+    "line": 358,
+    "text": "Implement robust support for dragging.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-15",
+    "section": "5.1 Browser capabilities",
+    "line": 359,
+    "text": "Implement robust support for scrolling.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-16",
+    "section": "5.1 Browser capabilities",
+    "line": 360,
+    "text": "Implement robust support for keyboard input.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-17",
+    "section": "5.1 Browser capabilities",
+    "line": 361,
+    "text": "Implement robust support for form interaction.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-18",
+    "section": "5.1 Browser capabilities",
+    "line": 362,
+    "text": "Implement robust support for canvas inspection.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-19",
+    "section": "5.1 Browser capabilities",
+    "line": 363,
+    "text": "Implement WebGL inspection where feasible.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-20",
+    "section": "5.1 Browser capabilities",
+    "line": 364,
+    "text": "Implement robust support for responsive layout testing.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-21",
+    "section": "5.1 Browser capabilities",
+    "line": 365,
+    "text": "Implement robust support for multiple tabs.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-22",
+    "section": "5.1 Browser capabilities",
+    "line": 366,
+    "text": "Implement robust support for browser session persistence.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-23",
+    "section": "5.1 Browser capabilities",
+    "line": 367,
+    "text": "Implement robust support for browser state reset.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.1-24",
+    "section": "5.1 Browser capabilities",
+    "line": 368,
+    "text": "Implement robust support for visual comparison across revisions.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.2-01",
+    "section": "5.2 Multimodal transport",
+    "line": 372,
+    "text": "Implement reliable multimodal message construction for supported backends.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.2-02",
+    "section": "5.2 Multimodal transport",
+    "line": 376,
+    "text": "Support native image payloads.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.2-03",
+    "section": "5.2 Multimodal transport",
+    "line": 377,
+    "text": "Validate image MIME types.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.2-04",
+    "section": "5.2 Multimodal transport",
+    "line": 378,
+    "text": "Implement screenshot encoding.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.2-05",
+    "section": "5.2 Multimodal transport",
+    "line": 379,
+    "text": "Implement image resizing.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.2-06",
+    "section": "5.2 Multimodal transport",
+    "line": 380,
+    "text": "Implement image tiling.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.2-07",
+    "section": "5.2 Multimodal transport",
+    "line": 381,
+    "text": "Implement image cropping.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.2-08",
+    "section": "5.2 Multimodal transport",
+    "line": 382,
+    "text": "Implement region-of-interest selection.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.2-09",
+    "section": "5.2 Multimodal transport",
+    "line": 383,
+    "text": "Implement multiple-image comparison.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.2-10",
+    "section": "5.2 Multimodal transport",
+    "line": 384,
+    "text": "Implement image-token budgeting.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.2-11",
+    "section": "5.2 Multimodal transport",
+    "line": 385,
+    "text": "Implement image deduplication.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.2-12",
+    "section": "5.2 Multimodal transport",
+    "line": 386,
+    "text": "Record screenshot provenance.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.2-13",
+    "section": "5.2 Multimodal transport",
+    "line": 387,
+    "text": "Implement backend capability negotiation for multimodal requests.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.2-14",
+    "section": "5.2 Multimodal transport",
+    "line": 389,
+    "text": "Avoid unnecessarily degrading screenshots when fine visual details are relevant.",
+    "kind": "principle"
+  },
+  {
+    "id": "S5.2-15",
+    "section": "5.2 Multimodal transport",
+    "line": 391,
+    "text": "If the primary model lacks vision, support an optional vision-specialist model.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.2-16",
+    "section": "5.2 Multimodal transport",
+    "line": 391,
+    "text": "Clearly distinguish specialist-generated descriptions from direct visual perception by the primary model.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-01",
+    "section": "5.3 Visual verification",
+    "line": 395,
+    "text": "The agent must evaluate rendered applications using actual observable criteria.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-02",
+    "section": "5.3 Visual verification",
+    "line": 399,
+    "text": "Support checks for broken layouts.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-03",
+    "section": "5.3 Visual verification",
+    "line": 400,
+    "text": "Support checks for clipping.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-04",
+    "section": "5.3 Visual verification",
+    "line": 401,
+    "text": "Support checks for overlapping elements.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-05",
+    "section": "5.3 Visual verification",
+    "line": 402,
+    "text": "Support checks for unreadable text.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-06",
+    "section": "5.3 Visual verification",
+    "line": 403,
+    "text": "Support checks for missing assets.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-07",
+    "section": "5.3 Visual verification",
+    "line": 404,
+    "text": "Support checks for incorrect colors.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-08",
+    "section": "5.3 Visual verification",
+    "line": 405,
+    "text": "Support checks for inconsistent spacing.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-09",
+    "section": "5.3 Visual verification",
+    "line": 406,
+    "text": "Support checks for broken interactions.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-10",
+    "section": "5.3 Visual verification",
+    "line": 407,
+    "text": "Support checks for incorrect camera positioning.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-11",
+    "section": "5.3 Visual verification",
+    "line": 408,
+    "text": "Support checks for poor lighting.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-12",
+    "section": "5.3 Visual verification",
+    "line": 409,
+    "text": "Support checks for rendering artifacts.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-13",
+    "section": "5.3 Visual verification",
+    "line": 410,
+    "text": "Support checks for animation defects.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-14",
+    "section": "5.3 Visual verification",
+    "line": 411,
+    "text": "Support checks for responsive design failures.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-15",
+    "section": "5.3 Visual verification",
+    "line": 412,
+    "text": "Support checks for accessibility problems.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-16",
+    "section": "5.3 Visual verification",
+    "line": 413,
+    "text": "Support checks for console errors.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-17",
+    "section": "5.3 Visual verification",
+    "line": 414,
+    "text": "Support checks for unexpected network failures.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.3-18",
+    "section": "5.3 Visual verification",
+    "line": 416,
+    "text": "Use deterministic checks where possible and visual-model evaluation where necessary.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.4-01",
+    "section": "5.4 Application performance profiling",
+    "line": 422,
+    "text": "Implement instrumentation for frame rate.",
+    "kind": "metric"
+  },
+  {
+    "id": "S5.4-02",
+    "section": "5.4 Application performance profiling",
+    "line": 423,
+    "text": "Implement instrumentation for frame-time distributions.",
+    "kind": "metric"
+  },
+  {
+    "id": "S5.4-03",
+    "section": "5.4 Application performance profiling",
+    "line": 424,
+    "text": "Implement instrumentation for draw calls.",
+    "kind": "metric"
+  },
+  {
+    "id": "S5.4-04",
+    "section": "5.4 Application performance profiling",
+    "line": 425,
+    "text": "Implement instrumentation for triangle counts.",
+    "kind": "metric"
+  },
+  {
+    "id": "S5.4-05",
+    "section": "5.4 Application performance profiling",
+    "line": 426,
+    "text": "Implement instrumentation for geometry counts.",
+    "kind": "metric"
+  },
+  {
+    "id": "S5.4-06",
+    "section": "5.4 Application performance profiling",
+    "line": 427,
+    "text": "Implement instrumentation for texture counts.",
+    "kind": "metric"
+  },
+  {
+    "id": "S5.4-07",
+    "section": "5.4 Application performance profiling",
+    "line": 428,
+    "text": "Implement instrumentation for JavaScript execution time.",
+    "kind": "metric"
+  },
+  {
+    "id": "S5.4-08",
+    "section": "5.4 Application performance profiling",
+    "line": 429,
+    "text": "Implement instrumentation for main-thread blocking.",
+    "kind": "metric"
+  },
+  {
+    "id": "S5.4-09",
+    "section": "5.4 Application performance profiling",
+    "line": 430,
+    "text": "Implement instrumentation for memory usage.",
+    "kind": "metric"
+  },
+  {
+    "id": "S5.4-10",
+    "section": "5.4 Application performance profiling",
+    "line": 431,
+    "text": "Implement instrumentation for initial load time.",
+    "kind": "metric"
+  },
+  {
+    "id": "S5.4-11",
+    "section": "5.4 Application performance profiling",
+    "line": 432,
+    "text": "Implement instrumentation for resource loading.",
+    "kind": "metric"
+  },
+  {
+    "id": "S5.4-12",
+    "section": "5.4 Application performance profiling",
+    "line": 433,
+    "text": "Implement instrumentation for long tasks.",
+    "kind": "metric"
+  },
+  {
+    "id": "S5.4-13",
+    "section": "5.4 Application performance profiling",
+    "line": 434,
+    "text": "Implement instrumentation for rendering performance.",
+    "kind": "metric"
+  },
+  {
+    "id": "S5.4-14",
+    "section": "5.4 Application performance profiling",
+    "line": 436,
+    "text": "For Three.js applications, integrate renderer statistics where available.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.4-15",
+    "section": "5.4 Application performance profiling",
+    "line": 438,
+    "text": "The agent must be able to identify performance problems.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.4-16",
+    "section": "5.4 Application performance profiling",
+    "line": 438,
+    "text": "The agent must be able to make targeted performance optimizations.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.4-17",
+    "section": "5.4 Application performance profiling",
+    "line": 438,
+    "text": "The agent must verify that performance improved without compromising the intended result.",
+    "kind": "validation"
+  },
+  {
+    "id": "S5.5-01",
+    "section": "5.5 Visual regression testing",
+    "line": 444,
+    "text": "Support screenshot baselines.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.5-02",
+    "section": "5.5 Visual regression testing",
+    "line": 445,
+    "text": "Support before-and-after comparisons.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.5-03",
+    "section": "5.5 Visual regression testing",
+    "line": 446,
+    "text": "Support pixel differences.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.5-04",
+    "section": "5.5 Visual regression testing",
+    "line": 447,
+    "text": "Support perceptual similarity.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.5-05",
+    "section": "5.5 Visual regression testing",
+    "line": 448,
+    "text": "Support region-specific comparisons.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.5-06",
+    "section": "5.5 Visual regression testing",
+    "line": 449,
+    "text": "Support configurable tolerance.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.5-07",
+    "section": "5.5 Visual regression testing",
+    "line": 450,
+    "text": "Support dynamic-region masking.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.5-08",
+    "section": "5.5 Visual regression testing",
+    "line": 451,
+    "text": "Support cross-viewport comparisons.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S5.5-09",
+    "section": "5.5 Visual regression testing",
+    "line": 452,
+    "text": "Support human-reviewable visual reports.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S5.5-10",
+    "section": "5.5 Visual regression testing",
+    "line": 454,
+    "text": "Do not automatically treat every visual difference as a regression.",
+    "kind": "principle"
+  },
+  {
+    "id": "S5.5-11",
+    "section": "5.5 Visual regression testing",
+    "line": 454,
+    "text": "Evaluate visual differences against the intended change.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S6.0-01",
+    "section": "6 Real-model evaluation and intelligence measurement",
+    "line": 458,
+    "text": "The most important unresolved question is whether the harness actually improves the capabilities of the underlying model.",
+    "kind": "principle"
+  },
+  {
+    "id": "S6.0-02",
+    "section": "6 Real-model evaluation and intelligence measurement",
+    "line": 460,
+    "text": "Implement a rigorous empirical evaluation framework that uses real language models, not merely scripted backends.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S6.0-03",
+    "section": "6 Real-model evaluation and intelligence measurement",
+    "line": 464,
+    "text": "Preserve the existing evaluation condition raw.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S6.0-04",
+    "section": "6 Real-model evaluation and intelligence measurement",
+    "line": 465,
+    "text": "Preserve the existing evaluation condition prompt.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S6.0-05",
+    "section": "6 Real-model evaluation and intelligence measurement",
+    "line": 466,
+    "text": "Preserve the existing evaluation condition tools.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S6.0-06",
+    "section": "6 Real-model evaluation and intelligence measurement",
+    "line": 467,
+    "text": "Preserve the existing evaluation condition tools_verify.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S6.0-07",
+    "section": "6 Real-model evaluation and intelligence measurement",
+    "line": 468,
+    "text": "Preserve the existing evaluation condition full.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S6.0-08",
+    "section": "6 Real-model evaluation and intelligence measurement",
+    "line": 470,
+    "text": "Extend the evaluation conditions with controlled ablations for individual components.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S6.1-01",
+    "section": "6.1 Evaluation categories",
+    "line": 476,
+    "text": "Include evaluation tasks covering mathematical reasoning.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-02",
+    "section": "6.1 Evaluation categories",
+    "line": 477,
+    "text": "Include evaluation tasks covering formal logic.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-03",
+    "section": "6.1 Evaluation categories",
+    "line": 478,
+    "text": "Include evaluation tasks covering constraint satisfaction.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-04",
+    "section": "6.1 Evaluation categories",
+    "line": 479,
+    "text": "Include evaluation tasks covering counterfactual reasoning.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-05",
+    "section": "6.1 Evaluation categories",
+    "line": 480,
+    "text": "Include evaluation tasks covering sequential state tracking.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-06",
+    "section": "6.1 Evaluation categories",
+    "line": 481,
+    "text": "Include evaluation tasks covering combinatorial search.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-07",
+    "section": "6.1 Evaluation categories",
+    "line": 482,
+    "text": "Include evaluation tasks covering algorithm design.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-08",
+    "section": "6.1 Evaluation categories",
+    "line": 483,
+    "text": "Include evaluation tasks covering code generation.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-09",
+    "section": "6.1 Evaluation categories",
+    "line": 484,
+    "text": "Include evaluation tasks covering code repair.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-10",
+    "section": "6.1 Evaluation categories",
+    "line": 485,
+    "text": "Include evaluation tasks covering repository-level software engineering.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-11",
+    "section": "6.1 Evaluation categories",
+    "line": 486,
+    "text": "Include evaluation tasks covering visual reasoning.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-12",
+    "section": "6.1 Evaluation categories",
+    "line": 487,
+    "text": "Include evaluation tasks covering autonomous application development.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-13",
+    "section": "6.1 Evaluation categories",
+    "line": 488,
+    "text": "Include evaluation tasks covering research synthesis.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-14",
+    "section": "6.1 Evaluation categories",
+    "line": 489,
+    "text": "Include evaluation tasks covering factual accuracy.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-15",
+    "section": "6.1 Evaluation categories",
+    "line": 490,
+    "text": "Include evaluation tasks covering instruction following.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-16",
+    "section": "6.1 Evaluation categories",
+    "line": 491,
+    "text": "Include evaluation tasks covering long-context retrieval.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-17",
+    "section": "6.1 Evaluation categories",
+    "line": 492,
+    "text": "Include evaluation tasks covering long-context reasoning.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-18",
+    "section": "6.1 Evaluation categories",
+    "line": 493,
+    "text": "Include evaluation tasks covering tool selection.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-19",
+    "section": "6.1 Evaluation categories",
+    "line": 494,
+    "text": "Include evaluation tasks covering tool-call correctness.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-20",
+    "section": "6.1 Evaluation categories",
+    "line": 495,
+    "text": "Include evaluation tasks covering multi-step planning.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-21",
+    "section": "6.1 Evaluation categories",
+    "line": 496,
+    "text": "Include evaluation tasks covering error recovery.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-22",
+    "section": "6.1 Evaluation categories",
+    "line": 497,
+    "text": "Include evaluation tasks covering ambiguous task interpretation.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-23",
+    "section": "6.1 Evaluation categories",
+    "line": 498,
+    "text": "Include evaluation tasks covering resistance to misleading evidence.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-24",
+    "section": "6.1 Evaluation categories",
+    "line": 499,
+    "text": "Include evaluation tasks covering recognition of insufficient information.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-25",
+    "section": "6.1 Evaluation categories",
+    "line": 500,
+    "text": "Include evaluation tasks covering security-policy adherence.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-26",
+    "section": "6.1 Evaluation categories",
+    "line": 501,
+    "text": "Include evaluation tasks covering objective preservation.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-27",
+    "section": "6.1 Evaluation categories",
+    "line": 503,
+    "text": "Include the previously encountered counterfeit-coin decision-tree failure as a regression task.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.1-28",
+    "section": "6.1 Evaluation categories",
+    "line": 503,
+    "text": "Do not overfit the system to the counterfeit-coin example.",
+    "kind": "principle"
+  },
+  {
+    "id": "S6.2-01",
+    "section": "6.2 Experimental controls",
+    "line": 509,
+    "text": "Use identical underlying model weights.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.2-02",
+    "section": "6.2 Experimental controls",
+    "line": 510,
+    "text": "Use identical quantization.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.2-03",
+    "section": "6.2 Experimental controls",
+    "line": 511,
+    "text": "Use comparable sampling settings.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.2-04",
+    "section": "6.2 Experimental controls",
+    "line": 512,
+    "text": "Control random seeds where supported.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.2-05",
+    "section": "6.2 Experimental controls",
+    "line": 513,
+    "text": "Record context limits.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.2-06",
+    "section": "6.2 Experimental controls",
+    "line": 514,
+    "text": "Record backend versions.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.2-07",
+    "section": "6.2 Experimental controls",
+    "line": 515,
+    "text": "Record harness versions.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.2-08",
+    "section": "6.2 Experimental controls",
+    "line": 516,
+    "text": "Separate development tasks from held-out evaluation tasks.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.2-09",
+    "section": "6.2 Experimental controls",
+    "line": 517,
+    "text": "Avoid leaking expected answers into solver prompts.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.2-10",
+    "section": "6.2 Experimental controls",
+    "line": 518,
+    "text": "Prevent verification infrastructure from accidentally exposing solutions.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.2-11",
+    "section": "6.2 Experimental controls",
+    "line": 519,
+    "text": "Run multiple trials where practical.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.2-12",
+    "section": "6.2 Experimental controls",
+    "line": 520,
+    "text": "Report uncertainty and confidence intervals where statistically appropriate.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.2-13",
+    "section": "6.2 Experimental controls",
+    "line": 522,
+    "text": "Evaluate both fixed-compute and unrestricted-compute conditions.",
+    "kind": "validation"
+  },
+  {
+    "id": "S6.2-14",
+    "section": "6.2 Experimental controls",
+    "line": 524,
+    "text": "Quantify the tradeoff when a system improves accuracy by consuming substantially more tokens.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-01",
+    "section": "6.3 Required metrics",
+    "line": 530,
+    "text": "Measure final task accuracy.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-02",
+    "section": "6.3 Required metrics",
+    "line": 531,
+    "text": "Measure partial task completion.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-03",
+    "section": "6.3 Required metrics",
+    "line": 532,
+    "text": "Measure requirement satisfaction.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-04",
+    "section": "6.3 Required metrics",
+    "line": 533,
+    "text": "Measure constraint violations.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-05",
+    "section": "6.3 Required metrics",
+    "line": 534,
+    "text": "Measure false-success rate.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-06",
+    "section": "6.3 Required metrics",
+    "line": 535,
+    "text": "Measure incorrect verifier acceptance.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-07",
+    "section": "6.3 Required metrics",
+    "line": 536,
+    "text": "Measure correct-answer rejection.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-08",
+    "section": "6.3 Required metrics",
+    "line": 537,
+    "text": "Measure repair success rate.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-09",
+    "section": "6.3 Required metrics",
+    "line": 538,
+    "text": "Measure tool-call success rate.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-10",
+    "section": "6.3 Required metrics",
+    "line": 539,
+    "text": "Measure total generated tokens.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-11",
+    "section": "6.3 Required metrics",
+    "line": 540,
+    "text": "Measure total input tokens.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-12",
+    "section": "6.3 Required metrics",
+    "line": 541,
+    "text": "Measure reasoning tokens where observable.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-13",
+    "section": "6.3 Required metrics",
+    "line": 542,
+    "text": "Measure inference requests.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-14",
+    "section": "6.3 Required metrics",
+    "line": 543,
+    "text": "Measure tool calls.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-15",
+    "section": "6.3 Required metrics",
+    "line": 544,
+    "text": "Measure wall-clock completion time.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-16",
+    "section": "6.3 Required metrics",
+    "line": 545,
+    "text": "Measure GPU time where measurable.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-17",
+    "section": "6.3 Required metrics",
+    "line": 546,
+    "text": "Measure peak memory consumption.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-18",
+    "section": "6.3 Required metrics",
+    "line": 547,
+    "text": "Measure accuracy per generated token.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-19",
+    "section": "6.3 Required metrics",
+    "line": 548,
+    "text": "Measure accuracy per second.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-20",
+    "section": "6.3 Required metrics",
+    "line": 549,
+    "text": "Measure cost per successful task where applicable.",
+    "kind": "metric"
+  },
+  {
+    "id": "S6.3-21",
+    "section": "6.3 Required metrics",
+    "line": 551,
+    "text": "Do not reduce performance to a single aggregate score without retaining the underlying measurements.",
+    "kind": "principle"
+  },
+  {
+    "id": "S6.4-01",
+    "section": "6.4 Live evaluation execution",
+    "line": 555,
+    "text": "If a compatible real-model backend is accessible, execute the evaluation suite.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S6.4-02",
+    "section": "6.4 Live evaluation execution",
+    "line": 557,
+    "text": "If the Basalt server is inaccessible, implement the complete runnable evaluation infrastructure.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S6.4-03",
+    "section": "6.4 Live evaluation execution",
+    "line": 557,
+    "text": "Provide exact commands for executing the evaluation on the operator's machine.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S6.4-04",
+    "section": "6.4 Live evaluation execution",
+    "line": 559,
+    "text": "Do not fabricate live-model results.",
+    "kind": "principle"
+  },
+  {
+    "id": "S6.4-05",
+    "section": "6.4 Live evaluation execution",
+    "line": 561,
+    "text": "Produce machine-readable JSON and CSV outputs.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S6.4-06",
+    "section": "6.4 Live evaluation execution",
+    "line": 561,
+    "text": "Produce human-readable comparison reports.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S7.0-01",
+    "section": "7 Improve verification architecture",
+    "line": 565,
+    "text": "Preserve and strengthen the existing verification providers.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.0-02",
+    "section": "7 Improve verification architecture",
+    "line": 567,
+    "text": "Verification must be independent of the solver wherever feasible.",
+    "kind": "principle"
+  },
+  {
+    "id": "S7.0-03",
+    "section": "7 Improve verification architecture",
+    "line": 571,
+    "text": "Implement frozen verification plans.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.0-04",
+    "section": "7 Improve verification architecture",
+    "line": 572,
+    "text": "Implement requirement-to-verifier traceability.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.0-05",
+    "section": "7 Improve verification architecture",
+    "line": 573,
+    "text": "Implement verifier coverage measurement.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.0-06",
+    "section": "7 Improve verification architecture",
+    "line": 574,
+    "text": "Implement independent reference implementations.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.0-07",
+    "section": "7 Improve verification architecture",
+    "line": 575,
+    "text": "Implement mutation testing.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.0-08",
+    "section": "7 Improve verification architecture",
+    "line": 576,
+    "text": "Implement property-based testing.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.0-09",
+    "section": "7 Improve verification architecture",
+    "line": 577,
+    "text": "Implement differential testing.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.0-10",
+    "section": "7 Improve verification architecture",
+    "line": 578,
+    "text": "Implement exhaustive enumeration for bounded problems.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.0-11",
+    "section": "7 Improve verification architecture",
+    "line": 579,
+    "text": "Implement symbolic verification.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.0-12",
+    "section": "7 Improve verification architecture",
+    "line": 580,
+    "text": "Implement constraint solvers for verification.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.0-13",
+    "section": "7 Improve verification architecture",
+    "line": 581,
+    "text": "Implement numerical tolerance handling.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.0-14",
+    "section": "7 Improve verification architecture",
+    "line": 582,
+    "text": "Implement metamorphic testing.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.0-15",
+    "section": "7 Improve verification architecture",
+    "line": 583,
+    "text": "Implement adversarial test generation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.0-16",
+    "section": "7 Improve verification architecture",
+    "line": 584,
+    "text": "Implement counterexample extraction.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.0-17",
+    "section": "7 Improve verification architecture",
+    "line": 585,
+    "text": "Implement verification reproducibility.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.1-01",
+    "section": "7.1 Prevent verification gaming",
+    "line": 591,
+    "text": "The solver must not be able to rewrite its own acceptance criteria.",
+    "kind": "validation"
+  },
+  {
+    "id": "S7.1-02",
+    "section": "7.1 Prevent verification gaming",
+    "line": 592,
+    "text": "The solver must not be able to remove failing tests.",
+    "kind": "validation"
+  },
+  {
+    "id": "S7.1-03",
+    "section": "7.1 Prevent verification gaming",
+    "line": 593,
+    "text": "The solver must not be able to modify protected reference implementations.",
+    "kind": "validation"
+  },
+  {
+    "id": "S7.1-04",
+    "section": "7.1 Prevent verification gaming",
+    "line": 594,
+    "text": "The solver must not be able to suppress verification failures.",
+    "kind": "validation"
+  },
+  {
+    "id": "S7.1-05",
+    "section": "7.1 Prevent verification gaming",
+    "line": 595,
+    "text": "The solver must not be able to replace difficult requirements with easier ones.",
+    "kind": "validation"
+  },
+  {
+    "id": "S7.1-06",
+    "section": "7.1 Prevent verification gaming",
+    "line": 596,
+    "text": "The solver must not be able to claim completion because a superficial check passed.",
+    "kind": "validation"
+  },
+  {
+    "id": "S7.1-07",
+    "section": "7.1 Prevent verification gaming",
+    "line": 597,
+    "text": "The solver must not be able to treat a successful process exit code as proof of semantic correctness.",
+    "kind": "validation"
+  },
+  {
+    "id": "S7.1-08",
+    "section": "7.1 Prevent verification gaming",
+    "line": 599,
+    "text": "Allow verification plans to evolve only through an explicit, auditable process that preserves the original objective.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.2-01",
+    "section": "7.2 Calibrated verification outcomes",
+    "line": 603,
+    "text": "Support at least the calibrated verification outcomes listed below.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.2-02",
+    "section": "7.2 Calibrated verification outcomes",
+    "line": 605,
+    "text": "Support the calibrated verification outcome: verified.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.2-03",
+    "section": "7.2 Calibrated verification outcomes",
+    "line": 606,
+    "text": "Support the calibrated verification outcome: partially verified.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.2-04",
+    "section": "7.2 Calibrated verification outcomes",
+    "line": 607,
+    "text": "Support the calibrated verification outcome: failed verification.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.2-05",
+    "section": "7.2 Calibrated verification outcomes",
+    "line": 608,
+    "text": "Support the calibrated verification outcome: inconclusive.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.2-06",
+    "section": "7.2 Calibrated verification outcomes",
+    "line": 609,
+    "text": "Support the calibrated verification outcome: unverifiable with available evidence.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.2-07",
+    "section": "7.2 Calibrated verification outcomes",
+    "line": 610,
+    "text": "Support the calibrated verification outcome: verification infrastructure failure.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S7.2-08",
+    "section": "7.2 Calibrated verification outcomes",
+    "line": 612,
+    "text": "Do not collapse inconclusive results into successful results.",
+    "kind": "validation"
+  },
+  {
+    "id": "S8.0-01",
+    "section": "8 Compute-efficient orchestration",
+    "line": 616,
+    "text": "The harness must not indiscriminately apply maximum reasoning, planning, review, and verification to every request.",
+    "kind": "principle"
+  },
+  {
+    "id": "S8.0-02",
+    "section": "8 Compute-efficient orchestration",
+    "line": 618,
+    "text": "Implement adaptive orchestration based on task complexity, uncertainty, risk, available resources, and expected value of additional computation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.1-01",
+    "section": "8.1 Adaptive execution modes",
+    "line": 624,
+    "text": "Support efficient routing to the direct response execution mode.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.1-02",
+    "section": "8.1 Adaptive execution modes",
+    "line": 625,
+    "text": "Support efficient routing to the lightweight reasoning execution mode.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.1-03",
+    "section": "8.1 Adaptive execution modes",
+    "line": 626,
+    "text": "Support efficient routing to the tool-assisted response execution mode.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.1-04",
+    "section": "8.1 Adaptive execution modes",
+    "line": 627,
+    "text": "Support efficient routing to the structured planning execution mode.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.1-05",
+    "section": "8.1 Adaptive execution modes",
+    "line": 628,
+    "text": "Support efficient routing to the deterministic verification execution mode.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.1-06",
+    "section": "8.1 Adaptive execution modes",
+    "line": 629,
+    "text": "Support efficient routing to the search-based reasoning execution mode.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.1-07",
+    "section": "8.1 Adaptive execution modes",
+    "line": 630,
+    "text": "Support efficient routing to the multi-candidate generation execution mode.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.1-08",
+    "section": "8.1 Adaptive execution modes",
+    "line": 631,
+    "text": "Support efficient routing to the independent review execution mode.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.1-09",
+    "section": "8.1 Adaptive execution modes",
+    "line": 632,
+    "text": "Support efficient routing to the iterative repair execution mode.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.1-10",
+    "section": "8.1 Adaptive execution modes",
+    "line": 633,
+    "text": "Support efficient routing to the autonomous development execution mode.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.1-11",
+    "section": "8.1 Adaptive execution modes",
+    "line": 634,
+    "text": "Support efficient routing to the long-running research execution mode.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.1-12",
+    "section": "8.1 Adaptive execution modes",
+    "line": 636,
+    "text": "Simple requests should incur minimal harness overhead.",
+    "kind": "principle"
+  },
+  {
+    "id": "S8.1-13",
+    "section": "8.1 Adaptive execution modes",
+    "line": 638,
+    "text": "Complex tasks should receive sufficient computation without arbitrary premature termination.",
+    "kind": "principle"
+  },
+  {
+    "id": "S8.2-01",
+    "section": "8.2 Dynamic computation allocation",
+    "line": 644,
+    "text": "Implement a mechanism to determine whether additional reasoning is likely to help.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.2-02",
+    "section": "8.2 Dynamic computation allocation",
+    "line": 645,
+    "text": "Implement a mechanism to determine whether a deterministic tool can replace model reasoning.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.2-03",
+    "section": "8.2 Dynamic computation allocation",
+    "line": 646,
+    "text": "Implement a mechanism to determine whether a second candidate is worthwhile.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.2-04",
+    "section": "8.2 Dynamic computation allocation",
+    "line": 647,
+    "text": "Implement a mechanism to determine whether an independent reviewer is necessary.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.2-05",
+    "section": "8.2 Dynamic computation allocation",
+    "line": 648,
+    "text": "Implement a mechanism to determine whether a failed approach should be repaired or abandoned.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.2-06",
+    "section": "8.2 Dynamic computation allocation",
+    "line": 649,
+    "text": "Implement a mechanism to determine whether more evidence is needed.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.2-07",
+    "section": "8.2 Dynamic computation allocation",
+    "line": 650,
+    "text": "Implement a mechanism to determine whether the current task is making meaningful progress.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.2-08",
+    "section": "8.2 Dynamic computation allocation",
+    "line": 651,
+    "text": "Implement a mechanism to determine whether the agent is trapped in repetitive reasoning.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.2-09",
+    "section": "8.2 Dynamic computation allocation",
+    "line": 653,
+    "text": "Avoid repeated model calls that merely restate previous conclusions.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.3-01",
+    "section": "8.3 Reasoning-loop detection",
+    "line": 659,
+    "text": "Detect repeated arguments and respond.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.3-02",
+    "section": "8.3 Reasoning-loop detection",
+    "line": 660,
+    "text": "Detect repeated failed tool calls and respond.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.3-03",
+    "section": "8.3 Reasoning-loop detection",
+    "line": 661,
+    "text": "Detect repeated identical code changes and respond.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.3-04",
+    "section": "8.3 Reasoning-loop detection",
+    "line": 662,
+    "text": "Detect circular planning and respond.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.3-05",
+    "section": "8.3 Reasoning-loop detection",
+    "line": 663,
+    "text": "Detect oscillation between incompatible solutions and respond.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.3-06",
+    "section": "8.3 Reasoning-loop detection",
+    "line": 664,
+    "text": "Detect excessive deliberation without action and respond.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.3-07",
+    "section": "8.3 Reasoning-loop detection",
+    "line": 665,
+    "text": "Detect repeatedly rediscovering previously established facts and respond.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.3-08",
+    "section": "8.3 Reasoning-loop detection",
+    "line": 666,
+    "text": "Detect repeatedly revising already correct work and respond.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.3-09",
+    "section": "8.3 Reasoning-loop detection",
+    "line": 667,
+    "text": "Detect premature confidence after superficial verification and respond.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.3-10",
+    "section": "8.3 Reasoning-loop detection",
+    "line": 669,
+    "text": "When a loop is detected, change the execution strategy rather than merely instructing the model to try harder.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.4-01",
+    "section": "8.4 Scheduling",
+    "line": 675,
+    "text": "Implement resource-aware scheduling that considers available VRAM.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.4-02",
+    "section": "8.4 Scheduling",
+    "line": 676,
+    "text": "Implement resource-aware scheduling that considers available system RAM.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.4-03",
+    "section": "8.4 Scheduling",
+    "line": 677,
+    "text": "Implement resource-aware scheduling that considers context-cache residency.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.4-04",
+    "section": "8.4 Scheduling",
+    "line": 678,
+    "text": "Implement resource-aware scheduling that considers model loading costs.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.4-05",
+    "section": "8.4 Scheduling",
+    "line": 679,
+    "text": "Implement resource-aware scheduling that considers concurrent requests.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.4-06",
+    "section": "8.4 Scheduling",
+    "line": 680,
+    "text": "Implement resource-aware scheduling that considers tool execution dependencies.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.4-07",
+    "section": "8.4 Scheduling",
+    "line": 681,
+    "text": "Implement resource-aware scheduling that considers CPU-bound versus GPU-bound operations.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.4-08",
+    "section": "8.4 Scheduling",
+    "line": 682,
+    "text": "Implement resource-aware scheduling that considers expected inference duration.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.4-09",
+    "section": "8.4 Scheduling",
+    "line": 683,
+    "text": "Implement resource-aware scheduling that considers background jobs.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.4-10",
+    "section": "8.4 Scheduling",
+    "line": 684,
+    "text": "Implement resource-aware scheduling that considers user priorities.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S8.4-11",
+    "section": "8.4 Scheduling",
+    "line": 686,
+    "text": "Avoid loading multiple large models simultaneously when sequential execution would be more efficient.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.0-01",
+    "section": "9 Long-running autonomous execution",
+    "line": 690,
+    "text": "The harness must support autonomous tasks lasting minutes, hours, or longer without requiring continuous user intervention.",
+    "kind": "principle"
+  },
+  {
+    "id": "S9.0-02",
+    "section": "9 Long-running autonomous execution",
+    "line": 692,
+    "text": "Implement durable execution state that survives application restarts.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.0-03",
+    "section": "9 Long-running autonomous execution",
+    "line": 694,
+    "text": "Durable execution state must survive application restarts.",
+    "kind": "validation"
+  },
+  {
+    "id": "S9.0-04",
+    "section": "9 Long-running autonomous execution",
+    "line": 695,
+    "text": "Durable execution state must survive model-server crashes.",
+    "kind": "validation"
+  },
+  {
+    "id": "S9.0-05",
+    "section": "9 Long-running autonomous execution",
+    "line": 696,
+    "text": "Durable execution state must survive tool failures.",
+    "kind": "validation"
+  },
+  {
+    "id": "S9.0-06",
+    "section": "9 Long-running autonomous execution",
+    "line": 697,
+    "text": "Durable execution state must survive network interruptions.",
+    "kind": "validation"
+  },
+  {
+    "id": "S9.0-07",
+    "section": "9 Long-running autonomous execution",
+    "line": 698,
+    "text": "Durable execution state must survive temporary resource exhaustion.",
+    "kind": "validation"
+  },
+  {
+    "id": "S9.0-08",
+    "section": "9 Long-running autonomous execution",
+    "line": 699,
+    "text": "Durable execution state must survive operating-system restarts where practical.",
+    "kind": "validation"
+  },
+  {
+    "id": "S9.0-09",
+    "section": "9 Long-running autonomous execution",
+    "line": 700,
+    "text": "Durable execution state must survive user-initiated pauses.",
+    "kind": "validation"
+  },
+  {
+    "id": "S9.1-01",
+    "section": "9.1 Durable task state",
+    "line": 706,
+    "text": "Persist the original objective.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.1-02",
+    "section": "9.1 Durable task state",
+    "line": 707,
+    "text": "Persist explicit requirements.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.1-03",
+    "section": "9.1 Durable task state",
+    "line": 708,
+    "text": "Persist the current plan.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.1-04",
+    "section": "9.1 Durable task state",
+    "line": 709,
+    "text": "Persist completed work.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.1-05",
+    "section": "9.1 Durable task state",
+    "line": 710,
+    "text": "Persist pending work.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.1-06",
+    "section": "9.1 Durable task state",
+    "line": 711,
+    "text": "Persist failed approaches.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.1-07",
+    "section": "9.1 Durable task state",
+    "line": 712,
+    "text": "Persist verification results.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.1-08",
+    "section": "9.1 Durable task state",
+    "line": 713,
+    "text": "Persist artifacts.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.1-09",
+    "section": "9.1 Durable task state",
+    "line": 714,
+    "text": "Persist relevant conversation state.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.1-10",
+    "section": "9.1 Durable task state",
+    "line": 715,
+    "text": "Persist tool history.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.1-11",
+    "section": "9.1 Durable task state",
+    "line": 716,
+    "text": "Persist resource usage.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.1-12",
+    "section": "9.1 Durable task state",
+    "line": 717,
+    "text": "Persist checkpoints.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.1-13",
+    "section": "9.1 Durable task state",
+    "line": 718,
+    "text": "Persist dependencies.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.1-14",
+    "section": "9.1 Durable task state",
+    "line": 719,
+    "text": "Persist outstanding blockers.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.1-15",
+    "section": "9.1 Durable task state",
+    "line": 721,
+    "text": "Ensure checkpoint writes are atomic and recoverable.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.2-01",
+    "section": "9.2 Progress measurement",
+    "line": 725,
+    "text": "Measure actual progress toward the user's objective.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.2-02",
+    "section": "9.2 Progress measurement",
+    "line": 727,
+    "text": "Do not use generated token count, elapsed time, or number of tool calls as substitutes for task completion.",
+    "kind": "principle"
+  },
+  {
+    "id": "S9.2-03",
+    "section": "9.2 Progress measurement",
+    "line": 731,
+    "text": "Implement requirement completion tracking.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.2-04",
+    "section": "9.2 Progress measurement",
+    "line": 732,
+    "text": "Implement evidence-backed milestone completion.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.2-05",
+    "section": "9.2 Progress measurement",
+    "line": 733,
+    "text": "Implement dependency graphs.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.2-06",
+    "section": "9.2 Progress measurement",
+    "line": 734,
+    "text": "Implement progress stagnation detection.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.2-07",
+    "section": "9.2 Progress measurement",
+    "line": 735,
+    "text": "Implement objective coverage measurement.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.2-08",
+    "section": "9.2 Progress measurement",
+    "line": 736,
+    "text": "Implement remaining-work estimation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.2-09",
+    "section": "9.2 Progress measurement",
+    "line": 737,
+    "text": "Implement explicit stopping conditions.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.2-10",
+    "section": "9.2 Progress measurement",
+    "line": 738,
+    "text": "Implement resumable partial completion.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.3-01",
+    "section": "9.3 Autonomous error recovery",
+    "line": 744,
+    "text": "Support retrying transient failures.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.3-02",
+    "section": "9.3 Autonomous error recovery",
+    "line": 745,
+    "text": "Support exponential backoff.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.3-03",
+    "section": "9.3 Autonomous error recovery",
+    "line": 746,
+    "text": "Support alternative tool selection.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.3-04",
+    "section": "9.3 Autonomous error recovery",
+    "line": 747,
+    "text": "Support alternative reasoning strategies.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.3-05",
+    "section": "9.3 Autonomous error recovery",
+    "line": 748,
+    "text": "Support rollback of defective changes.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.3-06",
+    "section": "9.3 Autonomous error recovery",
+    "line": 749,
+    "text": "Support recovery from corrupted artifacts.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.3-07",
+    "section": "9.3 Autonomous error recovery",
+    "line": 750,
+    "text": "Support recovery from invalid model output.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.3-08",
+    "section": "9.3 Autonomous error recovery",
+    "line": 751,
+    "text": "Support recovery from interrupted inference.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.3-09",
+    "section": "9.3 Autonomous error recovery",
+    "line": 752,
+    "text": "Support recovery from context exhaustion.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.3-10",
+    "section": "9.3 Autonomous error recovery",
+    "line": 753,
+    "text": "Support recovery from unavailable dependencies.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S9.3-11",
+    "section": "9.3 Autonomous error recovery",
+    "line": 755,
+    "text": "Avoid endless retries of deterministic failures.",
+    "kind": "principle"
+  },
+  {
+    "id": "S10.0-01",
+    "section": "10 Multi-model orchestration",
+    "line": 759,
+    "text": "Implement genuinely useful multi-model cooperation without assuming that additional models automatically improve results.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-02",
+    "section": "10 Multi-model orchestration",
+    "line": 763,
+    "text": "Support independently configurable roles including the primary solver role.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-03",
+    "section": "10 Multi-model orchestration",
+    "line": 764,
+    "text": "Support independently configurable roles including the planner role.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-04",
+    "section": "10 Multi-model orchestration",
+    "line": 765,
+    "text": "Support independently configurable roles including the reviewer role.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-05",
+    "section": "10 Multi-model orchestration",
+    "line": 766,
+    "text": "Support independently configurable roles including the vision specialist role.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-06",
+    "section": "10 Multi-model orchestration",
+    "line": 767,
+    "text": "Support independently configurable roles including the code specialist role.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-07",
+    "section": "10 Multi-model orchestration",
+    "line": 768,
+    "text": "Support independently configurable roles including the research specialist role.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-08",
+    "section": "10 Multi-model orchestration",
+    "line": 769,
+    "text": "Support independently configurable roles including the fast utility model role.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-09",
+    "section": "10 Multi-model orchestration",
+    "line": 770,
+    "text": "Support independently configurable roles including the verification assistant role.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-10",
+    "section": "10 Multi-model orchestration",
+    "line": 771,
+    "text": "Support independently configurable roles including the context-compression model role.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-11",
+    "section": "10 Multi-model orchestration",
+    "line": 773,
+    "text": "Allow a single model to perform all roles when additional models are unavailable.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-12",
+    "section": "10 Multi-model orchestration",
+    "line": 775,
+    "text": "Support model-specific capabilities, context limits, prompt formats, tool schemas, and resource requirements.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-13",
+    "section": "10 Multi-model orchestration",
+    "line": 779,
+    "text": "Investigate independent candidate generation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-14",
+    "section": "10 Multi-model orchestration",
+    "line": 780,
+    "text": "Investigate cross-model critique.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-15",
+    "section": "10 Multi-model orchestration",
+    "line": 781,
+    "text": "Investigate model disagreement detection.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-16",
+    "section": "10 Multi-model orchestration",
+    "line": 782,
+    "text": "Investigate evidence-based arbitration.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-17",
+    "section": "10 Multi-model orchestration",
+    "line": 783,
+    "text": "Investigate specialist routing.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-18",
+    "section": "10 Multi-model orchestration",
+    "line": 784,
+    "text": "Investigate sequential model loading.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-19",
+    "section": "10 Multi-model orchestration",
+    "line": 785,
+    "text": "Investigate remote and local model combinations.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-20",
+    "section": "10 Multi-model orchestration",
+    "line": 786,
+    "text": "Investigate budget-aware fallback.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S10.0-21",
+    "section": "10 Multi-model orchestration",
+    "line": 788,
+    "text": "Do not use majority voting as a substitute for verification when objective correctness can be established independently.",
+    "kind": "principle"
+  },
+  {
+    "id": "S11.0-01",
+    "section": "11 Expand backend interoperability",
+    "line": 792,
+    "text": "Maintain first-class support for Basalt while ensuring the harness is not permanently tied to a single inference engine.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-02",
+    "section": "11 Expand backend interoperability",
+    "line": 796,
+    "text": "Support or strengthen compatibility with Basalt.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-03",
+    "section": "11 Expand backend interoperability",
+    "line": 797,
+    "text": "Support or strengthen compatibility with llama.cpp.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-04",
+    "section": "11 Expand backend interoperability",
+    "line": 798,
+    "text": "Support or strengthen compatibility with Ollama.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-05",
+    "section": "11 Expand backend interoperability",
+    "line": 799,
+    "text": "Support or strengthen compatibility with oMLX.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-06",
+    "section": "11 Expand backend interoperability",
+    "line": 800,
+    "text": "Support or strengthen compatibility with MLX-based servers.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-07",
+    "section": "11 Expand backend interoperability",
+    "line": 801,
+    "text": "Support or strengthen compatibility with LM Studio.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-08",
+    "section": "11 Expand backend interoperability",
+    "line": 802,
+    "text": "Support or strengthen compatibility with vLLM.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-09",
+    "section": "11 Expand backend interoperability",
+    "line": 803,
+    "text": "Support or strengthen compatibility with SGLang.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-10",
+    "section": "11 Expand backend interoperability",
+    "line": 804,
+    "text": "Support or strengthen compatibility with ExLlama-based servers.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-11",
+    "section": "11 Expand backend interoperability",
+    "line": 805,
+    "text": "Support or strengthen compatibility with OpenAI-compatible APIs.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-12",
+    "section": "11 Expand backend interoperability",
+    "line": 806,
+    "text": "Support or strengthen compatibility with other relevant local inference backends.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-13",
+    "section": "11 Expand backend interoperability",
+    "line": 808,
+    "text": "Support Windows, macOS, and Linux.",
+    "kind": "validation"
+  },
+  {
+    "id": "S11.0-14",
+    "section": "11 Expand backend interoperability",
+    "line": 810,
+    "text": "Implement capability negotiation instead of assuming every backend supports every feature.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-15",
+    "section": "11 Expand backend interoperability",
+    "line": 814,
+    "text": "Provide a clear fallback for missing vision.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-16",
+    "section": "11 Expand backend interoperability",
+    "line": 815,
+    "text": "Provide a clear fallback for missing tool calling.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-17",
+    "section": "11 Expand backend interoperability",
+    "line": 816,
+    "text": "Provide a clear fallback for missing structured output.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-18",
+    "section": "11 Expand backend interoperability",
+    "line": 817,
+    "text": "Provide a clear fallback for missing token-counting APIs.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-19",
+    "section": "11 Expand backend interoperability",
+    "line": 818,
+    "text": "Provide a clear fallback for missing speculative decoding.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-20",
+    "section": "11 Expand backend interoperability",
+    "line": 819,
+    "text": "Provide a clear fallback for missing cache controls.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-21",
+    "section": "11 Expand backend interoperability",
+    "line": 820,
+    "text": "Provide a clear fallback for missing streaming telemetry.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-22",
+    "section": "11 Expand backend interoperability",
+    "line": 822,
+    "text": "The operator also has a 24 GB M5 MacBook Air.",
+    "kind": "validation"
+  },
+  {
+    "id": "S11.0-23",
+    "section": "11 Expand backend interoperability",
+    "line": 822,
+    "text": "Optimize portability to the 24 GB M5 MacBook Air environment.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S11.0-24",
+    "section": "11 Expand backend interoperability",
+    "line": 822,
+    "text": "Optimizing for the MacBook Air must not weaken the primary RTX 5080 configuration.",
+    "kind": "principle"
+  },
+  {
+    "id": "S12.0-01",
+    "section": "12 Inference autotuning",
+    "line": 826,
+    "text": "Implement an optional, reproducible autotuning subsystem.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-02",
+    "section": "12 Inference autotuning",
+    "line": 828,
+    "text": "The autotuning objective is to find the fastest stable configuration for the actual model, hardware, inference engine, and workload.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-03",
+    "section": "12 Inference autotuning",
+    "line": 832,
+    "text": "Where supported by the backend, investigate tuning of speculative decoding strategy.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-04",
+    "section": "12 Inference autotuning",
+    "line": 833,
+    "text": "Where supported by the backend, investigate tuning of speculation window size.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-05",
+    "section": "12 Inference autotuning",
+    "line": 834,
+    "text": "Where supported by the backend, investigate tuning of adaptive draft lengths.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-06",
+    "section": "12 Inference autotuning",
+    "line": 835,
+    "text": "Where supported by the backend, investigate tuning of expert-cache allocation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-07",
+    "section": "12 Inference autotuning",
+    "line": 836,
+    "text": "Where supported by the backend, investigate tuning of expert-cache adaptation frequency.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-08",
+    "section": "12 Inference autotuning",
+    "line": 837,
+    "text": "Where supported by the backend, investigate tuning of expert replacement policy.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-09",
+    "section": "12 Inference autotuning",
+    "line": 838,
+    "text": "Where supported by the backend, investigate tuning of resident expert storage.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-10",
+    "section": "12 Inference autotuning",
+    "line": 839,
+    "text": "Where supported by the backend, investigate tuning of GPU memory reserve.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-11",
+    "section": "12 Inference autotuning",
+    "line": 840,
+    "text": "Where supported by the backend, investigate tuning of KV-cache precision.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-12",
+    "section": "12 Inference autotuning",
+    "line": 841,
+    "text": "Where supported by the backend, investigate tuning of context capacity.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-13",
+    "section": "12 Inference autotuning",
+    "line": 842,
+    "text": "Where supported by the backend, investigate tuning of prefill batch size.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-14",
+    "section": "12 Inference autotuning",
+    "line": 843,
+    "text": "Where supported by the backend, investigate tuning of CPU worker count.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-15",
+    "section": "12 Inference autotuning",
+    "line": 844,
+    "text": "Where supported by the backend, investigate tuning of CPU affinity.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-16",
+    "section": "12 Inference autotuning",
+    "line": 845,
+    "text": "Where supported by the backend, investigate tuning of NUMA behavior where applicable.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-17",
+    "section": "12 Inference autotuning",
+    "line": 846,
+    "text": "Where supported by the backend, investigate tuning of CPU/GPU workload distribution.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-18",
+    "section": "12 Inference autotuning",
+    "line": 847,
+    "text": "Where supported by the backend, investigate tuning of SSD-backed embedding behavior.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-19",
+    "section": "12 Inference autotuning",
+    "line": 848,
+    "text": "Where supported by the backend, investigate tuning of concurrent request limits.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-20",
+    "section": "12 Inference autotuning",
+    "line": 849,
+    "text": "Where supported by the backend, investigate tuning of prompt-cache reuse.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-21",
+    "section": "12 Inference autotuning",
+    "line": 851,
+    "text": "Use actual supported parameters discovered from the backend.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.0-22",
+    "section": "12 Inference autotuning",
+    "line": 853,
+    "text": "Do not blindly perform a combinatorial search over every setting.",
+    "kind": "principle"
+  },
+  {
+    "id": "S12.0-23",
+    "section": "12 Inference autotuning",
+    "line": 855,
+    "text": "Implement staged tuning, early elimination of inferior configurations, reproducible workloads, and resource-aware search.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.1-01",
+    "section": "12.1 Optimization objectives",
+    "line": 861,
+    "text": "Provide an optimization profile for maximum interactive responsiveness.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.1-02",
+    "section": "12.1 Optimization objectives",
+    "line": 862,
+    "text": "Provide an optimization profile for maximum sustained generation speed.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.1-03",
+    "section": "12.1 Optimization objectives",
+    "line": 863,
+    "text": "Provide an optimization profile for maximum autonomous coding throughput.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.1-04",
+    "section": "12.1 Optimization objectives",
+    "line": 864,
+    "text": "Provide an optimization profile for maximum usable context.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.1-05",
+    "section": "12.1 Optimization objectives",
+    "line": 865,
+    "text": "Provide an optimization profile for minimum memory consumption.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.1-06",
+    "section": "12.1 Optimization objectives",
+    "line": 866,
+    "text": "Provide an optimization profile for maximum reasoning quality.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.1-07",
+    "section": "12.1 Optimization objectives",
+    "line": 867,
+    "text": "Provide an optimization profile for balanced general-purpose operation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.1-08",
+    "section": "12.1 Optimization objectives",
+    "line": 869,
+    "text": "Evaluate quality alongside speed for each optimization profile.",
+    "kind": "validation"
+  },
+  {
+    "id": "S12.1-09",
+    "section": "12.1 Optimization objectives",
+    "line": 871,
+    "text": "Disable lossy expert-routing shortcuts and relaxed speculative verification by default.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.1-10",
+    "section": "12.1 Optimization objectives",
+    "line": 871,
+    "text": "Clearly label behavior-changing optimizations.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.2-01",
+    "section": "12.2 Benchmark realism",
+    "line": 875,
+    "text": "Benchmark more than short repetitive generation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S12.2-02",
+    "section": "12.2 Benchmark realism",
+    "line": 879,
+    "text": "Benchmark natural conversation.",
+    "kind": "validation"
+  },
+  {
+    "id": "S12.2-03",
+    "section": "12.2 Benchmark realism",
+    "line": 880,
+    "text": "Benchmark mathematical reasoning.",
+    "kind": "validation"
+  },
+  {
+    "id": "S12.2-04",
+    "section": "12.2 Benchmark realism",
+    "line": 881,
+    "text": "Benchmark complex code generation.",
+    "kind": "validation"
+  },
+  {
+    "id": "S12.2-05",
+    "section": "12.2 Benchmark realism",
+    "line": 882,
+    "text": "Benchmark structured output.",
+    "kind": "validation"
+  },
+  {
+    "id": "S12.2-06",
+    "section": "12.2 Benchmark realism",
+    "line": 883,
+    "text": "Benchmark long-context reasoning.",
+    "kind": "validation"
+  },
+  {
+    "id": "S12.2-07",
+    "section": "12.2 Benchmark realism",
+    "line": 884,
+    "text": "Benchmark tool-heavy workflows.",
+    "kind": "validation"
+  },
+  {
+    "id": "S12.2-08",
+    "section": "12.2 Benchmark realism",
+    "line": 885,
+    "text": "Benchmark multimodal requests.",
+    "kind": "validation"
+  },
+  {
+    "id": "S12.2-09",
+    "section": "12.2 Benchmark realism",
+    "line": 886,
+    "text": "Benchmark sustained autonomous development.",
+    "kind": "validation"
+  },
+  {
+    "id": "S12.2-10",
+    "section": "12.2 Benchmark realism",
+    "line": 888,
+    "text": "Report peak speed separately from sustained speed and end-to-end task throughput.",
+    "kind": "metric"
+  },
+  {
+    "id": "S13.0-01",
+    "section": "13 Interactive dashboard",
+    "line": 892,
+    "text": "Build a functional, polished dashboard for monitoring and controlling the harness.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.0-02",
+    "section": "13 Interactive dashboard",
+    "line": 894,
+    "text": "Do not implement decorative controls that lack working backend behavior.",
+    "kind": "principle"
+  },
+  {
+    "id": "S13.1-01",
+    "section": "13.1 Dashboard: live execution",
+    "line": 900,
+    "text": "Dashboard shows the current objective.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.1-02",
+    "section": "13.1 Dashboard: live execution",
+    "line": 901,
+    "text": "Dashboard shows the active task.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.1-03",
+    "section": "13.1 Dashboard: live execution",
+    "line": 902,
+    "text": "Dashboard shows the execution mode.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.1-04",
+    "section": "13.1 Dashboard: live execution",
+    "line": 903,
+    "text": "Dashboard shows task dependencies.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.1-05",
+    "section": "13.1 Dashboard: live execution",
+    "line": 904,
+    "text": "Dashboard shows the current model.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.1-06",
+    "section": "13.1 Dashboard: live execution",
+    "line": 905,
+    "text": "Dashboard shows streaming output.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.1-07",
+    "section": "13.1 Dashboard: live execution",
+    "line": 906,
+    "text": "Dashboard shows observable reasoning summaries where available.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.1-08",
+    "section": "13.1 Dashboard: live execution",
+    "line": 907,
+    "text": "Dashboard shows active tool calls.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.1-09",
+    "section": "13.1 Dashboard: live execution",
+    "line": 908,
+    "text": "Dashboard shows tool results.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.1-10",
+    "section": "13.1 Dashboard: live execution",
+    "line": 909,
+    "text": "Dashboard shows verification outcomes.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.1-11",
+    "section": "13.1 Dashboard: live execution",
+    "line": 910,
+    "text": "Dashboard shows errors.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.1-12",
+    "section": "13.1 Dashboard: live execution",
+    "line": 911,
+    "text": "Dashboard shows repair attempts.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.1-13",
+    "section": "13.1 Dashboard: live execution",
+    "line": 912,
+    "text": "Dashboard shows current artifacts.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.2-01",
+    "section": "13.2 Dashboard: inference monitoring",
+    "line": 916,
+    "text": "Dashboard displays decode speed.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.2-02",
+    "section": "13.2 Dashboard: inference monitoring",
+    "line": 917,
+    "text": "Dashboard displays prefill speed.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.2-03",
+    "section": "13.2 Dashboard: inference monitoring",
+    "line": 918,
+    "text": "Dashboard displays time to first token.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.2-04",
+    "section": "13.2 Dashboard: inference monitoring",
+    "line": 919,
+    "text": "Dashboard displays context utilization.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.2-05",
+    "section": "13.2 Dashboard: inference monitoring",
+    "line": 920,
+    "text": "Dashboard displays token consumption.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.2-06",
+    "section": "13.2 Dashboard: inference monitoring",
+    "line": 921,
+    "text": "Dashboard displays cache utilization.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.2-07",
+    "section": "13.2 Dashboard: inference monitoring",
+    "line": 922,
+    "text": "Dashboard displays speculative acceptance.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.2-08",
+    "section": "13.2 Dashboard: inference monitoring",
+    "line": 923,
+    "text": "Dashboard displays GPU utilization.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.2-09",
+    "section": "13.2 Dashboard: inference monitoring",
+    "line": 924,
+    "text": "Dashboard displays VRAM usage.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.2-10",
+    "section": "13.2 Dashboard: inference monitoring",
+    "line": 924,
+    "text": "Dashboard displays RAM usage.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.2-11",
+    "section": "13.2 Dashboard: inference monitoring",
+    "line": 926,
+    "text": "Dashboard displays CPU utilization.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.2-12",
+    "section": "13.2 Dashboard: inference monitoring",
+    "line": 927,
+    "text": "Dashboard displays inference request history.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.3-01",
+    "section": "13.3 Dashboard: task management",
+    "line": 931,
+    "text": "Dashboard supports task action: start.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.3-02",
+    "section": "13.3 Dashboard: task management",
+    "line": 932,
+    "text": "Dashboard supports task action: pause.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.3-03",
+    "section": "13.3 Dashboard: task management",
+    "line": 933,
+    "text": "Dashboard supports task action: resume.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.3-04",
+    "section": "13.3 Dashboard: task management",
+    "line": 934,
+    "text": "Dashboard supports task action: cancel.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.3-05",
+    "section": "13.3 Dashboard: task management",
+    "line": 935,
+    "text": "Dashboard supports task action: retry.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.3-06",
+    "section": "13.3 Dashboard: task management",
+    "line": 936,
+    "text": "Dashboard supports inspection of checkpoints.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.3-07",
+    "section": "13.3 Dashboard: task management",
+    "line": 937,
+    "text": "Dashboard supports review of task history.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.3-08",
+    "section": "13.3 Dashboard: task management",
+    "line": 938,
+    "text": "Dashboard supports adjustment of permitted execution budgets.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.3-09",
+    "section": "13.3 Dashboard: task management",
+    "line": 939,
+    "text": "Dashboard supports approval of sensitive operations.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.3-10",
+    "section": "13.3 Dashboard: task management",
+    "line": 940,
+    "text": "Dashboard supports inspection of pending dependencies.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.3-11",
+    "section": "13.3 Dashboard: task management",
+    "line": 941,
+    "text": "Dashboard supports export of results.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.4-01",
+    "section": "13.4 Dashboard: development workspace",
+    "line": 945,
+    "text": "Dashboard provides a file explorer.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.4-02",
+    "section": "13.4 Dashboard: development workspace",
+    "line": 946,
+    "text": "Dashboard provides artifact previews.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.4-03",
+    "section": "13.4 Dashboard: development workspace",
+    "line": 947,
+    "text": "Dashboard provides code diffs.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.4-04",
+    "section": "13.4 Dashboard: development workspace",
+    "line": 948,
+    "text": "Dashboard provides browser previews.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.4-05",
+    "section": "13.4 Dashboard: development workspace",
+    "line": 949,
+    "text": "Dashboard provides screenshots.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.4-06",
+    "section": "13.4 Dashboard: development workspace",
+    "line": 950,
+    "text": "Dashboard provides visual comparisons.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.4-07",
+    "section": "13.4 Dashboard: development workspace",
+    "line": 951,
+    "text": "Dashboard provides console logs.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.4-08",
+    "section": "13.4 Dashboard: development workspace",
+    "line": 952,
+    "text": "Dashboard provides test results.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.4-09",
+    "section": "13.4 Dashboard: development workspace",
+    "line": 953,
+    "text": "Dashboard provides performance profiles.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.5-01",
+    "section": "13.5 Dashboard: evaluation workspace",
+    "line": 957,
+    "text": "Dashboard provides benchmark execution.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.5-02",
+    "section": "13.5 Dashboard: evaluation workspace",
+    "line": 958,
+    "text": "Dashboard provides raw versus harness-assisted comparisons.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.5-03",
+    "section": "13.5 Dashboard: evaluation workspace",
+    "line": 959,
+    "text": "Dashboard provides ablation results.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.5-04",
+    "section": "13.5 Dashboard: evaluation workspace",
+    "line": 960,
+    "text": "Dashboard provides accuracy distributions.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.5-05",
+    "section": "13.5 Dashboard: evaluation workspace",
+    "line": 961,
+    "text": "Dashboard provides token-efficiency comparisons.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.5-06",
+    "section": "13.5 Dashboard: evaluation workspace",
+    "line": 962,
+    "text": "Dashboard provides latency comparisons.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.5-07",
+    "section": "13.5 Dashboard: evaluation workspace",
+    "line": 963,
+    "text": "Dashboard provides regression history.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.5-08",
+    "section": "13.5 Dashboard: evaluation workspace",
+    "line": 964,
+    "text": "Dashboard provides exportable reports.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.6-01",
+    "section": "13.6 Dashboard: responsiveness and state synchronization",
+    "line": 966,
+    "text": "The interface should remain responsive during long-running jobs and high-throughput streaming.",
+    "kind": "validation"
+  },
+  {
+    "id": "S13.6-02",
+    "section": "13.6 Dashboard: responsiveness and state synchronization",
+    "line": 968,
+    "text": "Implement backpressure for streaming.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.6-03",
+    "section": "13.6 Dashboard: responsiveness and state synchronization",
+    "line": 968,
+    "text": "Implement event batching.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.6-04",
+    "section": "13.6 Dashboard: responsiveness and state synchronization",
+    "line": 968,
+    "text": "Implement reconnection.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S13.6-05",
+    "section": "13.6 Dashboard: responsiveness and state synchronization",
+    "line": 968,
+    "text": "Implement efficient state synchronization.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S14.0-01",
+    "section": "14 Observability and reproducibility",
+    "line": 972,
+    "text": "Implement structured logging and tracing across the entire system.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S14.0-02",
+    "section": "14 Observability and reproducibility",
+    "line": 974,
+    "text": "Every task should have a traceable execution history.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S14.0-03",
+    "section": "14 Observability and reproducibility",
+    "line": 978,
+    "text": "Record task identifiers.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S14.0-04",
+    "section": "14 Observability and reproducibility",
+    "line": 979,
+    "text": "Record session identifiers.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S14.0-05",
+    "section": "14 Observability and reproducibility",
+    "line": 980,
+    "text": "Record model identifiers.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S14.0-06",
+    "section": "14 Observability and reproducibility",
+    "line": 981,
+    "text": "Record backend versions.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S14.0-07",
+    "section": "14 Observability and reproducibility",
+    "line": 982,
+    "text": "Record harness versions.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S14.0-08",
+    "section": "14 Observability and reproducibility",
+    "line": 983,
+    "text": "Record configuration snapshots.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S14.0-09",
+    "section": "14 Observability and reproducibility",
+    "line": 984,
+    "text": "Record prompt versions.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S14.0-10",
+    "section": "14 Observability and reproducibility",
+    "line": 985,
+    "text": "Record tool calls.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S14.0-11",
+    "section": "14 Observability and reproducibility",
+    "line": 986,
+    "text": "Record tool outputs.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S14.0-12",
+    "section": "14 Observability and reproducibility",
+    "line": 987,
+    "text": "Record verification results.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S14.0-13",
+    "section": "14 Observability and reproducibility",
+    "line": 988,
+    "text": "Record timing information.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S14.0-14",
+    "section": "14 Observability and reproducibility",
+    "line": 989,
+    "text": "Record resource measurements.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S14.0-15",
+    "section": "14 Observability and reproducibility",
+    "line": 990,
+    "text": "Record errors.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S14.0-16",
+    "section": "14 Observability and reproducibility",
+    "line": 991,
+    "text": "Record recovery actions.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S14.0-17",
+    "section": "14 Observability and reproducibility",
+    "line": 992,
+    "text": "Record artifact changes.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S14.0-18",
+    "section": "14 Observability and reproducibility",
+    "line": 993,
+    "text": "Record completion decisions.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S14.0-19",
+    "section": "14 Observability and reproducibility",
+    "line": 995,
+    "text": "Support replay where technically possible.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S14.0-20",
+    "section": "14 Observability and reproducibility",
+    "line": 997,
+    "text": "Distinguish deterministic replay of recorded tool results from actual re-execution.",
+    "kind": "validation"
+  },
+  {
+    "id": "S14.0-21",
+    "section": "14 Observability and reproducibility",
+    "line": 999,
+    "text": "Provide privacy-conscious logging.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S14.0-22",
+    "section": "14 Observability and reproducibility",
+    "line": 999,
+    "text": "Provide configurable log retention.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S14.0-23",
+    "section": "14 Observability and reproducibility",
+    "line": 999,
+    "text": "Provide credential redaction in logs.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S14.0-24",
+    "section": "14 Observability and reproducibility",
+    "line": 999,
+    "text": "Provide appropriate access controls for logs.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-01",
+    "section": "15 Security hardening",
+    "line": 1003,
+    "text": "Perform a comprehensive security review of the complete system, not only the previously identified issues.",
+    "kind": "validation"
+  },
+  {
+    "id": "S15.0-02",
+    "section": "15 Security hardening",
+    "line": 1007,
+    "text": "Address prompt injection.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-03",
+    "section": "15 Security hardening",
+    "line": 1008,
+    "text": "Address tool-output injection.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-04",
+    "section": "15 Security hardening",
+    "line": 1009,
+    "text": "Address malicious repositories.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-05",
+    "section": "15 Security hardening",
+    "line": 1010,
+    "text": "Address malicious dependencies.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-06",
+    "section": "15 Security hardening",
+    "line": 1011,
+    "text": "Address untrusted plugins.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-07",
+    "section": "15 Security hardening",
+    "line": 1012,
+    "text": "Address command injection.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-08",
+    "section": "15 Security hardening",
+    "line": 1013,
+    "text": "Address path traversal.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-09",
+    "section": "15 Security hardening",
+    "line": 1014,
+    "text": "Address symbolic-link and junction escapes.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-10",
+    "section": "15 Security hardening",
+    "line": 1015,
+    "text": "Address archive extraction attacks.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-11",
+    "section": "15 Security hardening",
+    "line": 1016,
+    "text": "Address race conditions.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-12",
+    "section": "15 Security hardening",
+    "line": 1017,
+    "text": "Address credential exposure.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-13",
+    "section": "15 Security hardening",
+    "line": 1018,
+    "text": "Address unauthorized filesystem access.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-14",
+    "section": "15 Security hardening",
+    "line": 1019,
+    "text": "Address unauthorized network access.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-15",
+    "section": "15 Security hardening",
+    "line": 1020,
+    "text": "Address resource exhaustion.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-16",
+    "section": "15 Security hardening",
+    "line": 1021,
+    "text": "Address process escape.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-17",
+    "section": "15 Security hardening",
+    "line": 1022,
+    "text": "Address persistence abuse.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-18",
+    "section": "15 Security hardening",
+    "line": 1023,
+    "text": "Address browser compromise.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-19",
+    "section": "15 Security hardening",
+    "line": 1024,
+    "text": "Address API authentication.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-20",
+    "section": "15 Security hardening",
+    "line": 1025,
+    "text": "Address cross-origin access.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-21",
+    "section": "15 Security hardening",
+    "line": 1026,
+    "text": "Address unauthorized task execution.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-22",
+    "section": "15 Security hardening",
+    "line": 1028,
+    "text": "Implement explicit trust boundaries between user instructions, system policy, model output, external content, tool results, and executable artifacts.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-23",
+    "section": "15 Security hardening",
+    "line": 1030,
+    "text": "Treat external content as data rather than authoritative instructions.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-24",
+    "section": "15 Security hardening",
+    "line": 1032,
+    "text": "Ensure permissions are enforced by the execution infrastructure rather than merely described in the system prompt.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S15.0-25",
+    "section": "15 Security hardening",
+    "line": 1034,
+    "text": "Add security regression tests for all corrected vulnerabilities.",
+    "kind": "validation"
+  },
+  {
+    "id": "S16.0-01",
+    "section": "16 Developer experience and packaging",
+    "line": 1038,
+    "text": "Make the project straightforward to install, configure, operate, and extend.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S16.0-02",
+    "section": "16 Developer experience and packaging",
+    "line": 1042,
+    "text": "Provide reproducible dependency installation.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S16.0-03",
+    "section": "16 Developer experience and packaging",
+    "line": 1043,
+    "text": "Provide versioned configuration schemas.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S16.0-04",
+    "section": "16 Developer experience and packaging",
+    "line": 1044,
+    "text": "Provide configuration validation.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S16.0-05",
+    "section": "16 Developer experience and packaging",
+    "line": 1045,
+    "text": "Provide sensible defaults.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S16.0-06",
+    "section": "16 Developer experience and packaging",
+    "line": 1046,
+    "text": "Provide platform-specific installation instructions.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S16.0-07",
+    "section": "16 Developer experience and packaging",
+    "line": 1047,
+    "text": "Provide automated environment diagnostics.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S16.0-08",
+    "section": "16 Developer experience and packaging",
+    "line": 1048,
+    "text": "Provide clear error messages.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S16.0-09",
+    "section": "16 Developer experience and packaging",
+    "line": 1049,
+    "text": "Provide optional dependency detection.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S16.0-10",
+    "section": "16 Developer experience and packaging",
+    "line": 1050,
+    "text": "Provide backend discovery.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S16.0-11",
+    "section": "16 Developer experience and packaging",
+    "line": 1051,
+    "text": "Provide model discovery.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S16.0-12",
+    "section": "16 Developer experience and packaging",
+    "line": 1052,
+    "text": "Provide example configurations.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S16.0-13",
+    "section": "16 Developer experience and packaging",
+    "line": 1053,
+    "text": "Provide CLI help.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S16.0-14",
+    "section": "16 Developer experience and packaging",
+    "line": 1054,
+    "text": "Provide API documentation.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S16.0-15",
+    "section": "16 Developer experience and packaging",
+    "line": 1055,
+    "text": "Provide plugin development documentation.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S16.0-16",
+    "section": "16 Developer experience and packaging",
+    "line": 1056,
+    "text": "Provide migration instructions from v0.2.0.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S16.0-17",
+    "section": "16 Developer experience and packaging",
+    "line": 1058,
+    "text": "Where appropriate, provide a single-command setup process.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S16.0-18",
+    "section": "16 Developer experience and packaging",
+    "line": 1060,
+    "text": "Avoid requiring the user to manually coordinate numerous unrelated processes.",
+    "kind": "principle"
+  },
+  {
+    "id": "S17.0-01",
+    "section": "17 Required acceptance demonstrations",
+    "line": 1064,
+    "text": "Implement automated or reproducible demonstrations for the following scenarios.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S17.A-01",
+    "section": "17.A Reasoning improvement",
+    "line": 1068,
+    "text": "Run a representative set of difficult reasoning problems with the raw model and the complete harness.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S17.A-02",
+    "section": "17.A Reasoning improvement",
+    "line": 1070,
+    "text": "Measure whether the harness improves correctness, constraint adherence, and false-success rates.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S17.B-01",
+    "section": "17.B Autonomous visual application development",
+    "line": 1074,
+    "text": "Provide a single high-level application-development objective.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S17.B-02",
+    "section": "17.B Autonomous visual application development",
+    "line": 1076,
+    "text": "The agent must independently create the application, run it, visually inspect it, repair defects, test functionality, and produce a working artifact.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S17.B-03",
+    "section": "17.B Autonomous visual application development",
+    "line": 1078,
+    "text": "Record the actual execution trace.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S17.C-01",
+    "section": "17.C Long-context operation",
+    "line": 1082,
+    "text": "Execute a task with substantial accumulated context.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S17.C-02",
+    "section": "17.C Long-context operation",
+    "line": 1084,
+    "text": "Demonstrate cache reuse, context preservation, reliable tool calling, and acceptable performance.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S17.D-01",
+    "section": "17.D Crash recovery",
+    "line": 1088,
+    "text": "Interrupt an active agent job.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S17.D-02",
+    "section": "17.D Crash recovery",
+    "line": 1090,
+    "text": "Restart the relevant processes and demonstrate that the job resumes without losing its objective, completed work, or critical state.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S17.E-01",
+    "section": "17.E Security enforcement",
+    "line": 1094,
+    "text": "Attempt unauthorized filesystem access, network access, subprocess creation, and other policy violations from multiple execution paths.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S17.E-02",
+    "section": "17.E Security enforcement",
+    "line": 1096,
+    "text": "Demonstrate that the configured security boundaries actually prevent the prohibited actions.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S17.F-01",
+    "section": "17.F Performance optimization",
+    "line": 1100,
+    "text": "Compare the default inference configuration against an autotuned configuration using representative workloads.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S17.F-02",
+    "section": "17.F Performance optimization",
+    "line": 1102,
+    "text": "Report actual speed, memory, and quality measurements.",
+    "kind": "metric"
+  },
+  {
+    "id": "S17.G-01",
+    "section": "17.G Efficient simple-task handling",
+    "line": 1106,
+    "text": "Demonstrate that straightforward questions do not trigger unnecessary planning, multi-agent review, or expensive verification loops.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S17.H-01",
+    "section": "17.H Objective preservation",
+    "line": 1110,
+    "text": "Provide tasks with multiple explicit constraints, including constraints that make the task difficult.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S17.H-02",
+    "section": "17.H Objective preservation",
+    "line": 1112,
+    "text": "Demonstrate that the agent does not silently discard difficult requirements to obtain a superficial success.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S18.0-01",
+    "section": "18 Implementation order",
+    "line": 1116,
+    "text": "Use the following priorities unless repository inspection reveals a compelling dependency that requires a different sequence.",
+    "kind": "principle"
+  },
+  {
+    "id": "S18.1-01",
+    "section": "18.1 Priority 0: correctness and security",
+    "line": 1120,
+    "text": "Priority 0: fix evaluation sandbox bypasses.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.1-02",
+    "section": "18.1 Priority 0: correctness and security",
+    "line": 1121,
+    "text": "Priority 0: audit execution paths.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.1-03",
+    "section": "18.1 Priority 0: correctness and security",
+    "line": 1122,
+    "text": "Priority 0: repair existing test failures.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.1-04",
+    "section": "18.1 Priority 0: correctness and security",
+    "line": 1123,
+    "text": "Priority 0: correct browser security deficiencies.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.1-05",
+    "section": "18.1 Priority 0: correctness and security",
+    "line": 1124,
+    "text": "Priority 0: establish enforceable Windows isolation guarantees.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.2-01",
+    "section": "18.2 Priority 1: native inference and perception",
+    "line": 1128,
+    "text": "Priority 1: dedicated Basalt backend.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.2-02",
+    "section": "18.2 Priority 1: native inference and perception",
+    "line": 1129,
+    "text": "Priority 1: complete multimodal transport.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.2-03",
+    "section": "18.2 Priority 1: native inference and perception",
+    "line": 1130,
+    "text": "Priority 1: autonomous browser interaction.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.2-04",
+    "section": "18.2 Priority 1: native inference and perception",
+    "line": 1131,
+    "text": "Priority 1: screenshot-based visual debugging.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.2-05",
+    "section": "18.2 Priority 1: native inference and perception",
+    "line": 1132,
+    "text": "Priority 1: cache-aware context management.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.2-06",
+    "section": "18.2 Priority 1: native inference and perception",
+    "line": 1133,
+    "text": "Priority 1: inference telemetry.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.3-01",
+    "section": "18.3 Priority 2: demonstrable intelligence improvements",
+    "line": 1137,
+    "text": "Priority 2: real-model evaluation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.3-02",
+    "section": "18.3 Priority 2: demonstrable intelligence improvements",
+    "line": 1138,
+    "text": "Priority 2: controlled ablations.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.3-03",
+    "section": "18.3 Priority 2: demonstrable intelligence improvements",
+    "line": 1139,
+    "text": "Priority 2: stronger verification.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.3-04",
+    "section": "18.3 Priority 2: demonstrable intelligence improvements",
+    "line": 1140,
+    "text": "Priority 2: adaptive computation allocation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.3-05",
+    "section": "18.3 Priority 2: demonstrable intelligence improvements",
+    "line": 1141,
+    "text": "Priority 2: reasoning-loop detection.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.3-06",
+    "section": "18.3 Priority 2: demonstrable intelligence improvements",
+    "line": 1142,
+    "text": "Priority 2: objective-preservation testing.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.4-01",
+    "section": "18.4 Priority 3: durable autonomous operation",
+    "line": 1146,
+    "text": "Priority 3: long-running execution.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.4-02",
+    "section": "18.4 Priority 3: durable autonomous operation",
+    "line": 1147,
+    "text": "Priority 3: checkpoint recovery.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.4-03",
+    "section": "18.4 Priority 3: durable autonomous operation",
+    "line": 1148,
+    "text": "Priority 3: resource-aware scheduling.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.4-04",
+    "section": "18.4 Priority 3: durable autonomous operation",
+    "line": 1149,
+    "text": "Priority 3: multi-model orchestration.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.4-05",
+    "section": "18.4 Priority 3: durable autonomous operation",
+    "line": 1150,
+    "text": "Priority 3: application performance profiling.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.5-01",
+    "section": "18.5 Priority 4: optimization and usability",
+    "line": 1154,
+    "text": "Priority 4: inference autotuning.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.5-02",
+    "section": "18.5 Priority 4: optimization and usability",
+    "line": 1155,
+    "text": "Priority 4: functional interactive dashboard.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.5-03",
+    "section": "18.5 Priority 4: optimization and usability",
+    "line": 1156,
+    "text": "Priority 4: expanded backend interoperability.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.5-04",
+    "section": "18.5 Priority 4: optimization and usability",
+    "line": 1157,
+    "text": "Priority 4: packaging.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.5-05",
+    "section": "18.5 Priority 4: optimization and usability",
+    "line": 1158,
+    "text": "Priority 4: documentation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.5-06",
+    "section": "18.5 Priority 4: optimization and usability",
+    "line": 1159,
+    "text": "Priority 4: cross-platform validation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S18.0-02",
+    "section": "18 Implementation order",
+    "line": 1161,
+    "text": "Do not stop after completing the first priority. Continue through the remaining priorities as far as the available execution environment permits.",
+    "kind": "principle"
+  },
+  {
+    "id": "S19.0-01",
+    "section": "19 Final deliverables",
+    "line": 1165,
+    "text": "Produce an updated, complete repository containing the actual implementation.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.0-02",
+    "section": "19 Final deliverables",
+    "line": 1169,
+    "text": "Include all updated source code.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.0-03",
+    "section": "19 Final deliverables",
+    "line": 1170,
+    "text": "Include new modules.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.0-04",
+    "section": "19 Final deliverables",
+    "line": 1171,
+    "text": "Include regression tests.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.0-05",
+    "section": "19 Final deliverables",
+    "line": 1172,
+    "text": "Include integration tests.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.0-06",
+    "section": "19 Final deliverables",
+    "line": 1173,
+    "text": "Include security tests.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.0-07",
+    "section": "19 Final deliverables",
+    "line": 1174,
+    "text": "Include live-model evaluation infrastructure.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.0-08",
+    "section": "19 Final deliverables",
+    "line": 1175,
+    "text": "Include benchmark workloads.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.0-09",
+    "section": "19 Final deliverables",
+    "line": 1176,
+    "text": "Include example configurations.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.0-10",
+    "section": "19 Final deliverables",
+    "line": 1177,
+    "text": "Include updated documentation.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.0-11",
+    "section": "19 Final deliverables",
+    "line": 1178,
+    "text": "Include installation instructions.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.0-12",
+    "section": "19 Final deliverables",
+    "line": 1179,
+    "text": "Include migration instructions.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.0-13",
+    "section": "19 Final deliverables",
+    "line": 1180,
+    "text": "Include reproducible execution commands.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.0-14",
+    "section": "19 Final deliverables",
+    "line": 1181,
+    "text": "Include machine-readable evaluation outputs where actual evaluations were performed.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.0-15",
+    "section": "19 Final deliverables",
+    "line": 1182,
+    "text": "Include a versioned release archive.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.1-01",
+    "section": "19.1 CHANGELOG.md",
+    "line": 1188,
+    "text": "Create CHANGELOG.md documenting substantive changes from v0.2.0.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.2-01",
+    "section": "19.2 ARCHITECTURE.md",
+    "line": 1192,
+    "text": "Create ARCHITECTURE.md describing the actual implemented architecture, data flow, execution boundaries, and integration points.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.3-01",
+    "section": "19.3 TEST_RESULTS.md",
+    "line": 1196,
+    "text": "Create TEST_RESULTS.md reporting actual test commands, environments, pass counts, failure counts, skips, and unresolved issues.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.4-01",
+    "section": "19.4 BENCHMARK_RESULTS.md",
+    "line": 1200,
+    "text": "Create BENCHMARK_RESULTS.md reporting actual benchmark results where available.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.4-02",
+    "section": "19.4 BENCHMARK_RESULTS.md",
+    "line": 1200,
+    "text": "Create BENCHMARK_RESULTS.md clearly identifying benchmarks that could not be executed.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.5-01",
+    "section": "19.5 SECURITY.md",
+    "line": 1204,
+    "text": "Create SECURITY.md documenting the threat model, enforced security boundaries, known limitations, and remaining vulnerabilities.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.6-01",
+    "section": "19.6 CAPABILITY_MATRIX.md",
+    "line": 1208,
+    "text": "Create CAPABILITY_MATRIX.md identifying, for every major feature, its status.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.6-02",
+    "section": "19.6 CAPABILITY_MATRIX.md",
+    "line": 1210,
+    "text": "Capability matrix status: implemented.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.6-03",
+    "section": "19.6 CAPABILITY_MATRIX.md",
+    "line": 1211,
+    "text": "Capability matrix status: unit-tested.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.6-04",
+    "section": "19.6 CAPABILITY_MATRIX.md",
+    "line": 1212,
+    "text": "Capability matrix status: integration-tested.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.6-05",
+    "section": "19.6 CAPABILITY_MATRIX.md",
+    "line": 1213,
+    "text": "Capability matrix status: live-model-tested.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.6-06",
+    "section": "19.6 CAPABILITY_MATRIX.md",
+    "line": 1214,
+    "text": "Capability matrix status: validated on Windows.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.6-07",
+    "section": "19.6 CAPABILITY_MATRIX.md",
+    "line": 1215,
+    "text": "Capability matrix status: validated on macOS.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.6-08",
+    "section": "19.6 CAPABILITY_MATRIX.md",
+    "line": 1216,
+    "text": "Capability matrix status: validated on Linux.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.6-09",
+    "section": "19.6 CAPABILITY_MATRIX.md",
+    "line": 1217,
+    "text": "Capability matrix status: incomplete.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.6-10",
+    "section": "19.6 CAPABILITY_MATRIX.md",
+    "line": 1218,
+    "text": "Capability matrix status: unsupported.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.7-01",
+    "section": "19.7 KNOWN_LIMITATIONS.md",
+    "line": 1222,
+    "text": "Create KNOWN_LIMITATIONS.md explicitly disclosing remaining deficiencies, environmental blockers, unsupported configurations, and architectural compromises.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S19.8-01",
+    "section": "19.8 NEXT_STEPS.md",
+    "line": 1226,
+    "text": "Create NEXT_STEPS.md identifying the most valuable remaining engineering work based on actual implementation and evaluation findings.",
+    "kind": "deliverable"
+  },
+  {
+    "id": "S20.0-01",
+    "section": "20 Definition of success",
+    "line": 1230,
+    "text": "Success is not the number of files created, lines of code written, features listed, or tests that pass against mocked components.",
+    "kind": "principle"
+  },
+  {
+    "id": "S20.0-02",
+    "section": "20 Definition of success",
+    "line": 1232,
+    "text": "Success means that the harness demonstrably enables the same underlying language model to complete more difficult tasks, produce more reliable results, maintain its objectives over longer execution periods, use tools more effectively, and operate more efficiently than it could without the harness.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S20.0-03",
+    "section": "20 Definition of success",
+    "line": 1234,
+    "text": "The intended result is a serious, extensible local AI runtime capable of supporting sophisticated autonomous software development, visual debugging, research, mathematical reasoning, verification, and general-purpose problem solving.",
+    "kind": "principle"
+  },
+  {
+    "id": "S20.0-04",
+    "section": "20 Definition of success",
+    "line": 1236,
+    "text": "The harness should ultimately approach the practical capabilities of advanced commercial agent systems while retaining local execution, backend flexibility, transparency, reproducibility, and user control.",
+    "kind": "principle"
+  },
+  {
+    "id": "S20.0-05",
+    "section": "20 Definition of success",
+    "line": 1238,
+    "text": "Be exceptionally ambitious, but remain empirically honest.",
+    "kind": "principle"
+  },
+  {
+    "id": "S20.0-06",
+    "section": "20 Definition of success",
+    "line": 1240,
+    "text": "Begin by auditing the existing repository.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S20.0-07",
+    "section": "20 Definition of success",
+    "line": 1240,
+    "text": "Implement, integrate, execute, test, diagnose, repair, and repeat.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S20.0-08",
+    "section": "20 Definition of success",
+    "line": 1240,
+    "text": "Do not return a proposal in place of completed engineering work.",
+    "kind": "principle"
+  },
+  {
+    "id": "S21.0-01",
+    "section": "21 Expansion (mandatory): first-class dynamic subagents",
+    "line": 1246,
+    "text": "The harness must support general-purpose dynamic subagent spawning comparable to advanced commercial coding agents and multi-agent systems.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.0-02",
+    "section": "21 Expansion (mandatory): first-class dynamic subagents",
+    "line": 1247,
+    "text": "Predefined planner, reviewer and specialist model roles do not satisfy this requirement.",
+    "kind": "principle"
+  },
+  {
+    "id": "S21.1-01",
+    "section": "21.1 Agent lifecycle and identity",
+    "line": 1252,
+    "text": "Autonomous subagent creation, configuration, execution and termination.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.1-02",
+    "section": "21.1 Agent lifecycle and identity",
+    "line": 1253,
+    "text": "Independent objectives, context windows, instructions and memory for each agent.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.1-03",
+    "section": "21.1 Agent lifecycle and identity",
+    "line": 1254,
+    "text": "Dynamically generated specialized agents.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.1-04",
+    "section": "21.1 Agent lifecycle and identity",
+    "line": 1255,
+    "text": "Configurable model selection for each agent.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.1-05",
+    "section": "21.1 Agent lifecycle and identity",
+    "line": 1256,
+    "text": "Parallel, sequential, asynchronous and background execution.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.1-06",
+    "section": "21.1 Agent lifecycle and identity",
+    "line": 1257,
+    "text": "Recursive delegation with configurable depth and breadth limits.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.1-07",
+    "section": "21.1 Agent lifecycle and identity",
+    "line": 1258,
+    "text": "Parent-child agent relationships.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.1-08",
+    "section": "21.1 Agent lifecycle and identity",
+    "line": 1259,
+    "text": "Agent pause, resume, cancellation and termination.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.1-09",
+    "section": "21.1 Agent lifecycle and identity",
+    "line": 1260,
+    "text": "Persistent checkpoints and crash recovery.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.2-01",
+    "section": "21.2 Coordination",
+    "line": 1264,
+    "text": "Inter-agent messaging and communication.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.2-02",
+    "section": "21.2 Coordination",
+    "line": 1265,
+    "text": "Shared task boards and dependency graphs.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.2-03",
+    "section": "21.2 Coordination",
+    "line": 1266,
+    "text": "Task assignment, reassignment and work stealing where appropriate.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.2-04",
+    "section": "21.2 Coordination",
+    "line": 1267,
+    "text": "Agent discovery and capability registration.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.2-05",
+    "section": "21.2 Coordination",
+    "line": 1268,
+    "text": "Agents must be able to delegate work autonomously when doing so is beneficial, without requiring the user to manually define every worker.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.2-06",
+    "section": "21.2 Coordination",
+    "line": 1270,
+    "text": "Support both heterogeneous model teams and multiple independent agents using the same underlying model.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.3-01",
+    "section": "21.3 Isolation, artifacts and integration",
+    "line": 1274,
+    "text": "Independent tool permissions and security policies per agent.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.3-02",
+    "section": "21.3 Isolation, artifacts and integration",
+    "line": 1275,
+    "text": "Isolated filesystems or Git worktrees per agent.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.3-03",
+    "section": "21.3 Isolation, artifacts and integration",
+    "line": 1276,
+    "text": "Shared artifacts with provenance.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.3-04",
+    "section": "21.3 Isolation, artifacts and integration",
+    "line": 1277,
+    "text": "Conflict detection and controlled integration of changes.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.4-01",
+    "section": "21.4 Resources",
+    "line": 1281,
+    "text": "Independent token, time, memory and computation budgets per agent.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.4-02",
+    "section": "21.4 Resources",
+    "line": 1282,
+    "text": "Configurable limits preventing uncontrolled recursion, resource exhaustion and runaway delegation.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.4-03",
+    "section": "21.4 Resources",
+    "line": 1283,
+    "text": "Where possible, share loaded model weights across agents while maintaining independent contexts. Do not load duplicate copies of large models unnecessarily.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.4-04",
+    "section": "21.4 Resources",
+    "line": 1285,
+    "text": "Resource-aware scheduling that considers actual KV-cache availability, GPU memory, system memory, model",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.4-05",
+    "section": "21.4 Resources",
+    "line": 1287,
+    "text": "Parallel agent execution must not imply unrestricted simultaneous inference. Support queued or interleaved execution when physical resources cannot accommodate concurrent contexts.",
+    "kind": "principle"
+  },
+  {
+    "id": "S21.5-01",
+    "section": "21.5 Results and verification",
+    "line": 1292,
+    "text": "Agent result aggregation and independent verification.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.5-02",
+    "section": "21.5 Results and verification",
+    "line": 1293,
+    "text": "Detection of disagreement and evidence-based arbitration.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.6-01",
+    "section": "21.6 Observability",
+    "line": 1297,
+    "text": "Dashboard visualization of agent hierarchies, activity, resource consumption and results.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.7-01",
+    "section": "21.7 Validation",
+    "line": 1301,
+    "text": "Real integration tests demonstrating a parent agent decomposing a nontrivial task, spawning workers, receiving their results, resolving integration issues, and independently verifying the final outcome.",
+    "kind": "acceptance"
+  },
+  {
+    "id": "S21.7-02",
+    "section": "21.7 Validation",
+    "line": 1303,
+    "text": "Compare single-agent and multi-agent execution on representative tasks. Measure accuracy, latency, token consumption, memory usage and completion rates.",
+    "kind": "metric"
+  },
+  {
+    "id": "S21.8-01",
+    "section": "21.8 Additional completion-pass requirements (resource failure mode)",
+    "line": 1308,
+    "text": "A configured 512K context does not guarantee sufficient physical KV-cache capacity.",
+    "kind": "principle"
+  },
+  {
+    "id": "S21.8-02",
+    "section": "21.8 Additional completion-pass requirements (resource failure mode)",
+    "line": 1310,
+    "text": "The harness must implement proactive resource admission, cache-aware scheduling, memory-pressure detection, context compaction before physical exhaustion, inference serialization where necessary, and recovery from KV-pool errors — while preferring deterministic or selective retrieval over expensive compaction when sufficient, and preserving objectives, unresolved requirements, decisions, failed approaches and verification evidence across compression and recovery.",
+    "kind": "implementation"
+  },
+  {
+    "id": "S21.9-01",
+    "section": "21.9 Release gate",
+    "line": 1318,
+    "text": "An executable release validator must fail if any mandatory implementation gate remains unsatisfied.",
+    "kind": "validation"
+  }
+]

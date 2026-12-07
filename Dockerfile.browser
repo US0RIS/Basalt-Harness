@@ -1,0 +1,5 @@
+# Chromium for the networkless browser container. Base image pinned by digest (playwright-python v1.51.0, Ubuntu noble);
+# the pip package must match the bundled browser revision.
+FROM mcr.microsoft.com/playwright/python:v1.51.0-noble@sha256:885e4d785085ec83d4dbfcd36c0870e076d926fc76bd52c7e424545782e98e73
+RUN python -m pip install --no-cache-dir playwright==1.51.0
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright

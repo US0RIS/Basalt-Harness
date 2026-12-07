@@ -1,0 +1,11 @@
+# Core harness: Python standard library only. Everything below is optional and adds a capability.
+psutil>=5.9          # CPU/RAM telemetry
+sympy>=1.12          # symbolic-math verifier
+pypdf>=4.0           # PDF ingestion (doc_ingest, web_fetch)
+python-docx>=1.1     # .docx ingestion and creation
+openpyxl>=3.1        # .xlsx creation
+pyyaml>=6.0          # YAML OpenAPI specs
+playwright>=1.51     # browser_render (then run: python -m playwright install chromium)
+# faster-whisper>=1.0  # local speech recognition (large download; uncomment if wanted)
+z3-solver>=4.12    # optional bounded SMT verification
+Pillow>=10.3       # visual regression, crop and resize

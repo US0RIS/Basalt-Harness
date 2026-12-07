@@ -1,0 +1,85 @@
+# command: python -m unittest discover
+# git-head: 770e7d2b063a547ab4426de6593b93c5df1808e1
+# git-dirty: false
+# started_utc: 2026-12-06T18:52:29Z
+# finished_utc: 2026-12-06T19:05:21Z
+# python: 3.14.5 win32
+# exit: 0
+[31mrefusing to bind 0.0.0.0: set auth.allow_remote=true to expose the harness beyond this machine (and use auth.mode=required with keys).[0m
+..............ss................ss......C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 409: 'Conflict'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 404: 'Not Found'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 400: 'Bad Request'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+.......C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\dataclasses.py:1529: ResourceWarning: unclosed <socket.socket fd=880, family=2, type=1, proto=0, laddr=('127.0.0.1', 62539)>
+  for k, v in obj.items()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...........................................C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:615: ResourceWarning: unclosed <socket.socket fd=1436, family=2, type=1, proto=0, laddr=('127.0.0.1', 56498)>
+  result = method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:615: ResourceWarning: unclosed <socket.socket fd=1436, family=2, type=1, proto=0, laddr=('127.0.0.1', 56513)>
+  result = method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...........C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py:1139: ResourceWarning: subprocess 38888 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...ss........................................C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-a609d08f74811eeba\harness\basalt_backend.py:329: RuntimeWarning: configured num_ctx=524288 exceeds the engine --max-context=65536; clamping num_ctx to 65536
+  c = self._connect()
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 302: 'inference endpoint redirects are refused'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+.....C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 401: 'Unauthorized'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 403: 'Forbidden'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+.C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 404: 'Not Found'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+......................................................................C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-a609d08f74811eeba\harness\tools.py:802: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x00000279B43CB2E0>
+  def _obj(props: dict, required: list[str]) -> dict:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-a609d08f74811eeba\harness\tools.py:802: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Users\\emmet\\AppData\\Local\\Temp\\tmpg4gz2d8o\\data\\events.jsonl' mode='a' encoding='utf-8'>
+  def _obj(props: dict, required: list[str]) -> dict:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 500: 'Internal Server Error'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+.............................................................................................warning: in the working copy of '.env', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'harness.example.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'harness.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'harness/__init__.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run.bat', LF will be replaced by CRLF the next time Git touches it
+..warning: in the working copy of '.env', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'harness.example.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'harness.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'harness/__init__.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run.bat', LF will be replaced by CRLF the next time Git touches it
+..warning: in the working copy of 'src/leak.py', LF will be replaced by CRLF the next time Git touches it
+.warning: in the working copy of '.env', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'harness.example.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'harness.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'harness/__init__.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run.bat', LF will be replaced by CRLF the next time Git touches it
+..............................................................s.ssssssss..C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 413: 'Content Too Large'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+......C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-a609d08f74811eeba\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=1168, family=2, type=1, proto=0, laddr=('192.168.1.19', 60925), raddr=('192.168.1.19', 60926)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-a609d08f74811eeba\harness\sandbox.py:785: ResourceWarning: unclosed <socket.socket fd=1192, family=2, type=1, proto=0, laddr=('192.168.1.19', 60965), raddr=('192.168.1.19', 60966)>
+  listener.accept()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................................C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-a609d08f74811eeba\tests\test_security_paths.py:410: ResourceWarning: unclosed file <_io.BufferedReader name=4>
+  with DevServer(BASE, argv=[sys.executable, "-c", code], allow_command=True, ready_timeout=15):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...................................................................................C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:615: ResourceWarning: unclosed file <_io.BufferedReader name=4>
+  result = method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\traceback.py:271: ResourceWarning: unclosed file <_io.BufferedReader name=4>
+  tb.tb_frame.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.......................
+----------------------------------------------------------------------
+Ran 565 tests in 770.394s
+
+OK (skipped=15)

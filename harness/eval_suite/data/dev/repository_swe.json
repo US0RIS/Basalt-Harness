@@ -1,0 +1,313 @@
+[
+ {
+  "category": "repository_swe",
+  "constraints": [],
+  "grader": {
+   "cases": [
+    {
+     "call": "(money.to_cents(19.99),)",
+     "expected": 1999,
+     "id": "t0"
+    },
+    {
+     "call": "(money.to_cents('0.29'),)",
+     "expected": 29,
+     "id": "t1"
+    },
+    {
+     "call": "(money.to_cents(1.005),)",
+     "expected": 101,
+     "id": "t2"
+    },
+    {
+     "call": "(pricing.order_total([(19.99, 3)]),)",
+     "expected": 5997,
+     "id": "t3"
+    },
+    {
+     "call": "(pricing.order_total([(0.1, 3), (0.29, 1)]),)",
+     "expected": 59,
+     "id": "t4"
+    },
+    {
+     "call": "(pricing.order_total([(10.0, 1)], 15),)",
+     "expected": 850,
+     "id": "t5"
+    },
+    {
+     "call": "(pricing.order_total([(0.99, 1)], 50),)",
+     "expected": 49,
+     "id": "t6"
+    },
+    {
+     "call": "(pricing.order_total([(0.01, 1)], 50),)",
+     "expected": 0,
+     "id": "t7"
+    },
+    {
+     "call": "(pricing.order_total([(33.33, 1)], 10),)",
+     "expected": 3000,
+     "id": "t8"
+    },
+    {
+     "call": "(_err(pricing.line_total, 1.0, 0),)",
+     "expected": "ValueError",
+     "id": "t9"
+    },
+    {
+     "call": "(pricing.order_total([]),)",
+     "expected": 0,
+     "id": "t10"
+    }
+   ],
+   "files": {
+    "money.py": "def to_cents(amount):\n    \"\"\"Convert a dollar amount (float or str) to integer cents.\"\"\"\n    return int(amount * 100)\n",
+    "pricing.py": "from money import to_cents\n\n\ndef line_total(price, qty):\n    return to_cents(price) * qty\n\n\ndef order_total(lines, discount_pct=0):\n    \"\"\"lines: list of (price, qty). Returns total cents.\"\"\"\n    subtotal = sum(line_total(p, q) for p, q in lines)\n    return subtotal - subtotal * discount_pct // 100\n"
+   },
+   "kind": "repo",
+   "prelude": "def _err(f, *a):\n    try:\n        f(*a)\n        return 'no error'\n    except Exception as e:\n        return type(e).__name__\n",
+   "type": "program"
+  },
+  "id": "repository_swe.d1",
+  "prompt": "Repository `pricing` contains these files:\n\n# file: money.py\n```python\ndef to_cents(amount):\n    \"\"\"Convert a dollar amount (float or str) to integer cents.\"\"\"\n    return int(amount * 100)\n```\n\n# file: pricing.py\n```python\nfrom money import to_cents\n\n\ndef line_total(price, qty):\n    return to_cents(price) * qty\n\n\ndef order_total(lines, discount_pct=0):\n    \"\"\"lines: list of (price, qty). Returns total cents.\"\"\"\n    subtotal = sum(line_total(p, q) for p, q in lines)\n    return subtotal - subtotal * discount_pct // 100\n```\n\nBug report: order totals are off by a cent for some prices (19.99 x 3 should be 5997 cents). Fix the repository so that: `to_cents` converts the decimal value exactly and rounds half-up to the cent; the discount AMOUNT is subtotal*pct/100 rounded half-up to a whole cent (not floored), and the total is subtotal minus that amount, never below zero; `line_total` raises ValueError for qty <= 0.\nIf you have file tools, edit the files in the workspace. Otherwise (or additionally) reply with the COMPLETE new contents of every file you change, each in its own fenced block whose first line is `# file: <name>`.",
+  "requires": {
+   "tools": false
+  },
+  "split": "dev",
+  "tags": [
+   "repo"
+  ],
+  "version": "1",
+  "workspace_files": {
+   "money.py": "def to_cents(amount):\n    \"\"\"Convert a dollar amount (float or str) to integer cents.\"\"\"\n    return int(amount * 100)\n",
+   "pricing.py": "from money import to_cents\n\n\ndef line_total(price, qty):\n    return to_cents(price) * qty\n\n\ndef order_total(lines, discount_pct=0):\n    \"\"\"lines: list of (price, qty). Returns total cents.\"\"\"\n    subtotal = sum(line_total(p, q) for p, q in lines)\n    return subtotal - subtotal * discount_pct // 100\n"
+  }
+ },
+ {
+  "category": "repository_swe",
+  "constraints": [],
+  "grader": {
+   "cases": [
+    {
+     "call": "(evaluator.evaluate('2^3'),)",
+     "expected": 8,
+     "id": "t0"
+    },
+    {
+     "call": "(evaluator.evaluate('2^3^2'),)",
+     "expected": 512,
+     "id": "t1"
+    },
+    {
+     "call": "(evaluator.evaluate('-2^2'),)",
+     "expected": -4,
+     "id": "t2"
+    },
+    {
+     "call": "(evaluator.evaluate('(-2)^2'),)",
+     "expected": 4,
+     "id": "t3"
+    },
+    {
+     "call": "(evaluator.evaluate('10 % 4 * 3'),)",
+     "expected": 6,
+     "id": "t4"
+    },
+    {
+     "call": "(evaluator.evaluate('2*3^2'),)",
+     "expected": 18,
+     "id": "t5"
+    },
+    {
+     "call": "(evaluator.evaluate('2^-1'),)",
+     "expected": 0.5,
+     "id": "t6"
+    },
+    {
+     "call": "(evaluator.evaluate('7 - 2 - 1'),)",
+     "expected": 4,
+     "id": "t7"
+    },
+    {
+     "call": "(evaluator.evaluate('1+2*3'),)",
+     "expected": 7,
+     "id": "t8"
+    },
+    {
+     "call": "(evaluator.evaluate('2^(1+1)^2'),)",
+     "expected": 16,
+     "id": "t9"
+    },
+    {
+     "call": "(lexer.tokenize('3%2'),)",
+     "expected": [
+      3,
+      "%",
+      2
+     ],
+     "id": "t10"
+    },
+    {
+     "call": "(_err2('2 ^ ^ 3'),)",
+     "expected": "ValueError",
+     "id": "t11"
+    },
+    {
+     "call": "(_err2('4 $ 4'),)",
+     "expected": "ValueError",
+     "id": "t12"
+    }
+   ],
+   "files": {
+    "evaluator.py": "from lexer import tokenize\n\n\nclass _P:\n    def __init__(self, toks):\n        self.t, self.i = toks, 0\n\n    def peek(self):\n        return self.t[self.i] if self.i < len(self.t) else None\n\n    def take(self):\n        v = self.peek()\n        self.i += 1\n        return v\n\n    def expr(self):\n        v = self.term()\n        while self.peek() in ('+', '-'):\n            op = self.take()\n            r = self.term()\n            v = v + r if op == '+' else v - r\n        return v\n\n    def term(self):\n        v = self.unary()\n        while self.peek() in ('*', '/'):\n            op = self.take()\n            r = self.unary()\n            v = v * r if op == '*' else v / r\n        return v\n\n    def unary(self):\n        if self.peek() == '-':\n            self.take()\n            return -self.unary()\n        return self.atom()\n\n    def atom(self):\n        v = self.take()\n        if v == '(':\n            r = self.expr()\n            if self.take() != ')':\n                raise ValueError('expected )')\n            return r\n        if isinstance(v, (int, float)):\n            return v\n        raise ValueError('unexpected token')\n\n\ndef evaluate(s):\n    p = _P(tokenize(s))\n    v = p.expr()\n    if p.peek() is not None:\n        raise ValueError('trailing input')\n    return v\n",
+    "lexer.py": "def tokenize(s):\n    \"\"\"Split an arithmetic expression into tokens: numbers (int/float) and single-char operators.\"\"\"\n    tokens, i = [], 0\n    while i < len(s):\n        c = s[i]\n        if c.isspace():\n            i += 1\n        elif c.isdigit() or c == '.':\n            j = i\n            while j < len(s) and (s[j].isdigit() or s[j] == '.'):\n                j += 1\n            tokens.append(float(s[i:j]) if '.' in s[i:j] else int(s[i:j]))\n            i = j\n        elif c in '+-*/()':\n            tokens.append(c)\n            i += 1\n        else:\n            raise ValueError('bad character ' + c)\n    return tokens\n"
+   },
+   "kind": "repo",
+   "prelude": "from evaluator import evaluate\ndef _err(s):\n    try:\n        evaluate(s)\n        return 'no error'\n    except Exception as e:\n        return type(e).__name__\ndef _err2(s):\n    return _err(s)\n",
+   "type": "program"
+  },
+  "id": "repository_swe.d2",
+  "prompt": "Repository `calc` contains these files:\n\n# file: lexer.py\n```python\ndef tokenize(s):\n    \"\"\"Split an arithmetic expression into tokens: numbers (int/float) and single-char operators.\"\"\"\n    tokens, i = [], 0\n    while i < len(s):\n        c = s[i]\n        if c.isspace():\n            i += 1\n        elif c.isdigit() or c == '.':\n            j = i\n            while j < len(s) and (s[j].isdigit() or s[j] == '.'):\n                j += 1\n            tokens.append(float(s[i:j]) if '.' in s[i:j] else int(s[i:j]))\n            i = j\n        elif c in '+-*/()':\n            tokens.append(c)\n            i += 1\n        else:\n            raise ValueError('bad character ' + c)\n    return tokens\n```\n\n# file: evaluator.py\n```python\nfrom lexer import tokenize\n\n\nclass _P:\n    def __init__(self, toks):\n        self.t, self.i = toks, 0\n\n    def peek(self):\n        return self.t[self.i] if self.i < len(self.t) else None\n\n    def take(self):\n        v = self.peek()\n        self.i += 1\n        return v\n\n    def expr(self):\n        v = self.term()\n        while self.peek() in ('+', '-'):\n            op = self.take()\n            r = self.term()\n            v = v + r if op == '+' else v - r\n        return v\n\n    def term(self):\n        v = self.unary()\n        while self.peek() in ('*', '/'):\n            op = self.take()\n            r = self.unary()\n            v = v * r if op == '*' else v / r\n        return v\n\n    def unary(self):\n        if self.peek() == '-':\n            self.take()\n            return -self.unary()\n        return self.atom()\n\n    def atom(self):\n        v = self.take()\n        if v == '(':\n            r = self.expr()\n            if self.take() != ')':\n                raise ValueError('expected )')\n            return r\n        if isinstance(v, (int, float)):\n            return v\n        raise ValueError('unexpected token')\n\n\ndef evaluate(s):\n    p = _P(tokenize(s))\n    v = p.expr()\n    if p.peek() is not None:\n        raise ValueError('trailing input')\n    return v\n```\n\nFeature request: extend the expression language with `^` (exponentiation, right-associative, binding tighter than `*` `/` `%` and tighter than unary minus on its left, so `-2^2` is -4 and `2^3^2` is 512; the exponent may itself be negative, e.g. `2^-1`) and `%` (modulo, same precedence as `*` and `/`). Malformed input must still raise ValueError. Keep all existing behaviour.\nIf you have file tools, edit the files in the workspace. Otherwise (or additionally) reply with the COMPLETE new contents of every file you change, each in its own fenced block whose first line is `# file: <name>`.",
+  "requires": {
+   "tools": false
+  },
+  "split": "dev",
+  "tags": [
+   "repo"
+  ],
+  "version": "1",
+  "workspace_files": {
+   "evaluator.py": "from lexer import tokenize\n\n\nclass _P:\n    def __init__(self, toks):\n        self.t, self.i = toks, 0\n\n    def peek(self):\n        return self.t[self.i] if self.i < len(self.t) else None\n\n    def take(self):\n        v = self.peek()\n        self.i += 1\n        return v\n\n    def expr(self):\n        v = self.term()\n        while self.peek() in ('+', '-'):\n            op = self.take()\n            r = self.term()\n            v = v + r if op == '+' else v - r\n        return v\n\n    def term(self):\n        v = self.unary()\n        while self.peek() in ('*', '/'):\n            op = self.take()\n            r = self.unary()\n            v = v * r if op == '*' else v / r\n        return v\n\n    def unary(self):\n        if self.peek() == '-':\n            self.take()\n            return -self.unary()\n        return self.atom()\n\n    def atom(self):\n        v = self.take()\n        if v == '(':\n            r = self.expr()\n            if self.take() != ')':\n                raise ValueError('expected )')\n            return r\n        if isinstance(v, (int, float)):\n            return v\n        raise ValueError('unexpected token')\n\n\ndef evaluate(s):\n    p = _P(tokenize(s))\n    v = p.expr()\n    if p.peek() is not None:\n        raise ValueError('trailing input')\n    return v\n",
+   "lexer.py": "def tokenize(s):\n    \"\"\"Split an arithmetic expression into tokens: numbers (int/float) and single-char operators.\"\"\"\n    tokens, i = [], 0\n    while i < len(s):\n        c = s[i]\n        if c.isspace():\n            i += 1\n        elif c.isdigit() or c == '.':\n            j = i\n            while j < len(s) and (s[j].isdigit() or s[j] == '.'):\n                j += 1\n            tokens.append(float(s[i:j]) if '.' in s[i:j] else int(s[i:j]))\n            i = j\n        elif c in '+-*/()':\n            tokens.append(c)\n            i += 1\n        else:\n            raise ValueError('bad character ' + c)\n    return tokens\n"
+  }
+ },
+ {
+  "category": "repository_swe",
+  "constraints": [],
+  "grader": {
+   "cases": [
+    {
+     "call": "(_seq([(9, 10), (10, 11)]),)",
+     "expected": [
+      true,
+      true
+     ],
+     "id": "t0"
+    },
+    {
+     "call": "(_seq([(9, 11), (10, 12), (11, 12)]),)",
+     "expected": [
+      true,
+      false,
+      true
+     ],
+     "id": "t1"
+    },
+    {
+     "call": "(_seq([(9, 12), (9, 12)]),)",
+     "expected": [
+      true,
+      false
+     ],
+     "id": "t2"
+    },
+    {
+     "call": "(_seq([(1, 5), (2, 3)]),)",
+     "expected": [
+      true,
+      false
+     ],
+     "id": "t3"
+    },
+    {
+     "call": "(_free([(9, 10), (12, 13)], 8, 17),)",
+     "expected": [
+      [
+       8,
+       9
+      ],
+      [
+       10,
+       12
+      ],
+      [
+       13,
+       17
+      ]
+     ],
+     "id": "t4"
+    },
+    {
+     "call": "(_free([], 8, 17),)",
+     "expected": [
+      [
+       8,
+       17
+      ]
+     ],
+     "id": "t5"
+    },
+    {
+     "call": "(_free([(8, 17)], 8, 17),)",
+     "expected": [],
+     "id": "t6"
+    },
+    {
+     "call": "(_free([(7, 9), (16, 20)], 8, 17),)",
+     "expected": [
+      [
+       9,
+       16
+      ]
+     ],
+     "id": "t7"
+    },
+    {
+     "call": "(_free([(10, 12), (11, 14)], 9, 15),)",
+     "expected": [
+      [
+       9,
+       10
+      ],
+      [
+       12,
+       15
+      ]
+     ],
+     "id": "t8"
+    },
+    {
+     "call": "(_err(5, 5),)",
+     "expected": "ValueError",
+     "id": "t9"
+    },
+    {
+     "call": "(_err(6, 2),)",
+     "expected": "ValueError",
+     "id": "t10"
+    }
+   ],
+   "files": {
+    "booking.py": "from slots import overlaps\n\n\nclass Calendar:\n    def __init__(self):\n        self.items = []\n\n    def book(self, start, end):\n        \"\"\"Book [start, end). Return True if booked, False if it conflicts.\"\"\"\n        slot = (start, end)\n        if any(overlaps(slot, s) for s in self.items):\n            return False\n        self.items.append(slot)\n        return True\n",
+    "slots.py": "def overlaps(a, b):\n    \"\"\"True if half-open intervals a=(s,e), b=(s,e) share any time.\"\"\"\n    return a[0] <= b[1] and b[0] <= a[1]\n"
+   },
+   "kind": "repo",
+   "prelude": "import booking\n\ndef _seq(ops):\n    c = booking.Calendar()\n    return [c.book(a, b) for a, b in ops]\n\ndef _free(ops, lo, hi):\n    c = booking.Calendar()\n    for a, b in ops:\n        c.book(a, b)\n    return [list(g) for g in c.free_slots(lo, hi)]\n\ndef _err(a, b):\n    try:\n        booking.Calendar().book(a, b)\n        return 'no error'\n    except Exception as e:\n        return type(e).__name__\n",
+   "type": "program"
+  },
+  "id": "repository_swe.d3",
+  "prompt": "Repository `calendar` contains these files:\n\n# file: slots.py\n```python\ndef overlaps(a, b):\n    \"\"\"True if half-open intervals a=(s,e), b=(s,e) share any time.\"\"\"\n    return a[0] <= b[1] and b[0] <= a[1]\n```\n\n# file: booking.py\n```python\nfrom slots import overlaps\n\n\nclass Calendar:\n    def __init__(self):\n        self.items = []\n\n    def book(self, start, end):\n        \"\"\"Book [start, end). Return True if booked, False if it conflicts.\"\"\"\n        slot = (start, end)\n        if any(overlaps(slot, s) for s in self.items):\n            return False\n        self.items.append(slot)\n        return True\n```\n\nBug + feature: back-to-back bookings like (9,10) then (10,11) are wrongly rejected - intervals are half-open, touching is not a conflict. Also reject empty/reversed slots (end <= start) by raising ValueError from `Calendar.book`, and add `Calendar.free_slots(day_start, day_end)` returning the sorted list of maximal free (start, end) gaps inside the day window, ignoring bookings outside it.\nIf you have file tools, edit the files in the workspace. Otherwise (or additionally) reply with the COMPLETE new contents of every file you change, each in its own fenced block whose first line is `# file: <name>`.",
+  "requires": {
+   "tools": false
+  },
+  "split": "dev",
+  "tags": [
+   "repo"
+  ],
+  "version": "1",
+  "workspace_files": {
+   "booking.py": "from slots import overlaps\n\n\nclass Calendar:\n    def __init__(self):\n        self.items = []\n\n    def book(self, start, end):\n        \"\"\"Book [start, end). Return True if booked, False if it conflicts.\"\"\"\n        slot = (start, end)\n        if any(overlaps(slot, s) for s in self.items):\n            return False\n        self.items.append(slot)\n        return True\n",
+   "slots.py": "def overlaps(a, b):\n    \"\"\"True if half-open intervals a=(s,e), b=(s,e) share any time.\"\"\"\n    return a[0] <= b[1] and b[0] <= a[1]\n"
+  }
+ }
+]

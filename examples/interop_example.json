@@ -1,0 +1,17 @@
+{
+  "_comment": "Merge the keys you want into harness.json. MCP servers start when the harness starts.",
+  "interop": {
+    "mcp_servers": {
+      "filesystem": {"command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "C:/Users/you/Documents"],
+                     "trust": "allow"}
+    },
+    "openapi": [{"name": "petstore", "spec_path": "petstore.json", "base_url": "http://127.0.0.1:8080", "trust": "ask"}],
+    "cli_tools": [{"name": "ripgrep", "description": "Fast regex search over the workspace (rg).",
+                   "argv": ["rg", "--json", "{pattern}", "."], "trust": "allow",
+                   "parameters": {"type": "object", "properties": {"pattern": {"type": "string"}}, "required": ["pattern"]}}],
+    "enable_plugins": false,
+    "plugins_dir": "examples/plugins"
+  },
+  "web": {"search_provider": "searxng", "searxng_url": "http://127.0.0.1:8888"},
+  "roles": {"reviewer": {"model": "a-different-local-model:tag"}}
+}

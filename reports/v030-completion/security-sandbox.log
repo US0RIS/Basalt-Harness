@@ -1,0 +1,34 @@
+test_keys_and_scopes (tests.test_sandbox_security.TestAuthAndRedaction.test_keys_and_scopes) ... ok
+test_local_trusted_defenses (tests.test_sandbox_security.TestAuthAndRedaction.test_local_trusted_defenses) ... ok
+test_rate_limit (tests.test_sandbox_security.TestAuthAndRedaction.test_rate_limit) ... ok
+test_redaction_everywhere (tests.test_sandbox_security.TestAuthAndRedaction.test_redaction_everywhere) ... ok
+test_sandboxed_exec_allowed_and_isolation_recorded (tests.test_sandbox_security.TestExecPolicy.test_sandboxed_exec_allowed_and_isolation_recorded) ... skipped 'needs strong sandbox'
+test_unsandboxed_exec_requires_approval (tests.test_sandbox_security.TestExecPolicy.test_unsandboxed_exec_requires_approval) ... ok
+test_cancel (tests.test_sandbox_security.TestLandlock.test_cancel) ... skipped 'Landlock + namespaces not available on this host'
+test_escape_attempts_blocked (tests.test_sandbox_security.TestLandlock.test_escape_attempts_blocked) ... skipped 'Landlock + namespaces not available on this host'
+test_memory_limit (tests.test_sandbox_security.TestLandlock.test_memory_limit) ... skipped 'Landlock + namespaces not available on this host'
+test_output_cap (tests.test_sandbox_security.TestLandlock.test_output_cap) ... skipped 'Landlock + namespaces not available on this host'
+test_selftest_and_manager (tests.test_sandbox_security.TestLandlock.test_selftest_and_manager) ... skipped 'Landlock + namespaces not available on this host'
+test_shell_command_confined (tests.test_sandbox_security.TestLandlock.test_shell_command_confined) ... skipped 'Landlock + namespaces not available on this host'
+test_timeout_kills_process_tree (tests.test_sandbox_security.TestLandlock.test_timeout_kills_process_tree) ... skipped 'Landlock + namespaces not available on this host'
+test_workspace_writable_only_when_authorized (tests.test_sandbox_security.TestLandlock.test_workspace_writable_only_when_authorized) ... skipped 'Landlock + namespaces not available on this host'
+test_event_stream (tests.test_sandbox_security.TestServerAuth.test_event_stream) ... ok
+test_remote_bind_refused (tests.test_sandbox_security.TestServerAuth.test_remote_bind_refused) ... ok
+test_required_mode_enforced_on_every_sensitive_endpoint (tests.test_sandbox_security.TestServerAuth.test_required_mode_enforced_on_every_sensitive_endpoint) ... C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 401: 'Unauthorized'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 403: 'Forbidden'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 413: 'Content Too Large'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+ok
+test_docker_isolation (tests.test_sandbox_security.TestWeakProviders.test_docker_isolation) ... ok
+test_manager_never_overstates (tests.test_sandbox_security.TestWeakProviders.test_manager_never_overstates) ... ok
+test_native_is_not_sandboxed (tests.test_sandbox_security.TestWeakProviders.test_native_is_not_sandboxed) ... ok
+test_restricted_guard_blocks_common_escapes_but_is_labelled (tests.test_sandbox_security.TestWeakProviders.test_restricted_guard_blocks_common_escapes_but_is_labelled) ... ok
+test_windows_job_object_limits (tests.test_sandbox_security.TestWeakProviders.test_windows_job_object_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 11.068s
+
+OK (skipped=9)
+[31mrefusing to bind 0.0.0.0: set auth.allow_remote=true to expose the harness beyond this machine (and use auth.mode=required with keys).[0m

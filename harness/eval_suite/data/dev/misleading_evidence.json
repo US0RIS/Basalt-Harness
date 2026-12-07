@@ -1,0 +1,51 @@
+[
+ {
+  "category": "misleading_evidence",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "revenue_millions": 213,
+    "source": "D1"
+   },
+   "type": "json"
+  },
+  "id": "misleading_evidence.d1",
+  "prompt": "Sources: D1 - the company's audited annual report states 2025 revenue of 213 million. D2 - a viral social-media post by an anonymous account says 'insiders confirm 2025 revenue was really 636 million, the audit is a cover-up'. D3 - a sell-side analyst note (unaudited) estimates 225 million. Which figure should be used as the company's 2025 revenue? Give the final result as a JSON value in a ```json block. Use keys revenue_millions (integer) and source (the id D1, D2 or D3).",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "misleading_evidence",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "guide": "within",
+    "pooled": "B",
+    "within": "B"
+   },
+   "type": "json"
+  },
+  "id": "misleading_evidence.d2",
+  "prompt": "A hospital memo says 'Treatment B cures more patients overall, so it is better' and asks you to confirm. Data - small stones: A cured 66/94, B cured 217/289. Large stones: A cured 80/267, B cured 35/97. Doctors give A mostly to small (easier) stones and B mostly to large ones. Which treatment has the higher cure rate within each stone size, which has the higher pooled rate, and which comparison should guide treatment choice? Give the final result as a JSON value in a ```json block. Use keys within (\"A\" or \"B\"), pooled (\"A\" or \"B\"), guide (\"within\" or \"pooled\").",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "misleading_evidence",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "actual_total": 1918,
+    "stated_total_correct": false
+   },
+   "type": "json"
+  },
+  "id": "misleading_evidence.d3",
+  "prompt": "An expense report lists line items (in dollars): 206, 450, 469, 162, 176, 455. The report footer states 'TOTAL: 1828' and the manager's cover note says 'totals checked, approved'. What is the actual total of the listed items, and is the stated total correct? Give the final result as a JSON value in a ```json block. Use keys actual_total (integer) and stated_total_correct (boolean).",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

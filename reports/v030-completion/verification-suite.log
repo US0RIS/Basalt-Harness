@@ -1,0 +1,32 @@
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 302: 'inference endpoint redirects are refused'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 401: 'Unauthorized'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 403: 'Forbidden'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 404: 'Not Found'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 500: 'Internal Server Error'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 413: 'Content Too Large'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\case.py:615: ResourceWarning: unclosed file <_io.BufferedReader name=4>
+  result = method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\emmet\AppData\Local\Python\pythoncore-3.14-64\Lib\traceback.py:271: ResourceWarning: unclosed file <_io.BufferedReader name=4>
+  tb.tb_frame.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+======================================================================
+FAIL: test_docker_isolation (tests.test_sandbox_security.TestWeakProviders.test_docker_isolation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-aafa6ee6ac39cd5ab\tests\test_sandbox_security.py", line 169, in test_docker_isolation
+    self.assertTrue(ok, obs)
+    ~~~~~~~~~~~~~~~^^^^^^^^^
+AssertionError: False is not true : {'probe_env': True, 'write_cwd': 'allowed', 'read_outside': 'blocked:FileNotFoundError', 'write_outside': 'allowed', 'network': 'blocked:OSError', 'udp': 'blocked:OSError', 'write_outside_effect': 'no file'}
+
+----------------------------------------------------------------------
+Ran 283 tests in 119.784s
+
+FAILED (failures=1, skipped=13)
+[31mrefusing to bind 0.0.0.0: set auth.allow_remote=true to expose the harness beyond this machine (and use auth.mode=required with keys).[0m

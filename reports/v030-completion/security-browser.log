@@ -1,0 +1,17 @@
+test_broker_origin_and_scheme_rules (tests.test_browser_security.TestAddressForms.test_broker_origin_and_scheme_rules) ... ok
+test_check_address_refuses_numeric_forms (tests.test_browser_security.TestAddressForms.test_check_address_refuses_numeric_forms) ... ok
+test_resolve_safe_refuses_every_form (tests.test_browser_security.TestAddressForms.test_resolve_safe_refuses_every_form) ... ok
+test_transport_pins_the_validated_address (tests.test_browser_security.TestAddressForms.test_transport_pins_the_validated_address)
+DNS rebinding: the name is resolved ONCE; the connection goes to that exact address. ... ok
+test_container_is_networkless_readonly_nonroot (tests.test_browser_security.TestBrowserContainer.test_container_is_networkless_readonly_nonroot)
+The browser container itself (not just the page) has no network, no writable root, no caps. ... ok
+test_local_app_served_inside_the_container_only (tests.test_browser_security.TestBrowserContainer.test_local_app_served_inside_the_container_only) ... ok
+test_offline_preview_every_hostile_request_fails (tests.test_browser_security.TestBrowserContainer.test_offline_preview_every_hostile_request_fails) ... ok
+test_remote_broker_blocks_redirects_rebinding_and_private_targets (tests.test_browser_security.TestBrowserContainer.test_remote_broker_blocks_redirects_rebinding_and_private_targets) ... ok
+test_server_argv_requires_a_workspace_project (tests.test_browser_security.TestBrowserContainer.test_server_argv_requires_a_workspace_project) ... ok
+test_local_host_requires_explicit_port_allowlist (tests.test_browser_security.TestLocalPortAllowlist.test_local_host_requires_explicit_port_allowlist) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 46.210s
+
+OK

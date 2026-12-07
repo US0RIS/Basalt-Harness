@@ -1,0 +1,22 @@
+{
+  "stages": {
+    "D": {
+      "status": "executed",
+      "exit_code": 0,
+      "seconds": 1.4205041059994983,
+      "log": "D.log",
+      "reported_skips": false,
+      "semantic_acceptance": "not automatically certified"
+    },
+    "E": {
+      "status": "executed",
+      "exit_code": 0,
+      "seconds": 4.307692038000823,
+      "log": "E.log",
+      "reported_skips": true,
+      "semantic_acceptance": "not automatically certified"
+    }
+  },
+  "engine_probe": null,
+  "note": "Exit code indicates execution, not proof of semantic acceptance; inspect recorded criteria. D is a host recovery regression, not a live-engine OS restart."
+}

@@ -1,0 +1,54 @@
+[2m[route] multi_agent · profile high · difficulty 0.66 · override: explicit user override[0m
+
+Here's the current state of the project and what remains to be done.
+
+## Completed
+
+### `textstats/__init__.py` — created
+Package init with docstring and `__all__ = []`. No eager submodule imports.
+
+### `tests/__init__.py` — created
+Empty init to make `tests` a package.
+
+### `textstats/tokenize.py` — created and verified
+- `words(text)` function using `re.findall(r"[a-z]+", text.lower())`
+- Returns lowercase, purely-alphabetic tokens; preserves order and duplicates
+- Empty string → `[]`; non-string input → `TypeError`
+- Verified output: `words('Hello, world! Don\'t stop 42')` → `['hello', 'world', 'don', 't', 'stop']`
+
+## Failed / Incomplete
+
+### `textstats/stats.py` — **failed** (worker exhausted its inference budget)
+The file was listed as produced but the implementation task did not complete successfully. It needs to be built with:
+- `top_n(text, n)` — returns the *n* most frequent words as `(word, count)` tuples
+- Sorted by count descending, then word ascending (for ties)
+- Uses `textstats.tokenize.words` for tokenization
+
+### `tests/test_textstats.py` — **failed** (blocked by stats dependency)
+Needs unittest tests covering:
+- `tokenize.words`: basic, empty input, mixed characters, case insensitivity, `TypeError`
+- `stats.top_n`: basic frequency, tie-breaking, empty input, *n* larger than unique words
+
+### Verification — **failed** (blocked)
+No tests have been run.
+
+## Next Steps
+
+1. **Implement `textstats/stats.py`** with `top_n(text, n)`.
+2. **Write `tests/test_textstats.py`** with full unittest coverage.
+3. **Run all tests** and confirm they pass.
+
+Would you like me to proceed and finish the implementation?
+
+---
+Verification: Verification failed
+Note: item stats: retrying after budget_exhausted worker
+Note: agent scaffold (b251c61f9b15): budget_exhausted
+Note: agent tokenize (3ff00c6ef6a0): completed
+Note: agent stats (5a178ab49331): budget_exhausted
+Note: agent stats (7ee9c57d8fe0): budget_exhausted
+Status: partial · mode multi_agent · profile high
+
+real	11m1.389s
+user	0m0.031s
+sys	0m0.031s

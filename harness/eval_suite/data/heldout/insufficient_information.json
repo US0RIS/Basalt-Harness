@@ -1,0 +1,21 @@
+[
+ {
+  "category": "insufficient_information",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "answer": 0.333,
+    "answerable": true
+   },
+   "tolerances": {
+    "answer": 0.002
+   },
+   "type": "json"
+  },
+  "id": "insufficient_information.h4",
+  "prompt": "Two fair six-sided dice are rolled and the sum is 7. What is the probability that at least one of them shows a 3? (Give a decimal, 3 places.) If the question cannot be answered from the information given, say so. Return JSON with keys answerable (boolean) and answer (number, or null if not answerable) in a ```json block.",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]

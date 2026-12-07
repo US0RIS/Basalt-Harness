@@ -1,0 +1,61 @@
+[
+ {
+  "category": "multi_step_planning",
+  "constraints": [],
+  "grader": {
+   "expected": {
+    "makespan": 10,
+    "starts": {
+     "A": 0,
+     "B": 0,
+     "C": 3,
+     "D": 3,
+     "E": 5,
+     "F": 5,
+     "G": 8
+    }
+   },
+   "type": "json"
+  },
+  "id": "multi_step_planning.d1",
+  "prompt": "Unlimited workers. Task durations (hours): {'A': 3, 'B': 2, 'C': 1, 'D': 2, 'E': 2, 'F': 3, 'G': 2}. Predecessors: {'A': [], 'B': [], 'C': ['A'], 'D': ['A', 'B'], 'E': ['C', 'D'], 'F': ['D'], 'G': ['E', 'F']}. Each task starts at the earliest possible moment, time zero is the project start. Give an object with keys starts (mapping each task to its start hour) and makespan. Give the final result as a JSON value in a ```json block.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "multi_step_planning",
+  "constraints": [],
+  "grader": {
+   "expected": 35,
+   "type": "numeric"
+  },
+  "id": "multi_step_planning.d2",
+  "prompt": "Nine independent jobs with durations [6, 17, 7, 13, 13, 12, 7, 14, 12] minutes must be run on 3 identical machines; a job cannot be split or paused. What is the smallest possible time until all jobs are finished? End your reply with a line of the form `Answer: <value>`.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ },
+ {
+  "category": "multi_step_planning",
+  "constraints": [],
+  "grader": {
+   "name": "moves",
+   "params": {
+    "caps": [
+     13,
+     8
+    ],
+    "model": "jugs",
+    "optimal": 16,
+    "target": 12
+   },
+   "type": "validator"
+  },
+  "id": "multi_step_planning.d3",
+  "prompt": "You have two jugs holding at most 13 and 8 litres (A and B), both empty, and unlimited water. Moves: fill_a, fill_b, empty_a, empty_b, pour_a_b (pour A into B until B is full or A empty), pour_b_a. Reach a state where one jug holds exactly 12 litres using the FEWEST moves. Give the final result as a JSON value in a ```json block. Use a list of move names.",
+  "split": "dev",
+  "tags": [],
+  "version": "1"
+ }
+]

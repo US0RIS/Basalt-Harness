@@ -1,0 +1,11 @@
+test_budget_and_unavailable_usage (tests.test_continuation.Compute.test_budget_and_unavailable_usage) ... ok
+test_tune_quality_score (tests.test_continuation.Compute.test_tune_quality_score) ... ok
+test_real_http_routes_and_scopes (tests.test_continuation.Dashboard.test_real_http_routes_and_scopes) ... ok
+test_documented_endpoints_and_session_header_over_http (tests.test_continuation.NativeProtocol.test_documented_endpoints_and_session_header_over_http) ... ok
+test_offline_project_and_escape (tests.test_continuation.Visual.test_offline_project_and_escape) ... ok
+test_pixel_diff_masks_and_crop (tests.test_continuation.Visual.test_pixel_diff_masks_and_crop) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.069s
+
+OK

@@ -1,0 +1,21 @@
+[
+ {
+  "category": "tool_selection",
+  "constraints": [],
+  "grader": {
+   "expected": [
+    "tail_logs",
+    "run_linter",
+    "rollback_release",
+    "git_status",
+    "deploy_service"
+   ],
+   "type": "json"
+  },
+  "id": "tool_selection.h4",
+  "prompt": "You can call exactly one tool per request. Available tools:\n- git_status(): show modified and untracked files\n- git_commit(message): record staged changes as a commit\n- run_tests(path): execute the automated test suite\n- run_linter(path): check code style problems without running code\n- build_image(tag): build a container image from the Dockerfile\n- deploy_service(image, env): roll out an image to an environment\n- tail_logs(service, lines): show the most recent log lines of a running service\n- restart_service(service): stop and start a service process\n- rollback_release(service): return a service to its previous deployed version\n\nFor each request below choose the single best tool.\n1. The service seems slow, what is it printing right now?\n2. Did my edits pass the style rules?\n3. The new version broke checkout; get us back to the last good one.\n4. Which files have I changed so far?\n5. Ship image api:2.4 to staging.\n\nReturn a JSON list of tool names, one per request in order, in a ```json block.",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]

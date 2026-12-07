@@ -1,0 +1,7 @@
+[2m[route] chat · profile speed · difficulty 0.0 · heuristic: short question, no constraints[0m
+The capital of France is **Paris**.[2m[direct/solver] prompt=441 gen=9 ttft=0.92s prefill=1495.0/s decode=322.6/s ctx=441/245760[0m
+
+
+real	0m4.115s
+user	0m0.000s
+sys	0m0.000s

@@ -1,0 +1,44 @@
+[
+ {
+  "ok": true,
+  "answer": "zenith-7929",
+  "correct": true,
+  "prompt_tokens": 123320,
+  "seconds": 13.1,
+  "ttft_s": 13.087260400003288,
+  "prefill_tps": 9818.8,
+  "finish": "stop",
+  "peak_kv_held_tokens": 253574,
+  "peak_vram_mb": 15194.0,
+  "target": 129072,
+  "exact_tokens": 123319,
+  "after": {
+   "kv_total_tokens": 478464,
+   "kv_free_tokens": 224883,
+   "kv_held_tokens": 253581,
+   "vram_used_mb": 15164.0,
+   "ram_used_gb": 52.4
+  }
+ },
+ {
+  "ok": true,
+  "answer": "juniper-6699",
+  "correct": true,
+  "prompt_tokens": 229316,
+  "seconds": 25.4,
+  "ttft_s": 25.385866700002225,
+  "prefill_tps": 9271.9,
+  "finish": "stop",
+  "peak_kv_held_tokens": 352643,
+  "peak_vram_mb": 15164.0,
+  "target": 240000,
+  "exact_tokens": 229315,
+  "after": {
+   "kv_total_tokens": 478464,
+   "kv_free_tokens": 125814,
+   "kv_held_tokens": 352650,
+   "vram_used_mb": 15164.0,
+   "ram_used_gb": 54.9
+  }
+ }
+]

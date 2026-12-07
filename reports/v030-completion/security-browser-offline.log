@@ -1,0 +1,19 @@
+F
+======================================================================
+FAIL: test_offline_preview_every_hostile_request_fails (tests.test_browser_security.TestBrowserContainer.test_offline_preview_every_hostile_request_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-ac9d7e6c87d4ac5f9\tests\test_browser_security.py", line 103, in test_offline_preview_every_hostile_request_fails
+    out = self.outcome(res)
+  File "C:\Users\emmet\Downloads\basalt-harness-0.3.0-implementation\basalt-harness\.claude\worktrees\agent-ac9d7e6c87d4ac5f9\tests\test_browser_security.py", line 91, in outcome
+    self.assertEqual(res.status, "ok", res.output[:800])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'error' != 'ok'
+- error
++ ok
+ : Browser container failed: browser deadline exceeded
+
+----------------------------------------------------------------------
+Ran 1 test in 110.248s
+
+FAILED (failures=1)

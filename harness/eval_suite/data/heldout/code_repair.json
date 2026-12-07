@@ -1,0 +1,212 @@
+[
+ {
+  "category": "code_repair",
+  "constraints": [],
+  "grader": {
+   "cases": [
+    {
+     "call": "(['a', 'b', 'a', 'c', 'b', 'a', 'd'], 2)",
+     "expected": [
+      "a",
+      "b"
+     ],
+     "id": "c0"
+    },
+    {
+     "call": "(['a', 'b', 'a', 'c', 'b', 'a', 'd'], 1)",
+     "expected": [
+      "a"
+     ],
+     "id": "c1"
+    },
+    {
+     "call": "(['a', 'b', 'a', 'c', 'b', 'a', 'd'], 4)",
+     "expected": [
+      "a",
+      "b",
+      "c",
+      "d"
+     ],
+     "id": "c2"
+    },
+    {
+     "call": "(['x', 'y'], 2)",
+     "expected": [
+      "x",
+      "y"
+     ],
+     "id": "c3"
+    },
+    {
+     "call": "(['y', 'x'], 1)",
+     "expected": [
+      "x"
+     ],
+     "id": "c4"
+    },
+    {
+     "call": "([], 3)",
+     "expected": [],
+     "id": "c5"
+    },
+    {
+     "call": "(['b', 'a', 'c', 'c', 'b'], 3)",
+     "expected": [
+      "b",
+      "c",
+      "a"
+     ],
+     "id": "c6"
+    },
+    {
+     "call": "(['z', 'z', 'y', 'y', 'x'], 2)",
+     "expected": [
+      "y",
+      "z"
+     ],
+     "id": "c7"
+    },
+    {
+     "call": "(['c', 'f', 'a', 'c', 'e', 'g', 'e'], 3)",
+     "expected": [
+      "c",
+      "e",
+      "a"
+     ],
+     "id": "c8"
+    },
+    {
+     "call": "(['e', 'b', 'f', 'c', 'g', 'e', 'c', 'e', 'd'], 4)",
+     "expected": [
+      "e",
+      "c",
+      "b",
+      "d"
+     ],
+     "id": "c9"
+    },
+    {
+     "call": "(['a', 'c', 'c', 'e', 'd', 'b', 'g', 'g', 'e', 'c', 'g'], 1)",
+     "expected": [
+      "c"
+     ],
+     "id": "c10"
+    },
+    {
+     "call": "(['b', 'c', 'a', 'c', 'a'], 1)",
+     "expected": [
+      "a"
+     ],
+     "id": "c11"
+    },
+    {
+     "call": "(['c', 'f', 'a', 'g', 'f', 'b', 'b', 'f', 'd', 'g', 'f', 'd', 'e', 'e', 'g', 'a', 'g', 'b'], 5)",
+     "expected": [
+      "f",
+      "g",
+      "b",
+      "a",
+      "d"
+     ],
+     "id": "c12"
+    },
+    {
+     "call": "(['d', 'a', 'g', 'f', 'c', 'g', 'e', 'f', 'f', 'g', 'e', 'e', 'f', 'd', 'c', 'a'], 3)",
+     "expected": [
+      "f",
+      "e",
+      "g"
+     ],
+     "id": "c13"
+    },
+    {
+     "call": "(['a', 'b', 'g', 'a', 'f', 'e', 'e', 'g', 'f', 'd', 'd', 'c', 'a', 'a', 'g', 'e'], 1)",
+     "expected": [
+      "a"
+     ],
+     "id": "c14"
+    },
+    {
+     "call": "(['a', 'e'], 3)",
+     "expected": [
+      "a",
+      "e"
+     ],
+     "id": "c15"
+    },
+    {
+     "call": "(['b', 'c', 'f', 'a', 'd', 'f', 'g', 'g', 'f', 'a', 'b', 'b', 'c', 'e', 'd', 'f'], 4)",
+     "expected": [
+      "f",
+      "b",
+      "a",
+      "c"
+     ],
+     "id": "c16"
+    },
+    {
+     "call": "(['d', 'd', 'g', 'a', 'g', 'b', 'f', 'f', 'd'], 2)",
+     "expected": [
+      "d",
+      "f"
+     ],
+     "id": "c17"
+    },
+    {
+     "call": "(['a', 'd', 'd', 'g', 'b', 'b', 'c', 'a', 'f', 'a', 'f', 'd', 'c', 'c'], 4)",
+     "expected": [
+      "a",
+      "c",
+      "d",
+      "b"
+     ],
+     "id": "c18"
+    },
+    {
+     "call": "(['g', 'd', 'd', 'a', 'c'], 2)",
+     "expected": [
+      "d",
+      "a"
+     ],
+     "id": "c19"
+    },
+    {
+     "call": "(['d', 'e', 'a', 'f', 'a', 'd', 'b', 'd', 'e', 'd', 'c', 'e', 'b', 'd', 'b', 'f', 'g', 'b', 'e', 'e'], 3)",
+     "expected": [
+      "d",
+      "e",
+      "b"
+     ],
+     "id": "c20"
+    },
+    {
+     "call": "(['d', 'a', 'b', 'c', 'f', 'b', 'a', 'c', 'g', 'g', 'e', 'f', 'a', 'c'], 2)",
+     "expected": [
+      "a",
+      "c"
+     ],
+     "id": "c21"
+    },
+    {
+     "call": "(['b', 'e', 'c', 'd', 'g', 'f', 'c'], 5)",
+     "expected": [
+      "c",
+      "b",
+      "d",
+      "e",
+      "f"
+     ],
+     "id": "c22"
+    }
+   ],
+   "function": "top_k_frequent",
+   "kind": "function",
+   "type": "program"
+  },
+  "id": "code_repair.h4",
+  "prompt": "The following function is reported to be buggy (results for tied counts are not always the documented ones). Fix it and give the complete corrected function in a ```python block.\n```python\ndef top_k_frequent(words, k):\n    \"\"\"The k most frequent words; ties broken alphabetically (a before b).\"\"\"\n    counts = {}\n    for w in words:\n        counts[w] = counts.get(w, 0) + 1\n    ranked = sorted(counts, key=lambda w: counts[w], reverse=True)\n    return ranked[:k]\n```",
+  "split": "heldout",
+  "tags": [],
+  "version": "1"
+ }
+]
