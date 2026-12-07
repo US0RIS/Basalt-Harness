@@ -243,6 +243,33 @@ class UnavailableProvider(Provider):
         return ExecResult("sandbox_error", None, "", self.reason, 0, self.iso.to_dict())
 
 
+class WindowsSandboxProvider(Provider):
+    """Experimental transport, explicit opt-in only; not independently verified."""
+    name = "windows_sandbox"
+
+    def __init__(self, data_dir, settings):
+        super().__init__(data_dir, settings)
+        self.executable = shutil.which("wsb.exe") if IS_WINDOWS else None
+        self.iso = Isolation(self.name, "limited", notes=[
+            "VM configuration requests disabled network and redirection; actual guarantees are unverified",
+            "Writable result staging is not a quota or a security boundary; workspace writeback and process caps unsupported",
+        ])
+
+    def available(self):
+        if not IS_WINDOWS:
+            return False, "Windows Sandbox requires Windows 11 24H2 or newer"
+        if not self.settings.get("windows_sandbox_enabled"):
+            return False, "operator must explicitly enable experimental Windows Sandbox transport"
+        runtime = self.settings.get("windows_sandbox_python_dir")
+        if not self.executable or not runtime or not (Path(runtime) / "python.exe").is_file():
+            return False, "wsb.exe and a trusted separate guest Python distribution are required"
+        return True, "CLI and guest runtime discovered; VM execution not self-tested"
+
+    def run(self, spec, cancel=None):
+        from .windows_sandbox import run_vm
+        return run_vm(self, spec, cancel)
+
+
 class NativeProvider(Provider):
     name = "native"
 
@@ -1295,7 +1322,8 @@ class IsolationUnavailable(RuntimeError):
 class SandboxManager:
     ORDER = ["docker", "landlock", "appcontainer", "wsl", "restricted", "native"]
     CLASSES = {"native": NativeProvider, "restricted": RestrictedProvider, "landlock": LandlockProvider,
-               "docker": DockerProvider, "appcontainer": WindowsAppContainerProvider, "wsl": WslProvider}
+               "docker": DockerProvider, "appcontainer": WindowsAppContainerProvider, "wsl": WslProvider,
+               "windows_sandbox": WindowsSandboxProvider}
 
     def __init__(self, data_dir: Path, settings: dict):
         self.data_dir = Path(data_dir)
@@ -1350,7 +1378,7 @@ class SandboxManager:
 
     def capabilities(self, run_self_test: bool = True) -> dict:
         """Probe EVERY provider on this host (not only the first strong one) and return their guarantee tables."""
-        return {name: self._probe(name, run_self_test)[1] for name in self.ORDER}
+        return {name: self._probe(name, run_self_test)[1] for name in dict.fromkeys(self.ORDER + list(self.CLASSES))}
 
     def run(self, spec: ExecSpec, cancel=None, *, require_strong: bool = False, authorized_weak: bool = False) -> ExecResult:
         """Fail closed: never silently fall back to a weaker provider.  Non-strong execution needs
