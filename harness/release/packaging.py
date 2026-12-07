@@ -116,6 +116,10 @@ def collect_files(root: Path, evidence: list[str] | None = None) -> list[str]:
         norm = pat.replace("\\", "/")
         if norm.startswith("/") or ".." in norm.split("/"):
             raise PackagingError(f"evidence pattern must be repository-relative: {pat}")
+        # Before Python 3.13, a trailing ** yields only directories.
+        # Expand it explicitly to enumerate descendant files on every version.
+        if norm.endswith("/**") or norm == "**":
+            norm += "/*"
         for m in root.glob(norm):
             if m.is_file():
                 files.add(m.relative_to(root).as_posix())

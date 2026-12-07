@@ -17,10 +17,23 @@ DEFAULT_MAX = 16_000_000
 
 
 def _parts(root, path):
-    root=Path(root).resolve(strict=True); p=Path(path)
-    if not p.is_absolute(): p=root/p
-    try: parts=p.relative_to(root).parts
-    except ValueError: raise ValueError('path outside approved root') from None
+    # The operator's configured root may itself have a platform alias (macOS
+    # /var -> /private/var). Normalize only that trusted root, never a
+    # descendant: the no-follow directory walk must still reject links below it.
+    supplied_root = Path(root).absolute()
+    root = supplied_root.resolve(strict=True)
+    p = Path(path)
+    if p.is_absolute():
+        for base in (supplied_root, root):
+            try:
+                parts = p.relative_to(base).parts
+                break
+            except ValueError:
+                continue
+        else:
+            raise ValueError('path outside approved root')
+    else:
+        parts = p.parts
     if not parts or any(x in ('', '.', '..') or '\x00' in x or (os.name=='nt' and ':' in x) for x in parts):
         raise ValueError('invalid file path')
     return root,parts

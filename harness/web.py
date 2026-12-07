@@ -52,6 +52,13 @@ def check_address(ip: str) -> str | None:
 
 
 def resolve_safe(host: str, port: int, allow_hosts: list[str]) -> str:
+    # Numeric-looking legacy IPv4 spellings have different meanings across
+    # platform resolvers. Reject ambiguous spellings before any DNS lookup.
+    if re.fullmatch(r"(?:0[xX][0-9a-fA-F]+|[0-9]+)(?:\.(?:0[xX][0-9a-fA-F]+|[0-9]+)){0,3}\.?", host):
+        try:
+            ipaddress.IPv4Address(host)
+        except ValueError:
+            raise FetchError("noncanonical numeric IPv4 hostname refused") from None
     try:
         infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
     except socket.gaierror as e:

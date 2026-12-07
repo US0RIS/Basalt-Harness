@@ -54,12 +54,11 @@ def compare_png(before: bytes, after: bytes, *, tolerance=0, masks=(), region=No
 
 
 def read_screenshot(store, task_id, aid):
-    from .vision import png_info, MAX_BYTES
+    from .vision import png_info, MAX_BYTES, artifact_path
     r=store.artifact(aid)
     if not r or r['task_id'] != task_id: raise ValueError('artifact unavailable for current task')
-    p=Path(r['path']).absolute()
-    if p.parent != (store.dir/'artifacts').resolve() or p.stat().st_size > MAX_BYTES: raise ValueError('invalid artifact path')
-    data=bounded_read(store.dir/"artifacts",p,MAX_BYTES); png_info(data)
+    root, p = artifact_path(store, r['path'])
+    data=bounded_read(root,p,MAX_BYTES); png_info(data)
     if hashlib.sha256(data).hexdigest()!=r['sha']: raise ValueError('artifact digest mismatch')
     return data
 

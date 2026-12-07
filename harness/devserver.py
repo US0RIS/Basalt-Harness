@@ -104,11 +104,14 @@ class DevServer:
     def wait_ready(self):
         deadline = time.monotonic() + self.ready_timeout
         last = None
+        # A locally started server must be probed directly, not through the
+        # operating system's HTTP proxy configuration.
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         while time.monotonic() < deadline:
             if self.proc is not None and self.proc.poll() is not None:
                 raise RuntimeError(f"dev server exited with {self.proc.returncode}: {self.logs()[-1500:]}")
             try:
-                with urllib.request.urlopen(self.url.rstrip("/") + self.ready_path, timeout=1) as r:
+                with opener.open(self.url.rstrip("/") + self.ready_path, timeout=1) as r:
                     r.read(1)
                     return
             except urllib.error.HTTPError:

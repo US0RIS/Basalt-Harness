@@ -18,11 +18,20 @@ def png_info(data):
     return width, height
 
 
-def screenshot_ref(store, task_id, path):
-    root = (store.dir / 'artifacts').resolve()
+def artifact_path(store, path):
+    """Accept trusted root aliases, not links or paths below/outside that root."""
+    supplied_root = (store.dir / 'artifacts').absolute()
+    root = supplied_root.resolve(strict=True)
     p = Path(path).absolute()
-    if p.parent != root or not p.name.startswith('shot-') or p.stat().st_size > MAX_BYTES:
-        raise ValueError('screenshot outside approved artifact directory or oversized')
+    if p.parent not in (supplied_root, root):
+        raise ValueError('screenshot outside approved artifact directory')
+    return root, root / p.name
+
+
+def screenshot_ref(store, task_id, path):
+    root, p = artifact_path(store, path)
+    if not p.name.startswith('shot-'):
+        raise ValueError('invalid screenshot filename')
     data = read_bytes(root,p,MAX_BYTES)
     w, h = png_info(data)
     digest = hashlib.sha256(data).hexdigest()
@@ -44,10 +53,7 @@ def hydrate(store, task_id, messages):
                 r = store.artifact(ref['id'])
                 if not r or r['task_id'] != task_id:
                     raise ValueError('screenshot missing or belongs to another task')
-                p = Path(r['path']).absolute()
-                root = (store.dir / 'artifacts').resolve()
-                if p.parent != (store.dir / 'artifacts').resolve() or p.stat().st_size > MAX_BYTES:
-                    raise ValueError('invalid screenshot path or size')
+                root, p = artifact_path(store, r['path'])
                 data = read_bytes(root,p,MAX_BYTES)
                 png_info(data)
                 if hashlib.sha256(data).hexdigest() != ref['sha256']:
