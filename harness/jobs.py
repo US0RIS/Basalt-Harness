@@ -245,6 +245,40 @@ class JobRunner:
         self._set(jid, status="queued", attempts=0, next_run_at=time.time(), error=None, progress="{}")
         return True
 
+    def retry_node(self, jid: str, nid: str) -> bool:
+        """Retry one failed DAG node and its blocked descendants, preserving other results.
+
+        Only a terminal, unleased job can be requeued. Existing tasks/checkpoints
+        are retained as historical evidence; the retried node gets a fresh task.
+        """
+        with self.store.lock:
+            if jid in self.cancels or self._live_tasks(jid):
+                return False
+            db = self.store.db
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                job = self.job(jid)
+                nodes = {n["node_id"]: n for n in job["nodes"]} if job else {}
+                if (not job or job["kind"] != "dag" or job["status"] != "failed" or job["lease_owner"]
+                        or nid not in nodes or nodes[nid]["status"] != "failed"
+                        or any(nodes[d]["status"] != "succeeded" for d in nodes[nid]["deps"])):
+                    db.execute("ROLLBACK")
+                    return False
+                reset = {nid}
+                order = validate_dag([{"id": k, "deps": n["deps"]} for k, n in nodes.items()])
+                for k in order:
+                    if nodes[k]["status"] == "blocked" and reset.intersection(nodes[k]["deps"]):
+                        reset.add(k)
+                for k in reset:
+                    db.execute("UPDATE dag_nodes SET status='pending', task_id=NULL, result=NULL, attempts=0 WHERE job_id=? AND node_id=?", (jid, k))
+                db.execute("UPDATE jobs SET status='queued', attempts=0, next_run_at=?, updated=?, error=NULL, result=NULL, progress='{}', lease_expires=NULL WHERE id=?", (time.time(), time.time(), jid))
+                db.execute("COMMIT")
+            except Exception:
+                db.execute("ROLLBACK")
+                raise
+        self.store.event(job["payload"]["session_id"], None, "job_node_retried", {"job": jid, "node": nid, "reset": sorted(reset)})
+        return True
+
     # ------------------------------------------------------------ workers
     def recover(self, *, force: bool = False) -> dict:
         """Auto-resume after an application/OS restart: jobs whose owning worker is gone (dead pid, or lease expired) go back
@@ -432,9 +466,13 @@ class JobRunner:
                 nodes = {n["node_id"]: n for n in self.job(jid)["nodes"]}
                 done = {k for k, n in nodes.items() if n["status"] == "succeeded"}
                 failed = {k for k, n in nodes.items() if n["status"] in ("failed", "blocked")}
-                for k, n in nodes.items():
+                order = validate_dag([{"id": k, "deps": n["deps"]} for k, n in nodes.items()])
+                for k in order:
+                    n = nodes[k]
                     if n["status"] == "pending" and set(n["deps"]) & failed:
                         self._node(jid, k, status="blocked", result=json.dumps({"reason": "dependency failed"}))
+                        n["status"] = "blocked"
+                        failed.add(k)
                 ready = [k for k, n in nodes.items() if n["status"] == "pending" and set(n["deps"]) <= done]
                 self._progress(jid, nodes)
                 if ready and self.job(jid)["status"] == "paused":    # user pause: no new subtasks start until resumed

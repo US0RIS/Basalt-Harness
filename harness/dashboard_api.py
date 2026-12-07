@@ -167,6 +167,15 @@ def task_detail(srv, tid: str):
         a = dict(a)
         arts.append({"id": a["id"], "kind": a["kind"], "size": a["size"], "path": os.path.basename(str(a["path"])),
                      "image": str(a["path"]).lower().endswith(".png")})
+    dependencies = []
+    if t.get("job_id"):
+        with st.lock:
+            nodes = [dict(n) for n in st.db.execute("SELECT node_id,task_id,title,status,deps FROM dag_nodes WHERE job_id=?", (t["job_id"],)).fetchall()]
+        by_id = {n["node_id"]: n for n in nodes}
+        node = next((n for n in nodes if n["task_id"] == tid), None)
+        if node:
+            dependencies = [{"id": k, "task_id": by_id[k]["task_id"], "title": by_id[k]["title"], "status": by_id[k]["status"]}
+                            for k in _loads(node["deps"], []) if k in by_id]
     phase_events = [e for e in events if e["kind"] in ("repair", "strategy", "allocation", "error", "context", "route")]
     return {"task": {"id": t["id"], "request": t["request"], "route": t["route"], "mode": t.get("mode"), "profile": t.get("profile"),
                      "status": t["status"], "verification_status": t.get("verification_status"), "created": t["created"],
@@ -175,7 +184,7 @@ def task_detail(srv, tid: str):
             "running": tid in h.running,
             "contract": _loads(t.get("contract"), None), "budget": _loads(t.get("budget"), None),
             "plan": {"plan": state.get("plan"), "validation": state.get("plan_validation")},
-            "dependencies": state.get("dependencies") or state.get("deps") or [],
+            "dependencies": dependencies, "execution_plan": state.get("execution_plan"),
             "verification": {"report": report or None, "outcome": report.get("outcome") or metrics.get("outcome"),
                              "history": verifs},
             "constraints": constraints, "progress": progress, "tool_calls": calls, "artifacts": arts,
