@@ -3553,19 +3553,23 @@
   },
   {
     "id": "S4.0-12",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "harness/compaction.py:Compactor.prepare",
-      "harness/compaction.py:Compactor._summarize"
+      "harness/compaction.py:Compactor._summarize",
+      "harness/compaction.py"
     ],
     "tests": [
-      "tests.test_resources.TestRecoveryAndCompaction.test_overflow_compacts_and_succeeds_with_constraints_verbatim"
+      "tests.test_resources.TestRecoveryAndCompaction.test_overflow_compacts_and_succeeds_with_constraints_verbatim",
+      "tests.test_compaction_integrity.CompactionIntegrityTests.test_level_three_summary_is_recoverable_by_original_id"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "Four-level hierarchy implemented (dedup/archive, relevance prune, summary, head/tail); tests exercise archive/stub levels but no test asserts the level-3 hierarchical summary path.",
+    "notes": "Four-level hierarchy retains recoverable level-3 summaries; focused hierarchical-summary recovery test passed.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -3629,31 +3633,42 @@
   },
   {
     "id": "S4.0-16",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
-      "harness/compaction.py:Compactor._dedup"
+      "harness/compaction.py:Compactor._dedup",
+      "harness/compaction.py"
     ],
     "tests": [
-      "tests.test_resources.TestRecoveryAndCompaction.test_overflow_compacts_and_succeeds_with_constraints_verbatim"
+      "tests.test_resources.TestRecoveryAndCompaction.test_overflow_compacts_and_succeeds_with_constraints_verbatim",
+      "tests.test_compaction_integrity.CompactionIntegrityTests.test_duplicate_spans_have_independent_exact_recovery_and_sticky_rendering"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "_dedup runs at level 1 of every compaction, but no test feeds duplicate content, so duplicate-pointer behaviour is unverified.",
+    "notes": "Duplicate handles preserve exact original bytes and provenance; required and image-bearing items are excluded from deduplication.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S4.0-17",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
-      "harness/compaction.py:Compactor._prune_irrelevant"
+      "harness/compaction.py:Compactor._prune_irrelevant",
+      "harness/compaction.py"
     ],
-    "tests": [],
-    "evidence": [],
-    "validation_level": [],
-    "notes": "Relevance ranking (embedding/hash) against request+unresolved+failures, and items still cited by request/ledger are protected; this is relevance, not a true dependency graph, and no test exercises _prune_irrelevant.",
+    "tests": [
+      "tests.test_compaction_integrity.CompactionIntegrityTests.test_transitive_dependencies_protected_during_relevance_pruning"
+    ],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
+    "validation_level": [
+      "unit"
+    ],
+    "notes": "Dependency-aware relevance pruning preserves the transitive closure of explicit references from request, required context and ledger.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -3811,13 +3826,23 @@
     "status": "partial",
     "implementation": [
       "harness/state.py:TaskLedger.sync",
-      "harness/state.py:TaskLedger.render"
+      "harness/state.py:TaskLedger.render",
+      "harness/state.py",
+      "harness/tools.py",
+      "harness/orchestrator.py"
     ],
-    "tests": [],
-    "evidence": [],
-    "validation_level": [],
-    "notes": "No ledger section for code changes/diffs; file edits live only in loop items (archivable with exact recovery handles) so they are recoverable but not canonically preserved.",
-    "blocker": "",
+    "tests": [
+      "tests.test_code_change_ledger.CodeChangeLedgerTests.test_exact_diff_and_rollback_in_ledger",
+      "tests.test_code_change_ledger.CodeChangeLedgerTests.test_failed_multi_file_patch_rolls_back_state_and_workspace"
+    ],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
+    "validation_level": [
+      "unit"
+    ],
+    "notes": "Code-change ledger persists exact diff artifacts with before/after hashes for fs_write, apply_patch and rollback_file; shell-generated changes and live compaction acceptance remain to be validated.",
+    "blocker": "See outstanding validation/scope in notes.",
     "validation_procedure": ""
   },
   {
@@ -3840,15 +3865,24 @@
   },
   {
     "id": "S4.1-08",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "harness/state.py:TaskLedger.sync",
-      "harness/state.py:TaskLedger.render"
+      "harness/state.py:TaskLedger.render",
+      "harness/state.py",
+      "harness/compaction.py"
     ],
-    "tests": [],
-    "evidence": [],
-    "validation_level": [],
-    "notes": "security ledger section filled from contract security and security-looking constraints (_SECURITY_RE); no test asserts it.",
+    "tests": [
+      "tests.test_compaction_integrity.CompactionIntegrityTests.test_security_constraints_preserved_in_ledger_roundtrip",
+      "tests.test_compaction_integrity.CompactionIntegrityTests.test_required_items_and_distinct_images_never_deduplicated"
+    ],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
+    "validation_level": [
+      "unit"
+    ],
+    "notes": "Security constraints survive ledger serialization; required context remains protected from compaction.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -8026,20 +8060,27 @@
   },
   {
     "id": "S8.1-04",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "harness/routing.py:EXECUTION_MODES",
       "harness/orchestrator.py:Harness.make_plan",
-      "harness/jobs.py:plan_dag"
+      "harness/jobs.py:plan_dag",
+      "harness/routing.py",
+      "harness/execution_plan.py",
+      "harness/orchestrator.py"
     ],
     "tests": [
-      "tests.test_verification_v030.TestEfficiency.test_hard_task_still_gets_planning"
+      "tests.test_verification_v030.TestEfficiency.test_hard_task_still_gets_planning",
+      "tests.test_adaptive_execution.AdaptiveExecution.test_structured_planning_is_a_production_path",
+      "tests.test_adaptive_execution.AdaptiveExecution.test_planner_reorders_dependencies_and_rejects_cycle"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "structured_planning is listed in EXECUTION_MODES but allocate never returns it; planning happens inside other modes (verification plan, job DAG) rather than as a routed mode.",
+    "notes": "Complex standard and tool tasks can route to structured planning, with bounded validated acyclic advisory plans and original request retained.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -8225,37 +8266,49 @@
   },
   {
     "id": "S8.2-01",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "harness/routing.py:more_reasoning_likely_helps",
-      "harness/routing.py:repair_or_abandon"
+      "harness/routing.py:repair_or_abandon",
+      "harness/orchestrator.py",
+      "harness/routing.py"
     ],
     "tests": [
       "tests.test_verification_v030.TestAllocation.test_rules"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "more_reasoning_likely_helps exists and is unit-tested but is never called by the orchestrator; only repair_or_abandon / stagnation signals actually gate reasoning.",
+    "notes": "Additional-reasoning determination is consulted in the production repair loop, with failure counts and stagnation influencing the next strategy.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S8.2-02",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "harness/routing.py:deterministic_tool_for",
-      "harness/routing.py:allocate"
+      "harness/routing.py:allocate",
+      "harness/orchestrator.py",
+      "harness/routing.py",
+      "harness/calculator.py"
     ],
     "tests": [
-      "tests.test_verification_v030.TestAllocation.test_rules"
+      "tests.test_verification_v030.TestAllocation.test_rules",
+      "tests.test_adaptive_execution.AdaptiveExecution.test_exact_arithmetic_works_without_model_or_probe",
+      "tests.test_adaptive_execution.AdaptiveExecution.test_calculator_respects_policy_and_verification_ablation",
+      "tests.test_adaptive_execution.AdaptiveExecution.test_previous_context_or_app_instruction_disables_standalone_fast_path"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "Detection exists and is emitted in the allocation event, but the orchestrator never routes to the suggested calculator/python_exec in place of the model.",
+    "notes": "Standalone exact arithmetic uses the permission-checked calculator without model inference or probe; contextual requests retain their original route.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -8318,16 +8371,22 @@
   },
   {
     "id": "S8.2-06",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
-      "harness/routing.py:more_evidence_needed"
+      "harness/routing.py:more_evidence_needed",
+      "harness/orchestrator.py",
+      "harness/routing.py"
     ],
-    "tests": [],
-    "evidence": [],
+    "tests": [
+      "tests.test_adaptive_execution.AdaptiveExecution.test_missing_evidence_buys_one_targeted_retrieval_attempt"
+    ],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "more_evidence_needed is not called anywhere outside its definition and has no test; evidence need is only implicit in citation/grounding checks.",
+    "notes": "Production evidence-need detection requests one bounded, actual retrieval attempt for unsupported grounded claims before completion.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -9747,37 +9806,47 @@
   },
   {
     "id": "S10.0-06",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "harness/roles.py:build_roles",
-      "harness/roles.py:ROLES"
+      "harness/roles.py:ROLES",
+      "harness/roles.py",
+      "harness/orchestrator.py"
     ],
     "tests": [
-      "tests.test_agents.TestLifecycle.test_model_role_and_model_override_reach_the_adapter"
+      "tests.test_agents.TestLifecycle.test_model_role_and_model_override_reach_the_adapter",
+      "tests.test_adaptive_execution.AdaptiveExecution.test_code_and_research_specialists_are_selected_in_production"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "code role is configurable and selectable per agent; the orchestrator does not auto-route code subtasks to it. Partial: no production path routes work to this role automatically.",
+    "notes": "Configurable code role is selected automatically by the production software route and tested through the orchestrator.",
     "blocker": "",
     "validation_procedure": ""
   },
   {
     "id": "S10.0-07",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "harness/roles.py:build_roles",
-      "harness/roles.py:ROLES"
+      "harness/roles.py:ROLES",
+      "harness/roles.py",
+      "harness/orchestrator.py"
     ],
     "tests": [
-      "tests.test_agents.TestLifecycle.test_model_role_and_model_override_reach_the_adapter"
+      "tests.test_agents.TestLifecycle.test_model_role_and_model_override_reach_the_adapter",
+      "tests.test_adaptive_execution.AdaptiveExecution.test_code_and_research_specialists_are_selected_in_production"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "research role configurable and selectable per agent; not auto-routed. Partial: no production path routes work to this role automatically.",
+    "notes": "Configurable research role is selected automatically by the production research route and tested through the orchestrator.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -9956,18 +10025,23 @@
     "status": "partial",
     "implementation": [
       "harness/roles.py:build_roles",
-      "harness/orchestrator.py:Harness._generate"
+      "harness/orchestrator.py:Harness._generate",
+      "harness/roles.py",
+      "harness/orchestrator.py"
     ],
     "tests": [
       "tests.test_completion_v030.ConfigurationAndScheduling.test_configured_utility_role_runs",
-      "tests.test_agents.TestLifecycle.test_model_role_and_model_override_reach_the_adapter"
+      "tests.test_agents.TestLifecycle.test_model_role_and_model_override_reach_the_adapter",
+      "tests.test_adaptive_execution.AdaptiveExecution.test_code_and_research_specialists_are_selected_in_production"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "Fixed per-purpose routing (utility for direct, verification for plan, vision for screenshots, per-agent role selection); no task-type-driven specialist routing among code/research models and no evidence of benefit.",
-    "blocker": "",
+    "notes": "Task-type specialist selection is present and tested; real-model comparison of specialist routing versus solver-only remains open.",
+    "blocker": "See outstanding validation/scope in notes.",
     "validation_procedure": ""
   },
   {
@@ -10342,19 +10416,24 @@
   },
   {
     "id": "S11.0-17",
-    "status": "partial",
+    "status": "implemented",
     "implementation": [
       "harness/adapters.py:OpenAICompatAdapter.chat",
-      "harness/adapters.py:_strip_fence"
+      "harness/adapters.py:_strip_fence",
+      "harness/adapters.py"
     ],
     "tests": [
-      "tests.test_completion_v030.FormalAndGrading.test_strict_json_grading"
+      "tests.test_completion_v030.FormalAndGrading.test_strict_json_grading",
+      "tests.test_schema_negotiation.SchemaNegotiation.test_schema_unsupported_retry_preserves_prompt_and_reports_unenforced",
+      "tests.test_schema_negotiation.SchemaNegotiation.test_unrelated_errors_do_not_retry"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "json_schema / response_format is sent and fenced JSON is tolerated, but there is no negotiated fallback (e.g. retry without response_format or grammar) when the server rejects structured output.",
+    "notes": "OpenAI-compatible servers explicitly rejecting native response_format receive a single prompt-guidance retry, with schema enforcement reported unavailable; unrelated errors do not trigger fallback.",
     "blocker": "",
     "validation_procedure": ""
   },
@@ -11463,18 +11542,22 @@
     "status": "partial",
     "implementation": [
       "harness/dashboard_api.py:task_detail",
-      "harness/dashboard.html"
+      "harness/dashboard.html",
+      "harness/dashboard_api.py"
     ],
     "tests": [
       "tests.test_dashboard.TestDashboardBrowser.test_02_execution_panel",
-      "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape"
+      "tests.test_dashboard.TestDashboardEndpoints.test_task_detail_shape",
+      "tests.test_job_node_retry.JobNodeRetry.test_task_detail_exposes_real_dependencies"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "task_detail returns 'dependencies' read from state keys 'dependencies'/'deps' that nothing in the code base writes, and the page never renders d.dependencies; job DAG node deps are not shown in the Jobs list. Only agent board-item deps are rendered (Agents panel).",
-    "blocker": "",
+    "notes": "API now exposes actual DAG dependency records and dashboard renders dependencies and the advisory execution plan. Browser interaction needs validation.",
+    "blocker": "See outstanding validation/scope in notes.",
     "validation_procedure": ""
   },
   {
@@ -12054,18 +12137,24 @@
     "status": "partial",
     "implementation": [
       "harness/dashboard.html",
-      "harness/jobs.py:JobRunner.restart"
+      "harness/jobs.py:JobRunner.restart",
+      "harness/jobs.py",
+      "harness/server.py"
     ],
     "tests": [
       "tests.test_orchestration_durability.TestJobs.test_worker_runs_job_and_schedule_requeues",
-      "tests.test_orchestration_durability.TestJobs.test_pause_resume_cancel_restart"
+      "tests.test_orchestration_durability.TestJobs.test_pause_resume_cancel_restart",
+      "tests.test_job_node_retry.JobNodeRetry.test_transitive_blocking_and_retry_only_failed_branch",
+      "tests.test_job_node_retry.JobNodeRetry.test_retry_requires_terminal_unleased_job_and_failed_node"
     ],
-    "evidence": [],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "Only a job-level 'restart' (reset all nodes to pending, abandon tasks) exists; no per-task retry of a failed task in the dashboard. Failed agent workers are auto-retried by the coordinator, not by a UI action.",
-    "blocker": "",
+    "notes": "Admin-only failed DAG node retry requeues blocked descendants while preserving completed branches; general standalone task retry and real browser interaction remain open.",
+    "blocker": "See outstanding validation/scope in notes.",
     "validation_procedure": ""
   },
   {
@@ -12159,15 +12248,22 @@
     "id": "S13.3-10",
     "status": "partial",
     "implementation": [
-      "harness/dashboard.html"
+      "harness/dashboard.html",
+      "harness/dashboard_api.py",
+      "harness/jobs.py"
     ],
-    "tests": [],
-    "evidence": [],
+    "tests": [
+      "tests.test_job_node_retry.JobNodeRetry.test_task_detail_exposes_real_dependencies",
+      "tests.test_job_node_retry.JobNodeRetry.test_transitive_blocking_and_retry_only_failed_branch"
+    ],
+    "evidence": [
+      "reports/v030-completion/continuation.md"
+    ],
     "validation_level": [
       "unit"
     ],
-    "notes": "Only agent board-item deps are rendered; no view of pending job-DAG/task dependencies (see S13.1-04).",
-    "blocker": "",
+    "notes": "Expandable job graph displays dependency status and links to existing tasks; browser-level evidence is pending.",
+    "blocker": "See outstanding validation/scope in notes.",
     "validation_procedure": ""
   },
   {

@@ -19,3 +19,21 @@ Work is on `complete-v0.3.0`, draft PR #1. Main is unchanged. The original speci
 
 ## Remaining
 The canonical coverage ledger records implementation advances conservatively as partial. Windows Sandbox and Hyper-V isolation providers remain unimplemented; no untested provider is represented as strong. Exact per-token latency is not inferred from transport chunks, and NUMA discovery is not a demonstrated NUMA tuning implementation. Live evaluation, release packaging smoke, full context sweep, real-model autonomous visual development, managed-engine crash recovery, all acceptance gates, and independent final audit remain open.
+
+## Continuation pass 3 (2026-12-06)
+
+Six implementation commits:
+- `c800a553`: required context protection, independently recoverable duplicate spans, hash-checked recovery and transitive evidence dependencies.
+- `428ff798`: durable code-change ledger with full diff artifacts and before/after hashes, including transactional patch rollback state.
+- `d6c50b3`: model-free exact arithmetic, validated dependency-ordered planning, specialist role selection evidence and bounded evidence retrieval / reasoning adaptation.
+- `707cd280`: explicit native-schema rejection fallback with honest enforcement metadata.
+- `3752bf4b`: DAG dependency propagation, dashboard graph and targeted admin-only failed-node retry.
+- `dacff023`: resource-bounded exact calculator, including intermediate bounds and local Decimal context.
+
+Local targeted regression groups: 24 coding/context/recovery tests, 10 adaptive allocation/execution tests, 7 schema/adapter tests, 3 task-graph tests, and 5 calculator tests (7 adaptive tests re-run). All passed in a local reconstruction of the clean archive with relevant changes; this is not a checkout of the complete branch. Relevant committed source and test blob hashes were checked against local files where identical; orchestrator, adapters and dashboard include other earlier branch edits. Dashboard script syntax checked with Node; no local Playwright Chromium installation for a browser interaction run.
+
+GitHub Actions was restored by the operator. Run 47744081415 passed its quick and packaging jobs before it was superseded by newer pushes; full matrix not established. Latest full-branch results pending. No live local-model acceptance or target Windows isolation tests were performed.
+
+Coverage before: {"partial":220,"not_applicable":18,"implemented":613,"not_implemented":2}.
+Coverage after: {"partial":209,"not_applicable":18,"implemented":624,"not_implemented":2}.
+Eleven implementation requirements closed on focused tests and code inspection, five advanced but retained as partial. Completion still requires remaining implementation and validation; no spec requirement removed or waived.
