@@ -31,7 +31,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           docker pull python:3.12-slim
-          docker build -t basalt-harness-browser:local -f Dockerfile.browser .
+          docker build -t basalt-browser:1.51.0 -f Dockerfile.browser .
       - name: Fast continuation regression tests
         run: python -m unittest tests.test_completion_followup tests.test_platform_regressions -v
       - name: Environment diagnostics
